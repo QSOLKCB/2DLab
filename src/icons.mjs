@@ -1,0 +1,38 @@
+import {sprite} from './pixels.mjs'
+
+const shapes={
+  book:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20',
+  github:'M9 22V18L9.6 16C5 15 3 13 3 9Q3 7 4.5 5.6Q4 4 4.6 2Q7 2 9 3.5Q12 2.6 15 3.5Q17 2 19.4 2Q20 4 19.5 5.6Q21 7 21 9Q21 15 14.4 16L15 18V22M9 20Q5 21 4 18L2 17',
+  camera:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',
+  link:'M10 14L14 10M8 11L4 15A4 4 0 0 0 10 21L14 17M16 13L20 9A4 4 0 0 0 14 3L10 7',
+  pause:'M6 4H9V20H6ZM15 4H18V20H15Z', play:'M6 3L20 12L6 21Z',
+  step:'M5 4L16 12L5 20ZM19 4V20',restart:'M3 10A9 9 0 1 1 5 18M3 4V10H9',
+  reset:'M3 10A9 9 0 1 1 5 18M3 4V10H9',mute:'M3 9H7L12 5V19L7 15H3ZM16 10L21 15M21 10L16 15',
+  sound:'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 6Q25 12 19 18',
+  full:'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15',
+  tune:'M3 6H7M11 6H21M3 12H14M18 12H21M3 18H6M10 18H21M7 4H11V8H7ZM14 10H18V14H14ZM6 16H10V20H6Z',
+  bulb:'M9 18H15M10 21H14M9 15C9 13 5 13 5 8A7 6 0 1 1 19 8C19 13 15 13 15 15Z',
+  save:'M12 3V15M7 10L12 15L17 10M4 16V20H20V16', close:'M5 5L19 19M19 5L5 19'
+}
+export function icon(el,id) {
+  const fill=['play','pause','step'].includes(id)?'currentColor':'none'
+  el.querySelector('svg')?.remove()
+  el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+fill+
+    '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+shapes[id]+'"/></svg>')
+}
+const stamps=[
+  ['.......wwww','......wwwwww','.....wwwwwwww','...g.ww.dd.dw','..gggwgdddddd','....ggggggg','......wgwgg..ww','..ww..wwwggwwww','..wwwwwgggg.gg','...gggggggg','....gg...ggg','.........www','.........www'],
+  ['......yy','......yooo','......yooooo','......yooooooo','......yoooo','......yo','......y','....ggyg','...ggggggg','..ggbggggbg','.ggbbggggbbg','ggbbbbggbbbgg','..bbbbbbbbbb'],
+  ['......p','....ppwpp','..ppwwwwwpp','ppwwwwwwwwwpp','ppppwwwwwpppp','..ppppppppp','bb..ppppp..bb','bbbb..p..bbbb','..bbbbbbbbb','pp..bbbbb..pp','pppp..b..pppp','..ppppppppp','....ppppp','......p'],
+  ['.....rrrrrr','...rrwwrrrro','..rrwwrrrroo','..rrrrrrrooo','.rrrrrrroooo','.rrooorrrooo','.rrrooooooo','..rroooooo','....rrrrrr','....wwwwww','....wwowww','....oooooo'],
+  ['w...........w','ww.........ww','.ww.......ww','.cww.....wwc','..cww...wwc','...cww.wwc','....cwwwc','..y..cwc..y','...ywwcwwy','...oy..oyy','..o..y.y..o','.y.........y'],
+  ['......w','.....www','.....wcw','....wwcww','....wccbw','..r.wwbww.r','..rrwwwwwrr','.rrrwwwwwwrr','rrr.bwwwb.rrr','rr..bbbbb..rr','....o.y.o','......o']
+]
+export function stamp(index) {
+  const el=document.createElement('canvas')
+  el.width=el.height=16
+  el.setAttribute('aria-hidden','true')
+  sprite(el.getContext('2d'),stamps[index],{w:'#fff4d9',g:'#aff26c',d:'#231c31',y:'#ffe177',
+    o:'#cf544c',p:'#bb8ef6',r:'#ff7972',b:'#5388b8',c:'#65eafb'},1,1)
+  return el
+}

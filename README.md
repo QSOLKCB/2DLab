@@ -1,2 +1,57 @@
-# 2DLab
-2D Game Lab
+# 2D Lab
+
+**QSOL-IMC · Six playable experiments in 2D and 2.5D**
+
+[Open the lab](https://qsolkcb.github.io/2DLab/) · [Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE)
+
+![The six scenes at their starting positions, from the rooftops of Skyline Relay to the orbital convoy in Starwake](docs/scenes.webp)
+
+## 2DL-001 · First light
+
+How late can you jump after leaving a roof? Can two characters overlap on screen and still be too far apart to fight? Try a scene, pause on a frame and change one control. Each scene is a short experiment with a goal, a live readout and optional guides.
+
+| Scene | How to play | Experiment |
+| --- | --- | --- |
+| [Skyline Relay · Platformer](https://qsolkcb.github.io/2DLab/#platformer) | A/D and Space. Reach the mast and try to collect eight shards. | Compare a late jump with a buffered landing. Set parallax to zero. |
+| [Tidewatch · RTS](https://qsolkcb.github.io/2DLab/#rts) | Select a scout, then tap open ground at a flag’s base. Drag for a group. Q selects all. Hold three posts. | Change vision, watch paths split and redirect a moving squad. |
+| [Ashfall Pass · Turn-based](https://qsolkcb.github.io/2DLab/#tactics) | Tap a reachable tile to spend a turn. Red crosses damage a scout landing there. Tap your scout to wait. | Show the following barrage and plan a route with fewer movement points. |
+| [Dock Nine · Beat ’em up](https://qsolkcb.github.io/2DLab/#brawler) | WASD to move. J strikes, K hits hard, Shift guards. Clear the dock. | Pass behind an enemy, then vary the distance between your feet and theirs. |
+| [Sunset Circuit · Fighting](https://qsolkcb.github.io/2DLab/#fighter?guides=1) | A/D to move. J, K and Shift as above. Counter the rival after a blocked attack. | Step through wind-up, active frames, recovery and hit stop. |
+| [Starwake · Shoot ’em up](https://qsolkcb.github.io/2DLab/#shooter) | WASD, hold Space to fire and Shift for fine movement. Stop ten ships. | Change the vulnerable radius independently of the ship silhouette. |
+
+Arrow keys also move. On the islands they move a grid cursor. Space confirms a selection or order. Touch controls appear on small screens and coarse pointers. The first input starts the action. Sound effects are optional and initially muted.
+
+- **P** pauses, **period** steps one tick, **R** restarts, **F** expands the stage. Hold a key during a paused step to inspect movement. Leaving the window cancels input.
+- **Reset** restores the scene controls. Restart keeps the current settings. **Copy link** opens a new run with those settings. It does not save play progress.
+- **Save frame** exports the native 480 × 270 canvas. **Sprite sheet** exports a transparent 256 × 320 PNG with four samples per row. Rows contain the courier, two fighters, the player ship and an interceptor. Cells are 64 × 64. These are pose samples, so combat timing still belongs to the simulation.
+
+## Run locally
+
+The site uses relative paths, native browser modules and Canvas 2D. There are no runtime package installs, remote assets, analytics or network services. The root is ready for GitHub Pages from the main branch. The test workflow never changes Pages settings.
+
+```sh
+uv run --no-project python -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [localhost](http://127.0.0.1:8000/). For a file you can double-click, run the following command and open `build/2DLab.html` in a modern browser with import map support. The portable edition embeds the modules, styles, artwork, licence and notices. Its share links point to Pages.
+
+```sh
+uv run --no-project python tools/standalone.py
+```
+
+## Verify and extend
+
+```sh
+bun test
+uv run --no-project python tools/standalone.py
+# Optional browser pass with an installed Chrome or Chromium binary
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
+```
+
+The Bun suite checks movement windows, reachability, orders, turn resolution, attack timing, flight, six winning routes and paired runs with different rendering controls. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies both PNG dimensions and opens the portable build offline. Pixel colours can vary with browser rasterisation.
+
+Start in [the scene catalogue](src/labs.mjs). Each entry supplies a fresh state, one update, settings, controls and measurements. Keep the simulation independent of Canvas, add the renderer in [the browser entry point](src/app.mjs), then include a legal win and a failure or boundary case in [the tests](tests/labs.test.mjs).
+
+The isometric boards use projected ground coordinates and depth sorting. Scouts can pass through one another. Fog is a visibility exercise. Tidewatch has no opponent economy. Ashfall checks damage on the landing tile. The fighters use a ground lane and forward reach. These choices keep each experiment small enough to read and port.
+
+Original scenes and artwork by QSOL-IMC. Two unchanged VANILLAJS modules are credited in [NOTICE](NOTICE).

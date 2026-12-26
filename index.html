@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101017">
+  <title>2D Lab · QSOL-IMC</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="./" aria-label="2D Lab home"><img src="./mark.svg" alt="" width="36" height="36">2D<span>LAB</span></a>
+    <a class="institute" href="https://qsol-imc.com/">QSOL-IMC</a>
+    <div class="spacer"></div>
+    <button id="help" data-icon="book">Field guide</button>
+    <a href="https://github.com/QSOLKCB/2DLab" class="repo" data-icon="github">GitHub</a>
+  </div>
+</header>
+<main class="wrap">
+  <nav id="labs" aria-label="Experiments"></nav>
+  <section id="title">
+    <span id="number"></span>
+    <h1></h1>
+    <div class="spacer"></div>
+    <button id="png" data-icon="camera" aria-label="Save frame as PNG" title="Save frame as PNG"><span>Save frame</span></button>
+    <button id="share" data-icon="link" aria-label="Copy settings link" title="Copy settings link"><span>Copy link</span></button>
+  </section>
+  <div class="desk">
+    <section>
+      <div id="stage" class="panel">
+        <div id="view">
+          <canvas id="screen" width="480" height="270" tabindex="0" aria-describedby="goal bindings"></canvas>
+          <div id="banner" hidden><strong></strong><button id="retry">Play again</button></div>
+          <div id="warning" role="status"></div>
+        </div>
+        <div class="transport">
+          <button id="pause" title="Pause or resume (P)" data-icon="pause" aria-label="Pause"></button>
+          <button id="step" title="Advance one tick (.)" data-icon="step" aria-label="Advance one tick"></button>
+          <button id="restart" title="Restart (R)" data-icon="restart" aria-label="Restart"></button>
+          <span class="divider"></span>
+          <select aria-label="Playback speed" id="rate">
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option value="1" selected>1×</option>
+          </select>
+          <span id="clock"></span>
+          <div class="spacer"></div>
+          <button id="sound" data-icon="mute" title="Toggle sound effects" aria-label="Sound effects" aria-pressed="false"></button>
+          <button id="full" data-icon="full" title="Fullscreen (F)" aria-label="Fullscreen"></button>
+        </div>
+        <div id="touch"></div>
+      </div>
+      <div id="bindings"></div>
+      <p id="goal"></p>
+    </section>
+    <aside>
+      <div class="panel settings">
+        <div class="heading">
+          <h2 data-icon="tune">Lab controls</h2>
+          <button id="defaults" data-icon="reset" title="Restore default controls">Reset</button>
+        </div>
+        <div id="controls"></div>
+        <div class="measure">
+          <h3><i></i>Live data</h3>
+          <dl id="stats"></dl>
+        </div>
+      </div>
+      <details open class="notes">
+        <summary data-icon="bulb">Try this</summary>
+        <p id="note"></p>
+      </details>
+    </aside>
+  </div>
+  <footer>
+    <span>QSOL-IMC &nbsp; / &nbsp; 2D LAB</span>
+    <div class="spacer"></div>
+    <a href="https://github.com/QSOLKCB/2DLab/blob/main/docs/INDEX.md">Software index</a>
+    <button id="atlas" data-icon="save">Sprite sheet</button>
+  </footer>
+</main>
+<dialog id="manual">
+  <div class="heading"><h2 data-icon="book">Field guide</h2><form method="dialog"><button aria-label="Close" data-icon="close"></button></form></div>
+  <h3 id="manualTitle"></h3>
+  <p id="lesson"></p>
+  <p id="tip"></p>
+  <h3>Inside the lab</h3>
+  <p>Use the keys shown below the scene or the touch controls. A first input starts the challenge. The scenery moves while you wait. On a board, tap a tile at ground level.</p>
+  <p><kbd>P</kbd> pauses, <kbd>.</kbd> advances one 60 Hz tick, <kbd>R</kbd> restarts and <kbd>F</kbd> expands the stage. Hold a movement key while stepping to inspect a jump or a strike. While paused, tap an action and then step to apply it. Returning to play clears queued input.</p>
+  <p>Copy link saves the genre and controls for a fresh run. Save frame captures a 480 × 270 PNG. Sprite sheet exports the courier, both sparring robots and the two ships on transparent 64 × 64 cells.</p>
+  <a href="https://github.com/QSOLKCB/2DLab">Source and experiment notes ↗</a>
+</dialog>
+<div id="notice" role="status"></div>
+<noscript>Enable JavaScript to run these experiments.</noscript>
+</body>
+</html>
