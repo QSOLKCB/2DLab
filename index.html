@@ -7,19 +7,21 @@
   <title>2D Lab · QSOL-IMC</title>
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./workshop.css">
   <script type="module" src="./src/app.mjs"></script>
 </head>
 <body>
 <header>
   <div class="wrap top">
-    <a class="brand" href="./" aria-label="2D Lab home"><img src="./mark.svg" alt="" width="36" height="36">2D<span>LAB</span></a>
+    <a class="brand" href="#platformer" aria-label="2D Lab home"><img src="./mark.svg" alt="" width="36" height="36">2D<span>LAB</span></a>
     <a class="institute" href="https://qsol-imc.com/">QSOL-IMC</a>
     <div class="spacer"></div>
-    <button id="help" data-icon="book">Field guide</button>
-    <a href="https://github.com/QSOLKCB/2DLab" class="repo" data-icon="github">GitHub</a>
+    <a id="workLink" href="#workshop" data-icon="pencil">Sprite Workshop</a>
+    <button id="help" aria-label="Field guide" data-icon="book">Field guide</button>
+    <a href="https://github.com/QSOLKCB/2DLab" aria-label="GitHub" class="repo" data-icon="github">GitHub</a>
   </div>
 </header>
-<main class="wrap">
+<main class="wrap" id="games">
   <nav id="labs" aria-label="Experiments"></nav>
   <section id="title">
     <span id="number"></span>
@@ -28,6 +30,10 @@
     <button id="png" data-icon="camera" aria-label="Save frame as PNG" title="Save frame as PNG"><span>Save frame</span></button>
     <button id="share" data-icon="link" aria-label="Copy settings link" title="Copy settings link"><span>Copy link</span></button>
   </section>
+  <div id="guest" hidden>
+    <span id="guestName"></span><a href="#workshop">Edit sprite</a>
+    <button id="restoreActor">Restore courier</button>
+  </div>
   <div class="desk">
     <section>
       <div id="stage" class="panel">
@@ -81,6 +87,166 @@
     <button id="atlas" data-icon="save">Sprite sheet</button>
   </footer>
 </main>
+<main class="wrap" id="workshop" hidden>
+  <div class="work-title">
+    <span class="mission">2DL-002</span><h1>Sprite Workshop</h1>
+    <div class="spacer"></div>
+    <div class="file-buttons">
+      <button id="newProject" data-icon="plus">New</button>
+      <button id="openProject" data-icon="open">Open</button>
+      <input id="spriteFile" type="file" accept=".json,application/json" hidden>
+      <button id="saveProject" class="primary" data-icon="save">Save project</button>
+    </div>
+  </div>
+  <div class="work-grid">
+    <section class="panel artwork" aria-label="Sprite editor">
+      <div class="bar">
+        <input type="text" id="spriteName" aria-label="Sprite name" maxlength="64" required>
+        <span id="dirty" title="Unsaved changes" hidden>●</span>
+        <span class="tag" id="sizeTag"></span>
+        <div class="spacer"></div>
+        <button id="undo" data-icon="undo" aria-label="Undo" title="Undo (Ctrl+Z)"></button>
+        <button id="redo" data-icon="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"></button>
+        <span class="divider"></span>
+        <button id="grid" data-icon="grid" aria-label="Pixel grid" title="Pixel grid (G)" aria-pressed="true"></button>
+        <select id="zoom" aria-label="Canvas zoom">
+          <option value="1">Fit</option><option value="2">2×</option><option value="3">3×</option>
+        </select>
+      </div>
+      <div class="board-wrap">
+        <div class="tools" role="group" aria-label="Drawing tools">
+          <button data-tool="pencil" data-icon="pencil" title="Pencil (B)" aria-label="Pencil" aria-pressed="true"></button>
+          <button data-tool="eraser" data-icon="eraser" title="Eraser (E)" aria-label="Eraser"></button>
+          <button data-tool="fill" data-icon="bucket" title="Flood fill (F)" aria-label="Flood fill"></button>
+          <button data-tool="sample" data-icon="dropper" title="Eyedropper (I)" aria-label="Eyedropper"></button>
+          <button data-tool="pan" data-icon="hand" title="Pan when zoomed (H)" aria-label="Pan"></button>
+          <hr>
+          <button id="flipX" data-icon="flipX" title="Flip frame horizontally" aria-label="Flip horizontally"></button>
+          <button id="flipY" data-icon="flipY" title="Flip frame vertically" aria-label="Flip vertically"></button>
+          <button id="clearFrame" data-icon="clear" title="Clear frame" aria-label="Clear frame"></button>
+        </div>
+        <div id="viewport">
+          <div id="paper" class="checker">
+            <canvas id="pixels" width="32" height="32" tabindex="0" aria-label="Pixel editor. Use arrows to move, Space to apply your tool."></canvas>
+            <div id="cellCursor" hidden></div>
+          </div>
+        </div>
+      </div>
+      <div class="bar skins">
+        <label><input id="onion" type="checkbox" checked> Onion skin</label>
+        <span class="ghost prev">Prev</span><span class="ghost next">Next</span>
+        <input id="opacity" type="range" min="10" max="90" value="40" aria-label="Onion opacity" title="Onion opacity">
+        <div class="spacer"></div>
+        <span id="coords">X – &nbsp; Y –</span>
+      </div>
+    </section>
+    <section class="panel timeline" aria-label="Animation timeline">
+      <div class="bar">
+        <h2 data-icon="frames">Timeline</h2>
+        <span id="countTag" class="tag"></span>
+        <div class="spacer"></div>
+        <label class="duration"><input type="number" id="duration" min="40" max="2000" step="1" aria-label="Frame duration in milliseconds"> ms</label>
+        <button id="earlier" data-icon="left" aria-label="Move frame earlier" title="Move frame earlier"></button>
+        <button id="later" data-icon="right" aria-label="Move frame later" title="Move frame later"></button>
+        <button id="duplicate" data-icon="duplicate" title="Duplicate frame (D)" aria-label="Duplicate frame"></button>
+        <button id="addFrame" data-icon="plus" title="Insert blank frame" aria-label="Insert blank frame"></button>
+        <button id="removeFrame" data-icon="delete" title="Delete frame" aria-label="Delete frame"></button>
+      </div>
+      <div id="film" role="group" aria-label="Frames"></div>
+    </section>
+    <div class="work-side">
+      <section class="panel preview-panel">
+        <div class="bar">
+          <h2 data-icon="preview">Preview</h2>
+          <div class="spacer"></div>
+          <select id="backdrop" aria-label="Preview background">
+            <option value="skyline">Skyline</option><option value="checker">Checker</option>
+          </select>
+        </div>
+        <div class="checker">
+          <canvas id="preview" width="128" height="62" aria-label="Animated sprite preview"></canvas>
+        </div>
+        <div class="bar playback">
+          <button id="animate" data-icon="pause" aria-label="Pause animation" title="Play or pause animation"></button>
+          <span id="playhead"></span>
+          <div class="spacer"></div>
+          <button id="trySprite" data-icon="game">Play in Skyline</button>
+        </div>
+      </section>
+      <section class="panel palette-panel">
+        <div class="bar">
+          <h2 data-icon="palette">Palette</h2>
+          <div class="spacer"></div>
+          <select id="scheme" aria-label="Apply palette preset"><option value="">Presets</option></select>
+        </div>
+        <div id="swatches" role="group" aria-label="Indexed colours"></div>
+        <div class="bar channels">
+          <input id="paintColour" type="color" aria-label="Select RGB colour" title="Choose colour">
+          <input id="hex" type="text" aria-label="Hex colour" maxlength="7" spellcheck="false">
+          <label>Alpha <input id="alpha" type="number" aria-label="Alpha" min="0" max="255" step="1"></label>
+        </div>
+        <div class="bar palette-actions">
+          <button id="swap" data-icon="swap" aria-pressed="false">Swap colours</button>
+          <button id="addColour" data-icon="plus">Add colour</button>
+        </div>
+        <p id="selection" class="subtle"></p>
+      </section>
+      <section class="panel exports">
+        <div class="bar">
+          <h2 data-icon="save">Export</h2>
+          <div class="spacer"></div>
+          <select id="licence" aria-label="Project licence">
+            <option>Apache-2.0</option><option>CC0-1.0</option><option>CC-BY-4.0</option><option>OWNER-LOCAL-ONLY</option>
+          </select>
+        </div>
+        <div class="bar">
+          <button id="framePNG">Frame PNG</button>
+          <button id="sheetPNG">Sheet PNG</button>
+          <button id="atlasJSON">Atlas JSON</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="work-foot">
+    <span>VANILLAJS · sprite.v1</span>
+    <span id="workStatus" role="status">Save project keeps your edits in a local JSON file.</span>
+  </div>
+</main>
+<dialog id="newSprite">
+  <form id="creation">
+    <div class="bar"><h2 data-icon="plus">New sprite</h2><div class="spacer"></div>
+      <button type="button" id="cancelNew" data-icon="close" aria-label="Close"></button>
+    </div>
+    <label>Start with
+      <select id="template">
+        <option value="blank">Blank canvas</option>
+        <optgroup label="2D Lab">
+          <option value="courier">Relay Courier</option><option value="ship">Starwake Scout</option>
+        </optgroup>
+        <optgroup id="generators" label="VANILLAJS generators"></optgroup>
+      </select>
+    </label>
+    <fieldset id="recipe">
+      <label>Canvas size<select id="newSize"><option>8</option><option>16</option><option selected>32</option><option>64</option></select></label>
+      <label>Frames<input id="newFrames" type="number" required min="1" max="16" value="4"></label>
+      <label>Seed<input id="seed" type="number" required min="0" max="4294967295" value="42"></label>
+      <label>Symmetry<input id="symmetry" type="checkbox"></label>
+    </fieldset>
+    <p class="subtle">You can undo this change to recover your current sprite.</p>
+    <button class="primary" type="submit">Create sprite</button>
+  </form>
+</dialog>
+<dialog id="workHelp">
+  <div class="bar"><h2 data-icon="book">Workshop guide</h2><div class="spacer"></div>
+    <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
+  </div>
+  <p>Choose a swatch and draw on the grid. Use B for pencil, E for eraser, F for fill and I to pick a colour. Right-drag erases. Use H or middle-drag to pan after zooming in.</p>
+  <p>On the focused canvas, move with the arrow keys and press Space to use a tool. G toggles the grid. Ctrl or Cmd + Z undoes an edit. Add Shift to redo.</p>
+  <p>Pick a frame to edit. D duplicates it. The duration belongs to the selected frame. Cyan shows the previous pose, pink the next. Two-frame loops show the other pose once. Guides stay out of exports.</p>
+  <p>Select a colour, press Swap colours and choose a second swatch. Index zero always erases. Palette edits affect the entire animation.</p>
+  <p>Play in Skyline uses a temporary copy of the animation. The collision rules stay the same. Return here to edit again.</p>
+  <p>Open and Save project use VANILLAJS sprite.v1 JSON. Keep the editable file before closing this tab. The sheet PNG and atlas JSON share the same layout.</p>
+</dialog>
 <dialog id="manual">
   <div class="heading"><h2 data-icon="book">Field guide</h2><form method="dialog"><button aria-label="Close" data-icon="close"></button></form></div>
   <h3 id="manualTitle"></h3>
@@ -91,6 +257,7 @@
   <p><kbd>P</kbd> pauses, <kbd>.</kbd> advances one 60 Hz tick, <kbd>R</kbd> restarts and <kbd>F</kbd> expands the stage. Hold a movement key while stepping to inspect a jump or a strike. While paused, tap an action and then step to apply it. Returning to play clears queued input.</p>
   <p>Copy link saves the genre and controls for a fresh run. Save frame captures a 480 × 270 PNG. Sprite sheet exports the courier, both sparring robots and the two ships on transparent 64 × 64 cells.</p>
   <a href="https://github.com/QSOLKCB/2DLab">Source and experiment notes ↗</a>
+  <!-- offline credits -->
 </dialog>
 <div id="notice" role="status"></div>
 <noscript>Enable JavaScript to run these experiments.</noscript>

@@ -1,6 +1,7 @@
 """Optional real-browser checks for repository Pages and the portable build."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 import os
 from pathlib import Path
 import struct
@@ -24,9 +25,123 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def click_cell(page, x, y):
+    page.locator("#screen").scroll_into_view_if_needed()
     bounds = page.locator("#screen").bounding_box()
     page.mouse.click(bounds["x"] + (210+20*(x-y))*bounds["width"]/480,
                      bounds["y"] + (39+9*(x+y))*bounds["height"]/270)
+
+
+def download_bytes(page, selector):
+    with page.expect_download() as download:
+        page.click(selector)
+    return download.value.path().read_bytes()
+
+
+def check_workshop(page, mobile):
+    page.click("#workLink")
+    page.wait_for_selector("#film button")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert page.input_value("#spriteName") == "Relay Courier"
+    assert page.locator(".cel").count() == 8
+    playhead = page.text_content("#playhead")
+    page.wait_for_function("text=>document.querySelector('#playhead').textContent!==text", arg=playhead)
+    page.click("#animate")
+    assert page.get_attribute("#animate", "aria-label") == "Play animation"
+    page.click("#help")
+    page.wait_for_selector("#workHelp")
+    page.keyboard.press("Escape")
+
+    def save():
+        return json.loads(download_bytes(page, "#saveProject"))
+
+    def upload(data):
+        page.set_input_files("#spriteFile", {"name": "test.sprite.json",
+                                             "mimeType": "application/json", "buffer": data})
+
+    initial = save()
+    page.click("#onion")
+    no_ghosts = page.locator("#pixels").evaluate("c=>c.toDataURL()")
+    plain = download_bytes(page, "#framePNG")
+    page.click("#onion")
+    assert page.locator("#pixels").evaluate("c=>c.toDataURL()") != no_ghosts
+    assert download_bytes(page, "#framePNG") == plain
+    assert struct.unpack(">II", plain[16:24]) == (32, 32)
+    page.click("#duplicate")
+    page.fill("#duration", "217")
+    page.locator("#duration").press("Tab")
+    page.locator("#swatches button").nth(3).click()
+    page.locator("#pixels").scroll_into_view_if_needed()
+    box = page.locator("#pixels").bounding_box()
+    x, y = box["x"]+box["width"]/64, box["y"]+box["height"]/64
+    if mobile:
+        page.touchscreen.tap(x, y)
+    else:
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x+box["width"]/4, y)
+        page.mouse.up()
+    edited = save()
+    assert edited["frames"][0] == initial["frames"][0]
+    assert edited["frames"][1]["durationMs"] == 217
+    n = 1 if mobile else 9
+    assert edited["frames"][1]["pixels"][:n] == [3]*n
+    page.click("#undo")
+    assert save()["frames"][1]["pixels"] == initial["frames"][0]["pixels"]
+    page.click("#redo")
+    assert save() == edited
+
+    page.click("#swap")
+    page.locator("#swatches button").nth(5).click()
+    swapped = save()
+    assert swapped["recipe"]["palette"][5] == edited["recipe"]["palette"][3]
+    assert swapped["frames"] == edited["frames"]
+    page.click("#earlier")
+    page.click("#removeFrame")
+    assert save() == {**initial, "recipe": swapped["recipe"] | {"frameCount": 8}}
+    page.select_option("#scheme", "Moss")
+    page.fill("#alpha", "127")
+    page.locator("#alpha").press("Tab")
+    assert save()["recipe"]["palette"][3][3] == 127
+
+    page.click("#newProject")
+    page.select_option("#template", "blank")
+    page.select_option("#newSize", "8")
+    page.fill("#newFrames", "2")
+    page.click("#creation button[type=submit]")
+    page.click('[data-tool="fill"]')
+    page.focus("#pixels")
+    page.keyboard.press("Space")
+    assert save()["frames"][0]["pixels"] == [5]*64
+    page.click('[data-tool="eraser"]')
+    page.focus("#pixels")
+    page.keyboard.press("Space")
+    assert save()["frames"][0]["pixels"].count(0) == 1
+    page.click("#undo")
+    upload(b'{"format":"unknown"}')
+    page.wait_for_selector("#workStatus.error")
+    assert page.is_enabled("#redo")
+    assert save()["frames"][0]["pixels"] == [5]*64
+
+    upload(json.dumps(edited).encode())
+    page.wait_for_function("document.getElementById('film').children.length===9")
+    assert save() == edited
+    sheet = download_bytes(page, "#sheetPNG")
+    atlas = json.loads(download_bytes(page, "#atlasJSON"))
+    assert struct.unpack(">II", sheet[16:24]) == (atlas["width"], atlas["height"]) == (136, 102)
+    assert atlas["frames"][1]["durationMs"] == 217
+    assert atlas["frames"][1]["mask"][0] == 1
+
+    page.click("#trySprite")
+    page.wait_for_selector("#guest")
+    page.keyboard.press("Space")
+    page.wait_for_function("document.querySelectorAll('dd')[1].textContent!=='0 f'")
+    page.click("#restoreActor")
+    assert not page.is_visible("#guest")
+    page.click("#workLink")
+    page.wait_for_selector("#film button")
+    assert save() == edited
+    page.click("#workLink")
+    page.wait_for_selector("#games")
 
 
 def exercise(browser, url, mobile=False):
@@ -90,6 +205,7 @@ def exercise(browser, url, mobile=False):
         raw = download.value.path().read_bytes()
         assert raw[:8] == b"\x89PNG\r\n\x1a\n"
         assert struct.unpack(">II", raw[16:24]) == size
+    check_workshop(page, mobile)
     assert not errors and not external, (errors, external)
     print("PASS", url, width, "px")
     page.close()

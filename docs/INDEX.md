@@ -4,14 +4,17 @@ The [Software Observatory](https://qsol-imc.com/research/software/) tracks selec
 
 ## Runtime reuse
 
-[VANILLAJS](https://github.com/QSOLKCB/VANILLAJS/tree/b0aac97725e16e6797a2ff85a87ab716f3684cbd) already has a 2D Foundry and Arcade Combat lab. This project specialises in how game rules read on screen. Only two source files cross the repository boundary. Their bytes are unchanged under the new filenames. See [NOTICE](../NOTICE) and [LICENSE](../LICENSE).
+[VANILLAJS](https://github.com/QSOLKCB/VANILLAJS/tree/b0aac97725e16e6797a2ff85a87ab716f3684cbd) supplies three modules. Their bytes are unchanged under the new filenames. See [NOTICE](../NOTICE) and [LICENSE](../LICENSE).
 
 | Local path | Upstream path | SHA-256 |
 | --- | --- | --- |
 | [vendor/time.mjs](../vendor/time.mjs) | [modules/time/index.js](https://github.com/QSOLKCB/VANILLAJS/blob/b0aac97725e16e6797a2ff85a87ab716f3684cbd/modules/time/index.js) | `de94c0bc04e6a269504c5742455ce114f824c2c0d9d59a2fd94555df5d9bb4a2` |
 | [vendor/motion2d.mjs](../vendor/motion2d.mjs) | [modules/motion2d/index.js](https://github.com/QSOLKCB/VANILLAJS/blob/b0aac97725e16e6797a2ff85a87ab716f3684cbd/modules/motion2d/index.js) | `fb50d25a6c502e294a10c5daf9b227988d4465363c38cb428415383653e7e789` |
+| [vendor/sprite2d.mjs](../vendor/sprite2d.mjs) | [modules/sprite2d/index.js](https://github.com/QSOLKCB/VANILLAJS/blob/b0aac97725e16e6797a2ff85a87ab716f3684cbd/modules/sprite2d/index.js) | `c9876733224f9bcda13e086d20e5cdcc8e2616df109f07587c37eabb2f4c12e9` |
 
 The clock runs at 60 Hz with a maximum of six ticks per frame. Pause discards accumulated time. The shooter feeds integer axes and speed into the shmup profile. One game unit is 256 subunits and spans two pixels here. Screen Y is inverted at the boundary. The platformer owns its one-way roof crossings, coyote time and buffered jump rules.
+
+The [Sprite Workshop](WORKSHOP.md) uses sprite2d for seeded generation, project validation, frame and palette operations, serialisation and atlas construction. The [browser exchange test](../tests/exchange.py) runs both editors against the seven Sprite Foundry examples.
 
 ## Genre references
 
@@ -37,4 +40,4 @@ These are design references and possible consumers. Their game source, maps, aud
 
 ## Best next integration
 
-Start with [VANILLAJS sprite2d](https://github.com/QSOLKCB/VANILLAJS/blob/b0aac97725e16e6797a2ff85a87ab716f3684cbd/modules/sprite2d/index.js). Its projects carry palette, frame and timing data. A PNG alone loses those details. Compare a reloaded project frame by frame before exposing it as an editable character. Next, map one Level-Edit floor plan to ground tiles and compare legal routes in both views. Keep asset conversion and validation outside the game loop.
+Map one Level-Edit floor plan to ground tiles and compare legal routes in both views. Keep asset conversion and validation outside the game loop.
