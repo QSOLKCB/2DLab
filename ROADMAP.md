@@ -53,3 +53,7 @@ The Chromium test compares 1,000 frames from the indexed sprite and tilemap agai
 ## 2DL-010 · Base Command
 
 [Frostline](docs/BASE.md) adds an RTS economy and base building on SDK terrain. Place factories, reactors, refineries, relays, labs and turrets. Manage deliveries, power and reserved supply while researching production or siege upgrades. Fight Rush or Industry, or watch the two commanders spend their own ore and take over mid-match. Checks cover both winning openings, factory congestion, power loss, refunds and 1,000 seeded matches.
+
+## 2DL-011 · Tactical Command
+
+[Tactical Command](docs/TACTICAL.md) brings turn-based squad combat to two isometric docks. Preview movement, directional cover, sight lines and overwatch reactions before confirming an order. Fight Vanguard or Warden for the uplink or eliminate the opposing squad. Checks compare sight lines with an independent geometric calculation and exercise 1,000 seeded skirmishes.
