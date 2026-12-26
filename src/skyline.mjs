@@ -131,7 +131,7 @@ function mast(g,x,y,flag,t,light) {
   if(light) glow(g,x,y-55,12,col+'88')
 }
 let layers
-export function skyline(g,s,o,t) {
+export function skyline(g,s,o,t,drawCourier=courier) {
   if (!layers) layers=[layer(480,270,sky),...[0,1,2].map(k=>layer(1120,270,g=>district(g,k)))]
   g.drawImage(layers[0],0,0)
   for (let i=1;i<4;i++) g.drawImage(layers[i],-Math.round(s.camera*[0,.08,.19,.48][i]*o.parallax/100),0)
@@ -181,7 +181,7 @@ export function skyline(g,s,o,t) {
     if(o.guides) frame(g,x-13,y-5,26,36,sun)
   })
   if(s.grounded) oval(g,s.x,s.y+1,9,1,ink)
-  courier(g,s.x,s.y,t,s.dir,Math.abs(s.vx)>.2,!s.grounded)
+  drawCourier(g,s.x,s.y,t,s.dir,Math.abs(s.vx)>.2,!s.grounded)
   if(o.guides) {
     frame(g,s.x-4,s.y-24,8,24,cyan)
     line(g,s.x,s.y,s.x+s.vx*9,s.y+s.vy*5,mint)

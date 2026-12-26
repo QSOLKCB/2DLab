@@ -7,14 +7,16 @@ import {arena,orbit} from './arenas.mjs'
 import {courier,fighter,ship} from './actors.mjs'
 import {layer} from './pixels.mjs'
 import {icon,stamp} from './icons.mjs'
+import {workshop} from './workshop.mjs'
 
 const $=id=>document.getElementById(id)
 const screen=$('screen'), stage=$('stage'), manual=$('manual')
 const ctx=screen.getContext('2d',{alpha:false})
 ctx.imageSmoothingEnabled=false
-const draw={platformer:skyline,rts:islands,tactics:islands,brawler:arena,fighter:arena,shooter:orbit}
+const draw={rts:islands,tactics:islands,brawler:arena,fighter:arena,shooter:orbit}
 const clock=new FixedClock({step:1/60,maxFrame:.1,maxSteps:6})
 let lab,s,opt,time,last,hover,drag,start,order,dirty,noticeTimer,wasPlaying
+let studio,editing=false,customCourier
 const held=new Map(), pressed=new Set()
 const board=()=>lab.id==='rts'||lab.id==='tactics'
 
@@ -77,9 +79,43 @@ function controls() {
     root.append(label)
   }
 }
+function route() {
+  const opening=location.hash.split('?')[0]==='#workshop'
+  const link=$('workLink')
+  $('games').hidden=opening
+  $('workshop').hidden=!opening
+  if(opening) {
+    if(!editing) link.href=lab?url():'#platformer'
+    link.textContent='Back to labs'
+    icon(link,'back')
+    editing=true
+    pause(true)
+    document.title='Sprite Workshop · 2D Lab'
+    studio??=workshop((paint,name)=>{
+      customCourier=paint
+      $('guestName').textContent='Workshop sprite · '+name
+      location.hash='platformer'
+    })
+    studio.enter()
+  } else {
+    if(editing) studio.leave()
+    editing=false
+    link.href='#workshop'
+    link.textContent='Sprite Workshop'
+    icon(link,'pencil')
+    load()
+  }
+  window.scrollTo(0,0)
+}
+$('restoreActor').onclick=()=>{
+  customCourier=undefined
+  $('guest').hidden=true
+  render()
+}
 function load() {
   const [id,query]=location.hash.slice(1).split('?')
   lab=labs.find(item=>item.id===id)??labs[0]
+  $('guest').hidden=lab.id!=='platformer'||!customCourier
   const index=labs.indexOf(lab)
   opt=settingsFor(lab,new URLSearchParams(query))
   Array.from($('labs').children).forEach((a,i)=>{
@@ -170,7 +206,8 @@ function update() {
   dirty=true
 }
 function render() {
-  draw[lab.id](ctx,s,opt,time,hover,drag)
+  if(lab.id==='platformer') skyline(ctx,s,opt,time,customCourier)
+  else draw[lab.id](ctx,s,opt,time,hover,drag)
   $('clock').textContent=(clock.paused?'Paused · ':'')+'Frame '+String(time).padStart(4,'0')
   $('warning').textContent=s.tick<s.until?s.warning:''
   lab.stats(s).forEach(([,v],i)=>{
@@ -180,9 +217,12 @@ function render() {
   dirty=false
 }
 function cycle(now) {
-  clock.advance(Math.max(0,now-last)/1000,update,Number($('rate').value))
+  if(editing) studio.advance(now)
+  else {
+    clock.advance(Math.max(0,now-last)/1000,update,Number($('rate').value))
+    if(dirty) render()
+  }
   last=now
-  if(dirty) render()
   requestAnimationFrame(cycle)
 }
 $('pause').onclick=()=>pause(!clock.paused)
@@ -194,11 +234,12 @@ $('step').onclick=()=>{
 $('retry').onclick=$('restart').onclick=restart
 $('defaults').onclick=()=>{opt=settingsFor(lab);controls();reflect()}
 $('help').onclick=()=>{
+  if(editing) return $('workHelp').showModal()
   wasPlaying=!clock.paused
   pause(true)
   manual.showModal()
 }
-manual.onclose=()=>{if(wasPlaying && !s.result) pause(false)}
+manual.onclose=()=>{if(!editing && wasPlaying && !s.result) pause(false)}
 $('full').onclick=async()=>{
   if(document.fullscreenElement) return document.exitFullscreen()
   if(!stage.classList.contains('expanded') && stage.requestFullscreen) {
@@ -211,7 +252,7 @@ $('share').onclick=async()=>{
   const link=new URL(url(),base).href
   try {
     await navigator.clipboard.writeText(link)
-    message('Settings link copied')
+    message(customCourier && lab.id==='platformer'?'Settings copied · sprite stays local':'Settings link copied')
   } catch {prompt('Copy settings link',link)}
 }
 function download(canvas,filename) {
@@ -294,12 +335,13 @@ const bindings={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Key
 // Pointer clicks should leave Space available for jumping. Keyboard
 // navigation retains normal button activation.
 document.addEventListener('mousedown',e=>{
-  if(!manual.open && e.target.closest('button')) {
+  if(!editing && !manual.open && e.target.closest('button')) {
     e.preventDefault()
     if(document.activeElement.matches('input,select,button')) document.activeElement.blur()
   }
 })
 window.addEventListener('keydown',e=>{
+  if(editing) return studio.key(e)
   if(e.code==='Escape' && stage.classList.contains('expanded')) {stage.classList.remove('expanded');return}
   if(manual.open || e.metaKey || e.ctrlKey || e.altKey) return
   if(e.target.matches('input,select') && ['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) return
@@ -317,11 +359,12 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('keyup',e=>held.delete(e.code))
 window.addEventListener('blur',()=>{
+  if(editing) return
   if(s.started && !s.result) pause(true)
   else clear()
 })
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden && !s.result) pause(true)
+  if(!editing && document.hidden && !s.result) pause(true)
 })
 function point(e) {
   const r=screen.getBoundingClientRect()
@@ -353,6 +396,6 @@ screen.onpointerup=e=>{
 }
 screen.onlostpointercapture=e=>{if(start?.id===e.pointerId) start=drag=null}
 screen.oncontextmenu=e=>{if(board()) e.preventDefault()}
-window.addEventListener('hashchange',load)
-load()
+window.addEventListener('hashchange',route)
+route()
 requestAnimationFrame(cycle)

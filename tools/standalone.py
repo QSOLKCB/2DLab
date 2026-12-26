@@ -27,13 +27,14 @@ def build():
             imports["lab/" + folder + "/" + path.name] = data("text/javascript", source.encode())
     page = (ROOT / "index.html").read_text()
     page = page.replace("./mark.svg", data("image/svg+xml", (ROOT / "mark.svg").read_bytes()))
-    page = page.replace('<link rel="stylesheet" href="./style.css">',
-                        "<style>" + (ROOT / "style.css").read_text() + "</style>")
-    page = page.replace('<a class="brand" href="./"', '<a class="brand" href="#platformer"')
+    for style in ("style.css", "workshop.css"):
+        page = page.replace(f'<link rel="stylesheet" href="./{style}">',
+                            "<style>" + (ROOT / style).read_text() + "</style>")
     credits = (ROOT / "NOTICE").read_text() + "\n" + (ROOT / "LICENSE").read_text()
-    page = page.replace("</dialog>", '<details><summary>Licence and credits</summary>' +
+    page = page.replace('<!-- offline credits -->',
+                        '<details><summary>Licence and credits</summary>' +
                         '<pre style="white-space:pre-wrap">' + escape(credits) +
-                        '</pre></details></dialog>')
+                        '</pre></details>')
     return page.replace('<script type="module" src="./src/app.mjs"></script>',
                         '<script type="importmap">' + json.dumps({"imports": imports}) +
                         '</script><script type="module">import "lab/src/app.mjs"</script>')

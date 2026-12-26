@@ -1,10 +1,18 @@
 # 2D Lab
 
-**QSOL-IMC · Six playable experiments in 2D and 2.5D**
+**QSOL-IMC · Six playable experiments in 2D and 2.5D and a pixel animation workshop**
 
 [Open the lab](https://qsolkcb.github.io/2DLab/) · [Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE)
 
 ![The six scenes at their starting positions, from the rooftops of Skyline Relay to the orbital convoy in Starwake](docs/scenes.webp)
+
+## 2DL-002 · The Sprite Workshop
+
+[Open Sprite Workshop](https://qsolkcb.github.io/2DLab/#workshop) · [Tools, shortcuts and file formats](docs/WORKSHOP.md)
+
+Give the Relay Courier a new running pose. Pick a frame, press **D** to duplicate it and draw against the cyan and pink onion skins. Change the duration, swap two colours across the loop and choose **Play in Skyline** to try it on the rooftops. The movement and collision rules stay the same.
+
+You can also start with a blank grid, the Starwake Scout, seven seeded generators or a VANILLAJS Sprite Foundry project. **Save project** downloads an editable `.sprite.json` file. Save before closing the tab. The frame and sheet PNGs and companion atlas JSON are for use in games.
 
 ## 2DL-001 · First light
 
@@ -48,10 +56,10 @@ uv run --no-project python tools/standalone.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
 ```
 
-The Bun suite checks movement windows, reachability, orders, turn resolution, attack timing, flight, six winning routes and paired runs with different rendering controls. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies both PNG dimensions and opens the portable build offline. Pixel colours can vary with browser rasterisation.
+The Bun suite checks movement windows, reachability, orders, turn resolution, attack timing, flight, six winning routes and paired runs with different rendering controls. Workshop checks cover indexed edits, animation timing, atlas masks and 1,000 edit and reload cycles. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. See the [two-way compatibility check](docs/WORKSHOP.md#check-the-exchange) for a run against Sprite Foundry itself.
 
 Start in [the scene catalogue](src/labs.mjs). Each entry supplies a fresh state, one update, settings, controls and measurements. Keep the simulation independent of Canvas, add the renderer in [the browser entry point](src/app.mjs), then include a legal win and a failure or boundary case in [the tests](tests/labs.test.mjs).
 
 The isometric boards use projected ground coordinates and depth sorting. Scouts can pass through one another. Fog is a visibility exercise. Tidewatch has no opponent economy. Ashfall checks damage on the landing tile. The fighters use a ground lane and forward reach. These choices keep each experiment small enough to read and port.
 
-Original scenes and artwork by QSOL-IMC. Two unchanged VANILLAJS modules are credited in [NOTICE](NOTICE).
+Original scenes and artwork by QSOL-IMC. Three unchanged VANILLAJS modules are credited in [NOTICE](NOTICE).

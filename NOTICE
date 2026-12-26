@@ -2,8 +2,9 @@
 QSOL-IMC · Trent Slade and contributors
 Apache License 2.0
 
-vendor/time.mjs and vendor/motion2d.mjs reproduce modules/time/index.js and
-modules/motion2d/index.js from QSOLKCB/VANILLAJS at
+vendor/time.mjs, vendor/motion2d.mjs and vendor/sprite2d.mjs reproduce
+modules/time/index.js, modules/motion2d/index.js and modules/sprite2d/index.js
+from QSOLKCB/VANILLAJS at
 b0aac97725e16e6797a2ff85a87ab716f3684cbd. The filenames changed to .mjs.
 The source bytes are unchanged. Relevant upstream notices follow.
 
