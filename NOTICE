@@ -1,0 +1,29 @@
+2D Lab
+QSOL-IMC · Trent Slade and contributors
+Apache License 2.0
+
+vendor/time.mjs and vendor/motion2d.mjs reproduce modules/time/index.js and
+modules/motion2d/index.js from QSOLKCB/VANILLAJS at
+b0aac97725e16e6797a2ff85a87ab716f3684cbd. The filenames changed to .mjs.
+The source bytes are unchanged. Relevant upstream notices follow.
+
+VANILLAJS — Flight Lab, Interaction Lab, FPS Lab, RTS Lab, OMI Lab, The Brass Engine and The Clockwork Vault
+Copyright 2026 QSOL–IMC / Trent Slade and contributors.
+Distributed under the repository's existing Apache License 2.0.
+
+November 2026 opt-in donor upgrade:
+- BLOAT-OPS PR #6 (head 200234c764a49f30ab1b740b78ef70a746f3532e,
+  merged as b92ecf10036f371ea68929cb5eb7cacbb7aa4a71) and
+  ARCADE PR #3 (merge a3164f6c2c94332d7be10c324fe3cd4aa1c42fbe)
+  demonstrate the compensation needed when snapping browser frame timestamps.
+  VANILLAJS's float FixedClock gains its own opt-in drift-repayment variant.
+
+2D Foundry (November 2026) supplies original, experimental integer
+two-dimensional movement, four-channel procedural PCM sound and bounded
+ternary encoded TXT/JSON array storage. The source references are
+QSOLKCB/VANILLAJS navigation, navigation-pool, time and integer math;
+QSOLKCB/OPT@7556dd36acd53ed3ed538fd03b1db44e5c1ec869 (OPT-INV-001 and
+OPT-DSP-001 high-level patterns); SPECTRAL and TONELAB deterministic
+PCM/WAV laboratory contracts; and QEC's separate data/sonification receipts.
+No donor code, commercial audio assets, hardware QEC or native plugin runtime
+are copied/imported.
