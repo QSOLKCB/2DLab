@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./workshop.css">
   <link rel="stylesheet" href="./terrain.css">
   <link rel="stylesheet" href="./graphics.css">
+  <link rel="stylesheet" href="./action.css">
   <script type="module" src="./src/app.mjs"></script>
 </head>
 <body>
@@ -21,6 +22,7 @@
     <a id="workLink" href="#workshop" data-icon="pencil">Sprite Workshop</a>
     <a id="terrainLink" href="#terrain" data-icon="layers">Terrain Workshop</a>
     <a id="graphicsLink" href="#graphics" data-icon="anchor">Graphics Workshop</a>
+    <a id="actionLink" href="#actions" data-icon="bounds">Action Editor</a>
     <button id="help" aria-label="Field guide" data-icon="book">Field guide</button>
     <a href="https://github.com/QSOLKCB/2DLab" aria-label="GitHub" class="repo" data-icon="github">GitHub</a>
   </div>
@@ -435,6 +437,169 @@
   <p>Pin A remembers the current settings. Change B, then drag the divider or focus it and use the arrows. Compare toggles the split. Both sides use the same camera, artwork and frame. PNG captures the displayed pixels without the handles.</p>
   <p>Adjust scroll speeds per layer. Compare palette indices with RGBA bytes on the courier, inspect the pier’s tile atlas, rotate the vector buoy or displace the water one scanline at a time.</p>
   <p>Use workshop edits takes the current animation and a coastal profile from the southern edge of the terrain. Visit either source below the player to edit it. Return and press the button again to update both sides.</p>
+</dialog>
+<main class="wrap" id="actions" hidden>
+  <div class="work-title">
+    <span class="mission">2DL-005</span><h1>Action Editor</h1>
+    <span id="actionDirty" title="Unsaved changes" hidden>●</span>
+    <div class="spacer"></div>
+    <div class="file-buttons">
+      <button id="actionReset" data-icon="reset" title="Reload the starter moves and inputs">Starter</button>
+      <button id="actionOpen" data-icon="open">Open</button>
+      <input id="actionFile" type="file" accept=".json,application/json" hidden>
+      <button id="actionSave" data-icon="save" class="primary">Save actions</button>
+    </div>
+  </div>
+  <div class="action-layout">
+    <div class="action-main">
+      <section class="panel">
+        <div class="bar dojo-head">
+          <div class="action-tabs">
+            <button id="poseMode" aria-pressed="true" data-icon="pencil">Move editor</button>
+            <button id="testMode" aria-pressed="false" data-icon="game">Combo test</button>
+          </div>
+          <div class="spacer"></div>
+          <span class="dojo-name">Neon Dojo</span>
+          <button id="actionMirror" data-icon="swap" aria-pressed="false" aria-label="Mirror stage" title="Mirror stage"></button>
+          <button id="actionBoxes" data-icon="bounds" aria-pressed="true" aria-label="Show boxes" title="Show boxes"></button>
+        </div>
+        <div class="dojo">
+          <canvas id="ring" width="512" height="248" tabindex="0" aria-label="Combat stage. Select a box and drag it or a corner. Arrows move, Shift and arrows resize."></canvas>
+          <span id="attackReadout"></span><span id="contactReadout"></span>
+        </div>
+        <div class="bar action-transport">
+          <button id="actionPlay" data-icon="play" title="Play or pause" aria-label="Play"></button>
+          <button id="actionPrev" data-icon="step" aria-label="Previous frame" title="Previous frame"></button>
+          <button id="actionNext" data-icon="step" aria-label="Next frame" title="Next frame"></button>
+          <button id="actionHome" data-icon="restart" aria-label="Rewind" title="Rewind"></button>
+          <input type="range" id="actionTime" min="1" value="1" aria-label="Action playhead">
+          <span id="actionFrame"></span>
+          <select id="actionRate" aria-label="Playback speed">
+            <option value=".125">⅛×</option><option value=".25" selected>¼×</option>
+            <option value=".5">½×</option><option value="1">1×</option>
+          </select>
+        </div>
+      </section>
+      <section class="panel" id="poseTimeline">
+        <div class="bar">
+          <h2 data-icon="frames">Move frames</h2><div class="spacer"></div>
+          <label>Active here<input type="checkbox" id="frameLive"></label>
+        </div>
+        <div id="frameStrip" role="group" aria-label="Move frames"></div>
+        <div class="frame-key">
+          <span class="wind">Startup</span><span class="live">Active</span><span class="gap">Gap</span><span class="recover">Recovery</span><span class="window">Cancel</span>
+        </div>
+      </section>
+      <section id="testPad" class="panel" hidden>
+        <div class="bar">
+          <h2 data-icon="game">Inputs</h2>
+          <select id="inputSide" aria-label="Record inputs for"><option value="0">P1</option><option value="1">P2</option></select>
+          <div class="spacer"></div>
+          <button id="eraseTick" data-icon="eraser">Erase tick</button>
+          <button id="clearLog" data-icon="clear">Clear</button>
+        </div>
+        <div id="keyPad"></div>
+        <div id="inputList" aria-label="Recorded commands"></div>
+        <p class="action-hint">Paused inputs replace the selected tick. During playback, press a move to record it on the next tick.</p>
+      </section>
+    </div>
+    <div class="action-side">
+      <section class="panel">
+        <div class="bar move-select">
+          <select id="movePick" aria-label="Edit move"></select>
+          <button id="cloneMove" data-icon="duplicate" aria-label="Duplicate move" title="Duplicate move"></button>
+          <button id="dropMove" data-icon="delete" aria-label="Delete move" title="Delete move and its commands"></button>
+        </div>
+        <div id="configTabs" class="action-tabs">
+          <button data-config="zones" aria-pressed="true">Boxes</button>
+          <button data-config="timing" aria-pressed="false">Move</button>
+          <button data-config="routes" aria-pressed="false">Cancels</button>
+        </div>
+        <div id="testInfo" class="move-config" hidden>
+          <div><b>P1</b><strong id="actorState0"></strong><span id="actorScore0"></span></div>
+          <div><b>P2</b><strong id="actorState1"></strong><span id="actorScore1"></span></div>
+          <p class="action-hint">Choose Boxes, Move or Cancels to return to editing.</p>
+        </div>
+        <div id="zones" class="move-config">
+          <div id="zoneTools">
+            <button data-zone="hit" aria-pressed="true">Hitbox</button>
+            <button data-zone="hurt" aria-pressed="false">Hurtbox</button>
+            <button data-zone="body" aria-pressed="false">Target</button>
+          </div>
+          <div id="boxFields" class="number-fields">
+            <label>X<input type="number" id="boxX" min="-28" max="57"></label>
+            <label>Y<input type="number" id="boxY" min="-54" max="-3"></label>
+            <label>Width<input type="number" id="boxW" min="3" max="88"></label>
+            <label>Height<input type="number" id="boxH" min="3" max="54"></label>
+          </div>
+          <div id="spread">
+            <button id="copyLive">Copy to active</button><button id="copyAll">Copy to all</button>
+          </div>
+          <p id="boxHelp" class="action-hint"></p>
+        </div>
+        <div id="timing" class="move-config" hidden>
+          <label>Name<input id="moveName" type="text" maxlength="28"></label>
+          <label>Action<select id="moveKind"><option value="strike">Strike</option><option value="throw">Throw</option></select></label>
+          <div class="number-fields">
+            <label>Length<input type="number" id="moveLength" min="1" max="60"></label>
+            <label>First active<input type="number" id="moveFirst" min="1" max="60"></label>
+            <label>Last active<input type="number" id="moveLast" min="1" max="60"></label>
+          </div>
+          <div class="number-fields">
+            <label>Damage<input type="number" id="moveDamage" min="1" max="99"></label>
+            <label>Stun<input type="number" id="moveStun" min="0" max="60"></label>
+            <label>Push<input type="number" id="movePush" min="0" max="36"></label>
+          </div>
+          <label id="throwFields">Flight ticks<input type="number" id="moveFlight" min="6" max="30"></label>
+          <p class="action-hint">First and last set a continuous active range. Toggle individual frames to cut gaps.</p>
+        </div>
+        <div id="routes" class="move-config" hidden>
+          <div id="cancelList"></div>
+          <button id="addRoute" data-icon="plus">Add cancel</button>
+          <p class="action-hint">Choose a follow-up, condition and inclusive frame window. Hit and block confirms begin after contact.</p>
+        </div>
+        <div class="bar action-history">
+          <button id="actionUndo" data-icon="undo">Undo</button>
+          <button id="actionRedo" data-icon="redo">Redo</button>
+        </div>
+      </section>
+      <section class="panel settings">
+        <div class="bar"><h2 data-icon="tune">Training</h2><div class="spacer"></div>
+          <label>P2 guard<input type="checkbox" id="dummyGuard"></label>
+        </div>
+        <label>Starting distance <output for="spacing" id="gapValue"></output>
+          <input type="range" min="24" max="74" id="spacing">
+        </label>
+        <div class="results">
+          <div><span>P1 best</span><b id="bestCombo"></b></div>
+          <div><span>P1 damage</span><b id="comboDamage"></b></div>
+          <div><span>P2 damage</span><b id="rivalDamage"></b></div>
+        </div>
+        <div class="bar diff">
+          <button id="pinAction" data-icon="camera">Pin baseline</button>
+          <button id="jumpDiff" disabled>Compare</button>
+        </div>
+        <p id="diffMessage" class="action-hint"></p>
+      </section>
+    </div>
+    <section class="panel ledger">
+      <div class="bar"><h2 data-icon="rows">Combat log</h2><span class="tag">180 ticks</span>
+        <div class="spacer"></div><span id="tickSummary"></span>
+      </div>
+      <div id="combatLog"></div>
+    </section>
+  </div>
+  <div class="work-foot"><span>2D Lab · actions.v1</span><span id="actionStatus" role="status">Save actions keeps the move set, training settings and inputs together.</span></div>
+</main>
+<dialog id="actionHelp">
+  <div class="bar"><h2 data-icon="game">Action Editor guide</h2><div class="spacer"></div>
+    <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
+  </div>
+  <p>Choose a box, then drag its centre or a corner. Drag outside it to draw a new one. Arrow keys nudge the selected box on the focused stage. Hold Shift to resize. Escape cancels a drag.</p>
+  <p>Hitboxes and hurtboxes belong to individual move frames. Target sets the shared idle hurtbox. The glove follows the active box. The dotted outline is inactive. Switch frames with comma and period. P plays or pauses.</p>
+  <p>Move sets damage, stun and timing. Cancels allow a new move to interrupt one already in progress. Hit, block and contact require a result from an earlier tick. Always also works on a miss.</p>
+  <p>Combo test plays the input list. Choose P1 or P2. Press a move button or its letter to record it. Play the starter chain, then try replacing K at tick 8 with I for a throw. Throws bypass guard, lock both fighters and swap sides on landing.</p>
+  <p>Pin baseline, edit a move and jump to the first changed combat tick. Both versions use the current inputs. Ctrl or Cmd + Z undoes edits. Add Shift to redo. Save actions before closing.</p>
 </dialog>
 <dialog id="manual">
   <div class="heading"><h2 data-icon="book">Field guide</h2><form method="dialog"><button aria-label="Close" data-icon="close"></button></form></div>

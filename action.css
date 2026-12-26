@@ -1,0 +1,156 @@
+/* Action Editor */
+.top #actionLink {color:var(--lime);white-space:nowrap;gap:5px}
+.top #actionLink:hover {color:white}
+@media(max-width:1360px) {
+  .top .institute {display:none}
+  .top {gap:15px}
+}
+@media(max-width:1140px) {
+  .top :is(#graphicsLink,#terrainLink,#workLink,#actionLink) span {display:none}
+}
+@media(max-width:769px) {
+  .top {grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+  .top #help {grid-area:1/3/2/5}
+  .top #actionLink {font-size:12px;min-height:34px;gap:4px}
+}
+@media(max-width:450px) {
+  .top :is(#graphicsLink,#terrainLink,#workLink,#actionLink) {flex-direction:column;font-size:11px;gap:2px;min-height:44px}
+}
+
+#actions {max-width:1240px}
+#actions [hidden] {display:none!important}
+#actionDirty {color:#ffc685}
+.action-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(334px,27vw,366px);gap:16px}
+.action-main,.action-side {display:flex;flex-direction:column;gap:14px;min-width:0}
+#actions :is(button,select,label) {font-size:13px;gap:7px}
+#actions button {min-width:34px}
+#actions button:enabled:hover {background:#333341}
+#actions button[aria-pressed=true] {background:#30353a;color:var(--lime)}
+#actions .primary {color:#16200c;background:var(--lime);border:none;font-weight:700}
+#actions .primary:hover {background:#ddffad}
+#actions :is(select,input[type=text],input[type=number]) {
+  min-width:0;min-height:34px;border:1px solid #424251;background:#12121c;
+  border-radius:6px;color:inherit;padding:4px 7px;
+}
+#actions input:is([type=text],[type=number]) {cursor:text;font:14px var(--mono)}
+.action-tabs,#zoneTools,#spread {display:flex;gap:5px}
+.action-tabs button,#zoneTools button {flex:1;white-space:nowrap;padding:0 11px}
+.dojo-head {gap:3px}
+.dojo-name {font:600 12px var(--mono);color:#c5bcdf;margin-right:10px;letter-spacing:1px;text-transform:uppercase}
+.dojo {position:relative;overflow:hidden}
+#ring {cursor:crosshair;touch-action:none;width:100%;display:block;image-rendering:pixelated}
+#ring:focus-visible {outline-offset:-2px}
+#ring.testing {cursor:auto;touch-action:auto}
+.dojo span {
+  position:absolute;top:10px;left:12px;padding:5px 9px;background:#141228d9;
+  color:#fff2de;border-radius:5px;font:600 12px var(--mono);pointer-events:none;user-select:none;
+}
+#contactReadout {left:auto;right:12px;max-width:64%;text-align:right;color:var(--lime)}
+.action-transport {gap:4px}
+#actionPrev svg {transform:scaleX(-1)}
+#actionPlay {color:var(--lime)}
+#actions #actionTime {margin:0 10px;min-width:20px;flex:1}
+#actionFrame {color:#dedceb;font:13px var(--mono);white-space:nowrap;margin-right:9px}
+#frameStrip {display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:5px;padding:6px 16px}
+#poseTimeline .wind {--phase:#ffcd77}
+#poseTimeline .live {--phase:#ff818b}
+#poseTimeline .gap {--phase:#c7b3da}
+#poseTimeline .recover {--phase:#83bcff}
+#actions #frameStrip button {
+  min-width:0;max-width:66px;font:600 13px var(--mono);color:var(--phase);
+  border-radius:4px;background:color-mix(in srgb,var(--phase) 16%,#181821);border:1px solid transparent
+}
+#actions #frameStrip button:hover {border-color:var(--phase)}
+#actions #frameStrip button[aria-pressed=true] {border-color:white;background:var(--phase);color:#151522}
+#frameStrip .window {box-shadow:inset 0 -4px var(--lime)}
+.frame-key {display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:10px 16px 16px;color:#cdccdc;font-size:12px}
+.frame-key span:before {content:'';display:inline-block;width:9px;height:9px;margin-right:6px;background:var(--phase,var(--lime));border-radius:2px}
+
+#movePick {flex:1;font-weight:600}
+.move-select {gap:6px;padding:14px 14px 10px}
+#configTabs {border-block:1px solid var(--line);padding:6px 12px}
+.move-config {padding:16px;display:grid;gap:14px;min-width:0}
+#zoneTools {--tone:#ff818b}
+#zoneTools.throw {--tone:#ffbb73}
+#zoneTools [data-zone=hurt] {--tone:#68ebff}
+#zoneTools [data-zone=body] {--tone:#c2aaff}
+#actions #zoneTools button {color:var(--tone);border:1px solid #404052;padding:0 4px}
+#actions #zoneTools button[aria-pressed=true] {border-color:currentColor;background:color-mix(in srgb,var(--tone) 15%,#181821)}
+.number-fields,#cancelList {display:grid;gap:8px;min-width:0}
+.number-fields {grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#actions :is(.number-fields,.cancel-rule) label {display:grid;grid-template-columns:100%;font-size:12px;color:#c5c4d5;gap:5px}
+#timing>label>* {width:70%}
+#spread button,#addRoute,#keyPad button,.diff button {flex:1;border:1px solid #3c3c4f;background:#252532;padding:0 8px}
+#cancelList,.action-hint {font-size:13px;color:#bfbfd2;line-height:1.55;margin:0}
+#cancelList {max-height:290px;overflow-y:auto;scrollbar-width:thin}
+.cancel-rule {display:grid;grid-template-columns:1fr 1fr 36px;gap:8px;padding:3px 4px 13px;border-bottom:1px solid var(--line)}
+.cancel-rule button {grid-area:1/3/3/4;align-self:center}
+.action-history {border-top:1px solid var(--line);justify-content:space-evenly}
+.action-history button {flex:1}
+#actions .settings {padding:0 16px 16px}
+#actions .settings .bar {padding-inline:0}
+#actions .settings>.bar:first-child {border-bottom:1px solid var(--line);margin-bottom:12px}
+.results {display:flex;gap:10px;margin:16px 0 6px}
+.results div {display:grid;gap:5px;flex:1;color:#bfbfd2;font-size:12px}
+.results div+div {border-left:1px solid #3f3e50;padding-left:12px}
+.results b {color:#fff;font:600 16px var(--mono)}
+.diff {gap:6px}
+#pinAction {white-space:nowrap;color:var(--lime)}
+#testInfo div {display:grid;grid-template-columns:30px 1fr;gap:4px;font-size:13px;overflow-wrap:anywhere}
+#testInfo b {grid-row:span 2;color:#68ebff}
+#testInfo div+div b {color:#c2aaff}
+#testInfo span {font:13px var(--mono);color:#c9c9d9}
+#keyPad,#inputList,#combatLog {display:flex;flex-wrap:wrap;gap:7px;padding:4px 16px 12px}
+#keyPad button {min-width:0;overflow-wrap:anywhere}
+#inputList,#combatLog {max-height:170px;overflow:auto;font:13px var(--mono);color:#bfbfd2}
+#testPad p {padding:0 16px 14px}
+.ledger {grid-column:1/-1}
+#tickSummary {color:var(--soft);font:13px var(--mono)}
+#actions :is(#combatLog,#inputList) button {
+  min-height:32px;padding:0 9px;font:600 12px var(--mono);
+  background:#252532;border:1px solid #414154;color:var(--event,#d6c6ff);
+}
+#combatLog .landed {--event:var(--lime)}
+#combatLog .rejected {--event:#ffb383}
+#combatLog .accepted {--event:#a4d6ff}
+#actions :is(#combatLog,#inputList) button:is(:hover,[aria-pressed=true]) {border-color:currentColor}
+#actionHelp {background:var(--panel);width:min(92%,530px);color:inherit;border:1px solid #48475b;border-radius:16px;padding:0 22px 10px}
+#actionHelp::backdrop {background:#04040bc4}
+#actionHelp p {font-size:14px;color:#d0cfdf;line-height:1.6;margin-bottom:15px}
+
+@media(max-width:960px) {
+  .action-layout {gap:10px}
+  #keyPad button {flex-basis:42%;white-space:normal}
+}
+@media(max-width:860px) {
+  .action-layout {grid-template-columns:100%}
+  .action-side {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+@media(max-width:715px) {
+  .action-side {display:flex;align-items:stretch}
+  .dojo-name {display:none}
+  #actions .bar {gap:4px}
+  #actions .action-tabs button {padding:0 6px}
+  #actions :is(.bar button,.bar label,select) {font-size:12px;gap:4px}
+  .action-transport {flex-wrap:wrap}
+  #actions #actionTime {order:-1;flex-basis:100%;margin:3px 9px}
+  #actionFrame {margin-left:auto}
+  .dojo span {font-size:10px;top:4px;padding:3px 5px;left:4px}
+  #contactReadout {left:auto;right:4px}
+  #frameStrip {grid-template-columns:repeat(auto-fit,minmax(29px,1fr));padding:4px 10px}
+  .frame-key {gap:7px;margin:10px;font-size:11px}
+  #actions #frameStrip button {font-size:12px}
+}
+@media(max-width:425px) {
+  #actions .bar h2 {font-size:14px}
+  #actions :is(.action-tabs,#testPad h2,#eraseTick,#clearLog,.file-buttons) svg {display:none}
+  #actions .file-buttons button {padding-inline:3px}
+  #actions .action-transport {gap:0}
+  #actions #actionRate {padding:0 1px}
+  #actions #testPad .bar {justify-content:space-between}
+  #testPad .bar button {padding:0 4px}
+  .ledger .tag {display:none}
+  .move-config {padding:12px}
+  .frame-key span:before {width:6px;height:6px;margin-right:3px}
+  #actions .diff button {padding:0 3px}
+}

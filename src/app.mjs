@@ -7,6 +7,7 @@ import {arena,orbit} from './arenas.mjs'
 import {courier,fighter,ship} from './actors.mjs'
 import {layer} from './pixels.mjs'
 import {icon,stamp} from './icons.mjs'
+import {actionEditor} from './action-editor.mjs'
 import {graphicsWorkshop} from './graphics-workshop.mjs'
 import {terrainWorkshop} from './terrain-workshop.mjs'
 import {workshop} from './workshop.mjs'
@@ -18,7 +19,7 @@ ctx.imageSmoothingEnabled=false
 const draw={rts:islands,tactics:islands,brawler:arena,fighter:arena,shooter:orbit}
 const clock=new FixedClock({step:1/60,maxFrame:.1,maxSteps:6})
 let lab,s,opt,time,last,hover,drag,start,order,dirty,noticeTimer,wasPlaying
-let studio,terrain,graphics,editing,customCourier
+let studio,terrain,graphics,actions,editing,customCourier
 const held=new Map(), pressed=new Set()
 const board=()=>lab.id==='rts'||lab.id==='tactics'
 
@@ -90,7 +91,8 @@ const workshops=[
   ['terrainLink','terrain','Terrain','layers','terrainHelp',()=>terrain??=terrainWorkshop()],
   ['graphicsLink','graphics','Graphics','anchor','graphicsHelp',()=>graphics??=graphicsWorkshop(
     ()=>({sprite:studio?.project,map:terrain?.project})
-  )]
+  )],
+  ['actionLink','actions','Action','bounds','actionHelp',()=>actions??=actionEditor(),'Editor']
 ]
 let guide
 function route() {
@@ -98,25 +100,25 @@ function route() {
   const selected=workshops.find(([,id])=>id===page)
   editing?.leave()
   $('games').hidden=!!selected
-  for(const [id,hash,title,glyph] of workshops) {
+  for(const [id,hash,title,glyph,,,type='Workshop'] of workshops) {
     const open=page===hash, link=$(id)
     $(hash).hidden=!open
     link.href=open?(lab?url():'#platformer'):'#'+hash
     link.textContent=open?'Back to labs':title
     if(!open) {
       const suffix=document.createElement('span')
-      suffix.textContent='Workshop'
+      suffix.textContent=type
       link.append(suffix)
     }
-    link.setAttribute('aria-label',open?'Back to labs':title+' Workshop')
+    link.setAttribute('aria-label',open?'Back to labs':title+' '+type)
     icon(link,open?'back':glyph)
   }
   if(selected) {
     pause(true)
-    const [,,title,,help,create]=selected
+    const [,,title,,help,create,type='Workshop']=selected
     guide=$(help)
     editing=create()
-    document.title=title+' Workshop · 2D Lab'
+    document.title=title+' '+type+' · 2D Lab'
     editing.enter()
   } else {
     editing=null
