@@ -85,7 +85,7 @@ export function fighter(g,u,t,cpu,scale=1) {
     const ext=front && hit
     // Reach is in world pixels. The glove extends five sprite pixels past its centre.
     const hand=ext ? m.reach / scale - 5 : front ? (wind ? 5 : 14) : -4
-    const y=-26+bob+(u.guard?-8:front?0:5)
+    const y=ext && m.handY!==undefined?m.handY:-26+bob+(u.guard?-8:front?0:5)
     line(g,lean-5,-26+bob,hand-3,y-3,ink,7)
     line(g,lean-4,-25+bob,hand-2,y-2,pal.O,4)
     plate(hand-5,y-5,10,10,pal.s)

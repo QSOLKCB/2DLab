@@ -1,10 +1,18 @@
 # 2D Lab
 
-**QSOL-IMC · Six playable experiments in 2D and 2.5D, plus sprite, terrain and graphics workshops**
+**QSOL-IMC · Six playable experiments in 2D and 2.5D, three graphics workshops and an Action Editor**
 
 [Open the lab](https://qsolkcb.github.io/2DLab/) · [Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE)
 
 ![The six scenes at their starting positions, from the rooftops of Skyline Relay to the orbital convoy in Starwake](docs/scenes.webp)
+
+## 2DL-005 · The Action Editor
+
+[Open Action Editor](https://qsolkcb.github.io/2DLab/#actions) · [Neon Dojo controls and combat rules](docs/ACTIONS.md)
+
+Drag a hitbox or hurtbox, change active frames and try the result against a second fighter. Choose **Pin baseline** and turn off **Active here** on the opening jab’s fifth frame. Jump to **Tick 5** to see why the hit moved one tick later.
+
+Choose **Starter**, then **Combo test**. The jab, cross and uppercut deal 32 damage across three hits. Select **08 · P1 K** and press **I** to branch into a throw. Both fighters lock until the landing, so the uppercut is rejected. **Save actions** keeps your moves, cancel windows, training settings and both input tracks in one editable file.
 
 ## 2DL-004 · The Graphics Workshop
 
@@ -72,10 +80,10 @@ uv run --no-project python tools/standalone.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
 ```
 
-The Bun suite checks the six winning routes, movement and combat rules, 1,000 sprite edits, 1,000 terrain edits and the graphics calculations. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. It also compares 1,000 pairs of rendered harbour frames pixel by pixel. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
+The Bun suite checks the six winning routes, movement and combat rules, 1,000 sprite edits, 1,000 terrain edits, the graphics calculations and 1,000 action replays through JSON. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. It also compares 1,000 pairs of rendered harbour frames pixel by pixel. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
 
 Start in [the scene catalogue](src/labs.mjs). Each entry supplies a fresh state, one update, settings, controls and measurements. Keep the simulation independent of Canvas, add the renderer in [the browser entry point](src/app.mjs), then include a legal win and a failure or boundary case in [the tests](tests/labs.test.mjs).
 
-The isometric boards use projected ground coordinates and depth sorting. Scouts can pass through one another. Fog is a visibility exercise. Tidewatch has no opponent economy. Ashfall checks damage on the landing tile. The fighters use a ground lane and forward reach. These choices keep each experiment small enough to read and port.
+The isometric boards use projected ground coordinates and depth sorting. Scouts can pass through one another. Fog is a visibility exercise. Tidewatch has no opponent economy. Ashfall checks damage on the landing tile. Dock Nine and Sunset Circuit use a ground lane and forward reach. Neon Dojo uses per-frame rectangles in its own simulation.
 
 Original scenes and artwork by QSOL-IMC. VANILLAJS and Level-Edit sources are credited in [NOTICE](NOTICE).
