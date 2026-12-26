@@ -4,6 +4,8 @@ import {labs,settingsFor,initialise,tick} from '../src/labs.mjs'
 import {roofs} from '../src/platform.mjs'
 import {centre,location,pick,routes,open,danger,target} from '../src/board.mjs'
 import {phase} from '../src/combat.mjs'
+import {fighter} from '../src/actors.mjs'
+import {ink} from '../src/pixels.mjs'
 
 function setup(id,changes={}) {
   const lab=labs.find(l=>l.id===id)
@@ -117,6 +119,27 @@ test('waiting under repeated bombardment can destroy the scout',()=>{
   step({order:{tile:s.units[0].at}},20)
   expect(s.result).toBe('Scout lost')
   expect(s.hull).toBe(0)
+})
+test('active glove meets the world-space guide in either direction at both sprite scales',()=>{
+  for (const id of ['brawler','fighter']) for (const heavy of [true,false]) {
+    const {s,step}=setup(id)
+    step(heavy?{b:true}:{a:true})
+    step({},s.player.move.start)
+    expect(phase(s.player)).toBe('Active')
+    for (const dir of [1,-1]) {
+      // Measure the forward edge of the painted glove, excluding its ink outline.
+      let scaleX, edge=0
+      const ctx={
+        save(){},restore(){},translate(){},
+        scale(x){scaleX=x},
+        fillRect(x,y,w,h) {
+          if(this.fillStyle!==ink) edge=Math.max(edge,dir*scaleX*(x+w))
+        }
+      }
+      fighter(ctx,{...s.player,dir},s.tick,false,s.duel?1.6:1)
+      expect(edge).toBeCloseTo(s.player.move.reach,6)
+    }
+  }
 })
 test('four active frames give a single hit even with hit stop',()=>{
   const {s,step}=setup('fighter')
