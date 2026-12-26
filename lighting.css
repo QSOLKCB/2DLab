@@ -1,0 +1,110 @@
+/* Light & Colour Workshop */
+.top #lightLink {color:var(--lime);gap:5px;white-space:nowrap}
+.top #lightLink:hover {color:white}
+@media(min-width:770px) {
+  .top {gap:15px}
+}
+@media(max-width:1410px) {
+  .top .institute {display:none}
+}
+@media(max-width:1330px) {
+  .top :is(#graphicsLink,#terrainLink,#workLink,#actionLink,#lightLink) span {display:none}
+}
+@media(max-width:915px) {
+  .top .repo {font-size:0;gap:0}
+  .top {gap:10px}
+}
+@media(max-width:769px) {
+  .top {grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+  .top #help {grid-area:1/3/2/6}
+  .top #lightLink {font-size:12px;gap:4px;min-height:34px}
+}
+@media(max-width:540px) {
+  .top :is(#graphicsLink,#terrainLink,#workLink,#actionLink,#lightLink) {
+    flex-direction:column;font-size:11px;gap:2px;min-height:44px;white-space:normal;text-align:center;
+  }
+}
+@media(max-width:380px) {
+  .top :is(#graphicsLink,#terrainLink,#workLink,#actionLink,#lightLink) {font-size:10px;line-height:12px}
+}
+#lighting [hidden] {display:none!important}
+#lighting .work-title {flex-wrap:wrap}
+#prism {display:block;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
+#prism:focus-visible {outline-offset:-3px}
+#lightWipe {position:absolute;inset:0;pointer-events:none}
+#lightWipe i {position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:#ffffef;box-shadow:0 0 6px #121222}
+#lightWipe span {position:absolute;top:12px;left:12px;padding:3px 8px;border-radius:5px;font:600 13px var(--mono);background:#121226de}
+#lightWipe span+span {left:auto;right:12px}
+#lightDivider {gap:14px;padding:9px 18px 0;color:#d2baff;font:600 13px var(--mono)}
+#lightDivider input,#lightTime {margin:0;flex:1;min-width:24px}
+#lightPrev svg {transform:scaleX(-1)}
+#lightPlay {color:var(--lime);background:#343e2d}
+#lightFrame {font:12px var(--mono);margin:0 9px;color:#dcdcef;white-space:pre}
+#lightTime {margin:0 9px}
+#lightControls {border-top:1px solid var(--line);padding:7px 0;margin:0 17px}
+#lightControls label {font-size:13px;min-height:40px;padding:5px 0}
+#lightControls input[type=range] {margin-top:2px}
+#lighting input[type=color] {width:58px;height:31px;border:none;padding:0 2px;background:none}
+#lighting input::-webkit-color-swatch {border:none;border-radius:5px}
+#lighting input::-webkit-color-swatch-wrapper {padding:0}
+#lighting input::-moz-color-swatch {border:none;border-radius:5px}
+#rampStops {display:flex;margin:3px 16px 12px}
+#lighting #rampStops input {min-width:0;flex:1;height:40px}
+#lightReset,#lightOriginal {color:#c4c1d4}
+#lightTip,#timeNote {color:#c9c6d9;margin:0 17px 15px;font-size:13px;line-height:1.5}
+#lightTip {border-top:1px solid var(--line);padding-top:12px}
+#brushTools {display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:4px 16px 14px}
+#lighting #brushTools button {border:1px solid #434356;gap:5px;font-size:12px}
+#lighting #brushTools button[aria-pressed=true] {border-color:var(--lime)}
+#brushTools svg {width:15px}
+#passTimes {margin:0 17px;font-size:12px;color:#dcd9ee}
+#passTimes div {display:grid;grid-template-columns:112px 1fr 80px;gap:5px;align-items:center;min-height:25px}
+#passTimes b {font:12px var(--mono);color:#d8edc4;text-align:right}
+#passTimes i {height:5px;border-radius:4px;background:linear-gradient(to right,#bf9eff var(--fill),#35354b var(--fill))}
+#lighting .device {padding-block:13px}
+#lightDevice {background:#13131d;color:white;border:1px solid #404051;cursor:text;border-radius:5px;min-width:0;flex:1;padding:8px;font-size:13px}
+#measureLight {color:var(--lime);gap:5px}
+#measureLight svg {width:14px}
+#lightLoad {border:1px solid #424256;padding:0 9px}
+.light-maps {display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:9px;align-items:stretch;margin:0 16px 16px}
+.light-maps>div {display:flex;min-width:0;flex-direction:column;justify-content:center;gap:6px}
+.light-maps strong {overflow-wrap:anywhere}
+#lightCel {font:12px var(--mono);color:#bdbed4}
+.light-maps a {justify-content:flex-start;font-size:13px;color:#d7bcff}
+.light-maps a:hover {color:var(--lime)}
+.light-maps button {flex-direction:column;gap:3px;border:1px solid #35354a;background:#15151f;padding:6px;font:12px var(--mono)}
+.light-maps canvas {height:78px;width:78px;image-rendering:pixelated}
+#lightHelp {color:inherit;background:var(--panel);width:min(93%,500px);border-radius:15px;border:1px solid #48475b;padding:8px 22px}
+#lightHelp p {font-size:14px;margin:12px 0;color:#d1cfde;line-height:1.55}
+#lightHelp::backdrop {background:#080811c9}
+@media(max-width:1040px) {
+  #lighting .work-title h1 {font-size:25px}
+  .light-maps canvas {height:65px;width:65px}
+}
+@media(max-width:660px) {
+  #lighting .gfx-left,#lighting .gfx-right {display:contents}
+  #lighting .gfx-right .panel:first-child {grid-row:2}
+  #lighting .work-title h1 {font-size:22px}
+  #lighting .file-buttons button {font-size:12px}
+  #lightFrame {margin:0 3px}
+  #lightTime {margin:0 6px}
+  #lighting #lightLoad,.material h2 {font-size:12px;gap:4px;padding:0 4px}
+  .material .bar {gap:3px}
+  .light-maps {grid-template-columns:repeat(3,1fr);margin:2px 8px 10px;gap:5px}
+  .light-maps>div {grid-column:1/-1;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;padding:0 5px;font-size:12px}
+  .light-maps a {font-size:11px;margin-left:auto;min-height:24px;gap:3px}
+  .light-maps a svg {width:13px}
+  #lighting .light-maps button {font-size:11px}
+  #lightCel {font-size:11px}
+  .light-maps canvas {height:52px;width:52px}
+}
+@media(max-width:425px) {
+  #lighting .work-title h1 {font-size:18px}
+  #lightLoad svg {display:none}
+  #lighting .file-buttons button {gap:3px}
+}
+@media(max-width:360px) {
+  #lighting .work-title h1 {font-size:16px}
+  #lighting .file-buttons svg {display:none}
+  #lighting .mission {font-size:10px}
+}

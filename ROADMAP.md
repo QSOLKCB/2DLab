@@ -30,11 +30,14 @@ The Chromium test compares 1,000 frames from the indexed sprite and tilemap agai
 
 [Neon Dojo](docs/ACTIONS.md) lets you position attack and defence boxes on every frame. Set when an attack connects, which moves it can cancel into and how a throw changes sides. Record commands for both fighters and pin the original rules to find the first changed tick over the same inputs. The replay test compares every tick before and after saving and reopening 1,000 edited action sets.
 
+## 2DL-006 · The Light & Colour Workshop
+
+[Prism Hollow](docs/LIGHTING.md) combines a paintable light map, per-frame sprite normals, editable palette ramps, rim lighting and contact shadows. Use the same animation in both views, export matched frames and record the mean call time for each enabled pass on a named device. Browser tests decode the paired PNG and compare each half with its full view.
+
 ## Other proposed experiments
 
 | Mission | Experiment | Evidence to collect |
 | --- | --- | --- |
-| 2DL-006 · Light and colour | Compare painted light, normal-mapped sprites, palette ramps, rim light and contact shadows. | Export matched frames and record the cost of each pass on a named device. |
 | 2DL-007 · Pattern workshop | Author projectile fans, spirals and safe corridors with a local data file. | Measure peak live shots, closest approach and a replayable route through each pattern. |
 | 2DL-008 · Turntable | Bake original 3D models into directional sprites, with optional depth and normal layers. | Check pivots, atlas size and silhouette changes against the original views. |
 | 2DL-009 · Field command | Compare per-unit paths and shared flow fields with scouts, harvesters and opponents. | Track searches, blocked ticks, group arrival time and fog visibility over the same order log. |
