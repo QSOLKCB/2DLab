@@ -38,11 +38,18 @@ The Chromium test compares 1,000 frames from the indexed sprite and tilemap agai
 
 [Starveil](docs/PATTERNS.md) combines projectile fans, spirals, moving safe corridors and bullet hell rings. Fly or replay a route, tune one layer and jump to peak density, minimum clearance or first contact. Six presets include clear flights. A local JSON project preserves the pattern and route. The replay test compares all 600 ticks after each of 1,000 edits.
 
+## 2DL-008 · The Turntable
+
+[The Turntable](docs/TURNTABLE.md) bakes the three original meshes or a local OBJ into directional sprites. Compare source and sprite silhouettes, move a shared pivot, then export a colour atlas with optional depth and normals. The tests check 1,000 directional views and the placement of every exported layer.
+
+## Next after the Turntable merge · 2DL-SDK-001
+
+The next pull request will introduce the **2D Lab SDK and public API**. The proposed first release will give other games a versioned JavaScript entry point for the reusable lab modules, format readers, API documentation and small examples that work offline. Start with an example that loads a Turntable atlas, selects a facing and draws it at its pivot. Check compatibility with existing project files and exercise the public imports from outside the lab UI.
+
 ## Other proposed experiments
 
 | Mission | Experiment | Evidence to collect |
 | --- | --- | --- |
-| 2DL-008 · Turntable | Bake original 3D models into directional sprites, with optional depth and normal layers. | Check pivots, atlas size and silhouette changes against the original views. |
 | 2DL-009 · Field command | Compare per-unit paths and shared flow fields with scouts, harvesters and opponents. | Track searches, blocked ticks, group arrival time and fog visibility over the same order log. |
 
 These are proposals. Cross-repository formats need a round-trip test before a compatibility claim.

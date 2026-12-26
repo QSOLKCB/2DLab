@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./action.css">
   <link rel="stylesheet" href="./lighting.css">
   <link rel="stylesheet" href="./pattern.css">
+  <link rel="stylesheet" href="./turntable.css">
   <script type="module" src="./src/app.mjs"></script>
 </head>
 <body>
@@ -27,6 +28,7 @@
     <a id="actionLink" href="#actions" data-icon="bounds">Action Editor</a>
     <a id="lightLink" href="#lighting" data-icon="sun">Light &amp; Colour Workshop</a>
     <a id="patternLink" href="#patterns" data-icon="barrage">Pattern Workshop</a>
+    <a id="turnLink" href="#turntable" data-icon="cube">Turntable</a>
     <button id="help" aria-label="Field guide" data-icon="book">Field guide</button>
     <a href="https://github.com/QSOLKCB/2DLab" aria-label="GitHub" class="repo" data-icon="github">GitHub</a>
   </div>
@@ -782,6 +784,105 @@
   <p>Safe corridor clears a moving lane below the green markers across all layers. Follow gap replaces the route with a flight down its centre. Guides only change the display.</p>
   <p>The graph shows live shots. Red marks contact ticks. Click a metric to seek. Closest measures the smallest edge gap in pixels, with negative values for overlap. Contacts never end the run early.</p>
   <p>Save pattern keeps the settings and route together in a local JSON file. Use Open to replay it later. Undo and redo stay in this tab.</p>
+</dialog>
+<main class="wrap" id="turntable" hidden>
+  <div class="work-title">
+    <span class="mission">2DL-008</span><h1>The Turntable</h1>
+    <div class="spacer"></div>
+    <div class="file-buttons">
+      <select id="turnModel" aria-label="3D model"></select>
+      <button id="turnOpen" data-icon="open">Open OBJ</button>
+      <input type="file" id="turnFile" accept=".obj" hidden>
+      <button id="turnZip" class="primary" data-icon="save" title="Download atlas PNGs and JSON together">Export atlas</button>
+    </div>
+  </div>
+  <div class="gfx-layout">
+    <div class="gfx-left">
+      <section class="panel">
+        <div class="bar turn-passes" role="group" aria-label="Inspect a layer">
+          <button data-face="colour" data-icon="palette">Colour</button>
+          <button data-face="depth" data-icon="layers">Depth</button>
+          <button data-face="normal" data-icon="sun">Normals</button>
+          <button data-face="difference" data-icon="split">Silhouette</button>
+        </div>
+        <div class="turn-docks">
+          <div><canvas id="turnSource" width="384" height="320" tabindex="0" aria-label="3D source. Drag horizontally to turn, or use the arrow keys."></canvas>
+            <span>3D source <b id="turnYaw"></b></span></div>
+          <div><canvas id="turnSprite" width="384" height="320" tabindex="0" aria-label="Nearest baked sprite. Click or drag to set the common pivot."></canvas>
+            <span>Baked <b id="turnFacing"></b></span></div>
+        </div>
+        <div class="bar playbar">
+          <button id="turnPlay"></button>
+          <button id="turnPrev" data-icon="step" title="Previous direction" aria-label="Previous direction"></button>
+          <button id="turnNext" data-icon="step" title="Next direction" aria-label="Next direction"></button>
+          <input type="range" min="0" max="359.75" step=".25" id="turnAngle" aria-label="View angle">
+          <button id="turnSnap" title="Align the source to the nearest sprite">Snap</button>
+          <select id="turnSpeed" aria-label="Rotation speed"><option value="12">½×</option><option value="24" selected>1×</option><option value="48">2×</option></select>
+        </div>
+        <div id="turnStats"><span id="turnTris"></span><span id="turnMatch"></span><span id="turnError"></span></div>
+      </section>
+      <section class="panel">
+        <div class="bar"><h2 data-icon="frames">Directions</h2><div class="spacer"></div><span id="turnIndex"></span></div>
+        <div id="turnStrip" role="group" aria-label="Baked directions"></div>
+      </section>
+      <p id="turnStatus" role="status"></p>
+    </div>
+    <div class="gfx-right">
+      <section class="panel">
+        <div class="bar"><h2 data-icon="cube">Bake settings</h2><button id="turnReset" data-icon="reset">Reset</button></div>
+        <div class="turn-settings">
+          <div class="turn-pair">
+            <label>Directions<select id="turnCount"></select></label>
+            <label>Cell size<select id="turnSize"></select></label>
+          </div>
+          <label>Elevation<output id="turnTiltValue" for="turnTilt"></output>
+            <input type="range" id="turnTilt" min="0" max="90" value="30"></label>
+          <div class="turn-pair">
+            <label>Depth<input id="turnDepth" type="checkbox" checked></label>
+            <label>Normals<input id="turnNormal" type="checkbox" checked></label>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="bar"><h2 data-icon="pivot">Shared pivot</h2><label>Guide<input type="checkbox" id="turnGuide" checked></label></div>
+        <div class="turn-settings">
+          <div class="turn-pair">
+            <label>X <output id="turnXValue" for="turnX"></output><input type="range" id="turnX" min="0" max="64"></label>
+            <label>Y <output id="turnYValue" for="turnY"></output><input type="range" id="turnY" min="0" max="64"></label>
+          </div>
+          <div class="turn-pair">
+            <button id="turnGround">Ground</button><button id="turnCentre">Centre</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel turn-files">
+        <div class="bar"><h2 data-icon="grid">Sprite atlas</h2><span id="turnDimensions"></span></div>
+        <div class="turn-settings">
+          <div class="turn-pair">
+            <label>Columns<select id="turnCols"></select></label>
+            <label>Padding<select id="turnPad"></select></label>
+          </div>
+          <div class="turn-pair">
+            <button id="turnPNG" data-icon="save" title="Download the selected layer">Colour PNG</button>
+            <button id="turnJSON" data-icon="save">Atlas JSON</button>
+          </div>
+          <button id="turnIndexed" data-icon="pixels">Sprite Workshop project</button>
+          <p id="turnNote"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="turnHelp">
+  <div class="bar"><h2 data-icon="cube">Turntable guide</h2><div class="spacer"></div>
+    <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
+  </div>
+  <p>Drag the 3D model to turn it. The right panel shows the nearest baked direction. Select a thumbnail or use the arrow keys to step. P toggles spin. Snap aligns the source and sprite.</p>
+  <p>Compare four directions with sixteen. Silhouette shows missing pixels in orange and extra pixels in cyan. Both masks use the same cell resolution. The match is their intersection divided by their union.</p>
+  <p>Elevation runs from horizontal to overhead. Depth is brighter near the camera. Normals encode right, down and towards the viewer as red, green and blue. Selecting a layer enables its export.</p>
+  <p>Drag on the baked sprite to set a shared pivot. Ground follows the projection of the model’s base centre. Centre fixes the anchor at the middle of each cell. Hide Guide to see the clean sprite.</p>
+  <p>Export atlas saves a ZIP with colour, enabled maps and frame metadata. The Sprite Workshop project is a separate indexed copy with up to 15 opaque colours, 32 or 64 px and up to 16 frames. Its format omits pivots and maps.</p>
+  <p>Open OBJ reads local geometry with Y up and +Z forward. Use triangles or convex faces, up to 512 KiB and 4,096 triangles. Materials and textures are ignored. The mesh stays in this tab.</p>
 </dialog>
 <dialog id="manual">
   <div class="heading"><h2 data-icon="book">Field guide</h2><form method="dialog"><button aria-label="Close" data-icon="close"></button></form></div>

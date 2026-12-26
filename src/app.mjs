@@ -7,6 +7,7 @@ import {arena,orbit} from './arenas.mjs'
 import {courier,fighter,ship} from './actors.mjs'
 import {layer} from './pixels.mjs'
 import {icon,stamp} from './icons.mjs'
+import {turntable} from './turn-workshop.mjs'
 import {patternWorkshop} from './pattern-workshop.mjs'
 import {lightWorkshop} from './light-workshop.mjs'
 import {actionEditor} from './action-editor.mjs'
@@ -21,7 +22,7 @@ ctx.imageSmoothingEnabled=false
 const draw={rts:islands,tactics:islands,brawler:arena,fighter:arena,shooter:orbit}
 const clock=new FixedClock({step:1/60,maxFrame:.1,maxSteps:6})
 let lab,s,opt,time,last,hover,drag,start,order,dirty,noticeTimer,wasPlaying
-let studio,terrain,graphics,actions,lighting,patterns,editing,customCourier
+let studio,terrain,graphics,actions,lighting,patterns,turn,editing,customCourier
 const held=new Map(), pressed=new Set()
 const board=()=>lab.id==='rts'||lab.id==='tactics'
 
@@ -96,7 +97,8 @@ const workshops=[
   )],
   ['actionLink','actions','Action','bounds','actionHelp',()=>actions??=actionEditor(),'Editor'],
   ['lightLink','lighting','Light','sun','lightHelp',()=>lighting??=lightWorkshop(()=>studio?.project),'& Colour Workshop'],
-  ['patternLink','patterns','Pattern','barrage','patternHelp',()=>patterns??=patternWorkshop()]
+  ['patternLink','patterns','Pattern','barrage','patternHelp',()=>patterns??=patternWorkshop()],
+  ['turnLink','turntable','Turntable','cube','turnHelp',()=>turn??=turntable(),'']
 ]
 let guide
 function route() {
@@ -109,12 +111,12 @@ function route() {
     $(hash).hidden=!open
     link.href=open?(lab?url():'#platformer'):'#'+hash
     link.textContent=open?'Back to labs':title
-    if(!open) {
+    if(!open&&type) {
       const suffix=document.createElement('span')
       suffix.textContent=type
       link.append(suffix)
     }
-    link.setAttribute('aria-label',open?'Back to labs':title+' '+type)
+    link.setAttribute('aria-label',open?'Back to labs':(title+' '+type).trim())
     icon(link,open?'back':glyph)
   }
   if(selected) {
@@ -122,7 +124,7 @@ function route() {
     const [,,title,,help,create,type='Workshop']=selected
     guide=$(help)
     editing=create()
-    document.title=title+' '+type+' · 2D Lab'
+    document.title=(title+' '+type).trim()+' · 2D Lab'
     editing.enter()
   } else {
     editing=null

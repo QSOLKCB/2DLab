@@ -66,6 +66,14 @@ if __name__ == "__main__":
         assert len(examples) == 7
         for name in examples:
             exchange(foundry, workshop, name)
+        workshop.click("#turnLink")
+        workshop.click("#turnSnap")
+        workshop.select_option("#turnCount", "16")
+        directions = download_bytes(workshop, "#turnIndexed")
+        upload(foundry, "#import-project", directions)
+        foundry.wait_for_function("document.querySelector('#status').textContent.includes('Validated project imported')")
+        assert download_bytes(foundry, "#export-project") == directions
+        print("PASS Turntable to Sprite Foundry", len(directions), "bytes")
         browser.close()
         source.shutdown()
         lab.shutdown()

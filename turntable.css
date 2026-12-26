@@ -1,0 +1,82 @@
+/* Model and baked facing share a fixed camera and a native pixel stage. */
+#turntable .work-title {flex-wrap:wrap}
+#turntable .turn-passes {gap:7px;min-height:50px;padding:8px 12px}
+#turntable .turn-passes button {flex:1;border:1px solid #424252}
+#turntable .turn-passes button[aria-pressed=true] {border-color:#88af5a}
+.turn-passes svg {width:16px;height:16px}
+.turn-docks {display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#433c5f}
+.turn-docks div {position:relative;min-width:0}
+.turn-docks canvas {display:block;width:100%;image-rendering:pixelated;touch-action:none;outline-offset:-3px}
+#turnSource {cursor:ew-resize}
+#turnSprite {cursor:crosshair}
+.turn-docks span {
+  display:flex;gap:9px;align-items:center;position:absolute;left:12px;top:11px;
+  background:#0d0d20df;padding:5px 8px;border-radius:5px;font-size:12px;font-weight:600;pointer-events:none
+}
+.turn-docks b {font:600 12px var(--mono);color:#80e6ff}
+.turn-docks div+div b {color:var(--lime)}
+#turnPrev svg {transform:scaleX(-1)}
+#turnPlay {background:#343e2d;color:var(--lime)}
+#turnAngle {flex:1;min-width:30px;margin:0 8px}
+#turnSnap {padding:0 9px}
+#turnStats,#turnDimensions,#turnIndex {font:12px var(--mono);color:#c9c7db}
+#turnStats {padding:10px 14px;display:flex;justify-content:space-between;gap:6px;
+  flex-wrap:wrap;border-top:1px solid var(--line);background:#181821}
+#turnMatch {color:var(--lime)}
+#turnStrip {display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:7px;padding:0 14px 14px}
+#turntable #turnStrip button {
+  flex-direction:column;gap:3px;border:1px solid #3b3b4e;
+  color:#d1cfe4;background:#14141f;font:12px var(--mono);padding:4px 0 7px
+}
+#turntable #turnStrip button[aria-pressed=true] {border-color:var(--lime);color:var(--lime);background:#2b3424}
+#turntable #turnStrip button:hover {border-color:#afaec6}
+#turnStrip canvas {display:block;width:min(100%,90px);image-rendering:pixelated}
+#turntable .bar {min-height:47px}
+#turntable .bar label {gap:8px}
+#turntable label {font-size:13px}
+#turnReset {gap:6px;color:var(--soft)}
+.turn-settings {margin:0 16px;border-top:1px solid var(--line);display:grid;gap:15px;padding:15px 0}
+.turn-pair {display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.turn-settings button {border:1px solid #404052;gap:6px}
+#turntable .turn-settings select {padding-inline:6px}
+#turntable .turn-settings button svg {width:15px}
+#turnNote,#turnStatus {color:#bab8ce;font-size:13px}
+#turnNote {font-size:12px}
+#turnStatus {padding:0 4px 12px}
+#turnHelp {color:inherit;background:var(--panel);width:min(93%,500px);border-radius:15px;border:1px solid #48475b;padding:8px 22px}
+#turnHelp::backdrop {background:#080811c9}
+#turnHelp p {font-size:14px;margin:12px 0;color:#cdccdb;line-height:1.55}
+@media(max-height:850px) and (min-width:1050px) {
+  #turntable .work-title {margin-block:12px}
+  #turntable .turn-settings {gap:12px;padding-block:12px}
+  #turntable .gfx-right {gap:10px}
+}
+@media(max-width:1110px) {
+  .turn-settings {margin:0 12px}
+  .turn-pair {gap:10px}
+  #turntable .turn-pair label {font-size:12px}
+}
+@media(max-width:870px) {
+  .turn-files {grid-column:span 2}
+}
+@media(max-width:660px) {
+  #turntable .file-buttons {gap:5px}
+  #turntable .file-buttons button {gap:4px;padding:0 6px}
+  #turntable #turnModel {font-size:12px;min-width:0;max-width:36%;padding:0 3px}
+  #turntable .turn-passes {gap:4px;padding:5px;min-height:40px}
+  #turntable .turn-passes button {font-size:11px;gap:4px}
+  #turntable .turn-passes svg {display:none}
+  #turnStrip {grid-template-columns:repeat(4,minmax(0,1fr));padding:0 8px 9px;gap:5px}
+  #turntable #turnStrip button {font-size:10px;padding:1px 0 3px}
+  .turn-docks span {top:4px;left:4px;padding:2px 5px;gap:5px}
+  .turn-docks span,.turn-docks b,#turnStats,#turnIndex {font-size:10px}
+  #turnStats {padding:8px}
+  #turnTris {display:none}
+  #turnAngle {margin-inline:4px}
+  #turnSnap {padding:0 4px}
+}
+@media(max-width:399px) {
+  #turntable .file-buttons svg {display:none}
+  #turntable .file-buttons button {font-size:11px}
+  .turn-docks span,.turn-docks b {font-size:9px}
+}
