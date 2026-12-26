@@ -12,6 +12,7 @@ from terrain_browser import check_terrain
 from graphics_browser import check_graphics, compare_renderers
 from action_browser import check_actions
 from light_browser import check_lighting
+from pattern_browser import check_patterns
 
 ROOT = Path(__file__).resolve().parents[1]
 GENRES = ["platformer", "rts", "tactics", "brawler", "fighter", "shooter"]
@@ -214,6 +215,7 @@ def exercise(browser, url, mobile=False):
     check_graphics(page, mobile, download_bytes)
     check_actions(page, mobile, download_bytes)
     check_lighting(page, mobile, download_bytes)
+    check_patterns(page, mobile, download_bytes)
     if not mobile and not url.startswith("file:"):
         compare_renderers(page)
     assert not errors and not external, (errors, external)
