@@ -7,6 +7,7 @@ import {arena,orbit} from './arenas.mjs'
 import {courier,fighter,ship} from './actors.mjs'
 import {layer} from './pixels.mjs'
 import {icon,stamp} from './icons.mjs'
+import {baseCommand} from './base-command.mjs'
 import {fieldCommand} from './field-command.mjs'
 import {turntable} from './turn-workshop.mjs'
 import {patternWorkshop} from './pattern-workshop.mjs'
@@ -23,7 +24,7 @@ ctx.imageSmoothingEnabled=false
 const draw={rts:islands,tactics:islands,brawler:arena,fighter:arena,shooter:orbit}
 const clock=new FixedClock({step:1/60,maxFrame:.1,maxSteps:6})
 let lab,s,opt,time,last,hover,drag,start,order,dirty,noticeTimer,wasPlaying
-let studio,terrain,graphics,actions,lighting,patterns,turn,command,editing,customCourier
+let studio,terrain,graphics,actions,lighting,patterns,turn,command,base,editing,customCourier
 const held=new Map(), pressed=new Set()
 const board=()=>lab.id==='rts'||lab.id==='tactics'
 
@@ -99,6 +100,7 @@ const workshops=[
   ['actionLink','actions','Action','bounds','actionHelp',()=>actions??=actionEditor(),'Editor'],
   ['lightLink','lighting','Light','sun','lightHelp',()=>lighting??=lightWorkshop(()=>studio?.project),'& Colour Workshop'],
   ['patternLink','patterns','Pattern','barrage','patternHelp',()=>patterns??=patternWorkshop()],
+  ['baseLink','base','Base','fort','bcHelp',()=>base??=baseCommand(),'Command'],
   ['commandLink','command','Field','flag','fcHelp',()=>command??=fieldCommand(),'Command'],
   ['turnLink','turntable','Turntable','cube','turnHelp',()=>turn??=turntable(),'']
 ]

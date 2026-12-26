@@ -1,0 +1,160 @@
+/* Nine app destinations. Keep the two command labs distinct at every width. */
+.top #baseLink {color:var(--lime);white-space:nowrap;gap:5px}
+.top #baseLink:hover {color:white}
+.top a[id$=Link] span,.top #commandLink span {display:none}
+@media(min-width:1441px) {
+  .top {gap:12px}
+  .top a[id$=Link] {font-size:13px}
+}
+@media(min-width:1320px) {
+  .top #baseLink span,.top #commandLink span {display:inline}
+}
+@media(min-width:770px) and (max-width:1440px) {
+  .top .institute {display:none}
+  .top {gap:8px}
+}
+@media(min-width:770px) and (max-width:1160px) {
+  .top #help,.top .repo {font-size:0;gap:0}
+  .top a[id$=Link] {flex-direction:column;font-size:12px;gap:3px}
+  .top .brand {font-size:22px}
+}
+@media(max-width:769px) {
+  .top {grid-template-columns:repeat(3,minmax(0,1fr));padding:3px 0 8px}
+  .top #help {grid-area:1/3/2/4}
+  .top a[id$=Link] {flex-direction:row;min-height:30px;font-size:12px;gap:4px}
+  .top #commandLink span,.top #baseLink span {display:inline}
+}
+@media(max-width:460px) {
+  .top #commandLink span,.top #baseLink span {display:none}
+}
+#base {--ice:#65edff;--ember:#ff8193;--gold:#ffda82;padding-bottom:32px}
+#base [hidden] {display:none!important}
+#base .work-title {flex-wrap:wrap}
+#base .file-buttons label {gap:9px;font-size:13px;color:#cecede}
+#base .file-buttons {flex-wrap:wrap}
+#base :is(select,button) {font-size:13px}
+#base select {background:#242432;color:#f5f4ff;padding:0 6px;border:1px solid #404054}
+#base .primary {color:#1b2815;background:var(--lime);padding:0 13px;border:none;font-weight:700}
+#base .primary:hover {background:#daffa8}
+.bc-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,30vw,405px);gap:20px}
+.bc-side {display:flex;flex-direction:column;gap:13px}
+.bc-hud,.bc-hud div,.bc-stock span,.bc-queue,.bc-tabs,.bc-selection div,.bc-line {display:flex;align-items:center}
+.bc-hud {height:48px;gap:20px;padding:0 17px;background:#191923}
+.bc-hud div {flex:1;gap:12px;color:var(--ice)}
+.bc-hud div:last-child {color:var(--ember)}
+.bc-hud b {font-size:14px}
+.bc-hud i {flex:1;background:linear-gradient(to right,currentColor var(--hp),#353545 var(--hp));height:6px;border-radius:2px}
+.bc-hud div:last-child i {transform:rotate(180deg)}
+.bc-hud small {font:600 12px var(--mono)}
+#bcClock {font:700 16px var(--mono)}
+.bc-view {position:relative}
+#bcMap {display:block;width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair;outline-offset:-3px}
+#bcEnd {position:absolute;inset:0;background:#0a0d20be;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#bcEnd strong {font-size:clamp(24px,3.6vw,40px);letter-spacing:-1px}
+#bcEnd span {font:600 13px var(--mono);margin-bottom:4px}
+#base .transport {gap:7px}
+#bcPlay {background:#2b392c;color:var(--lime)}
+#base .transport :is(#bcHome,#bcAttack,#bcArmy) {border:1px solid #414151;padding:0 11px;gap:6px}
+#bcAttack {color:var(--ember)}
+#bcState,#bcJobs,#bcDoctrine {font:600 12px var(--mono);color:var(--soft)}
+#bcState {margin-left:5px}
+.bc-selection {margin:14px 3px 0;font-size:14px}
+.bc-selection div {gap:10px;flex-wrap:wrap}
+.bc-selection b {color:var(--ice);font-weight:600}
+#bcSell {color:#ffcd98;border:1px solid #554552;padding:0 8px;min-height:29px}
+#bcMessage {margin-top:6px;color:#c8c8d7}
+#bcMessage.error,#base .short {color:var(--ember)}
+.bc-stock {display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0}
+.bc-stock div {padding-left:17px}
+.bc-stock div+div {border-left:1px solid #393946}
+.bc-stock span {font-size:13px;gap:6px;color:#cccbdc}
+.bc-stock svg {width:16px;height:16px}
+.bc-stock b {display:block;font:700 19px var(--mono);margin-top:5px}
+.bc-stock div:first-child :is(b,svg) {color:var(--gold)}
+.bc-stock div:nth-child(2) svg {color:var(--lime)}
+.bc-stock div:nth-child(3) svg {color:var(--ice)}
+.bc-tabs {padding:0 14px 10px;gap:5px;border-bottom:1px solid var(--line)}
+.bc-tabs button {flex:1;color:#cccbdc;border:1px solid transparent;min-height:32px}
+.bc-tabs button:hover {background:#252534}
+#base [aria-pressed=true] {color:var(--lime);border-color:#7b9a5e;background:#293523}
+#bcCards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:13px 14px 0}
+#bcCards button {position:relative;background:#14141f;min-height:68px;border:1px solid #393949;
+  text-align:left;justify-content:start;padding:6px;gap:6px;color:#f2f3fc}
+#bcCards button:hover {border-color:#a0be84}
+#bcCards button[aria-pressed=true] {border-color:var(--lime);background:#233322}
+#bcCards button[aria-disabled=true] {color:#b1b1c5;background:#191922}
+#bcCards button[aria-disabled=true] :is(canvas,svg) {opacity:.55;filter:grayscale(.4)}
+#bcCards :is(canvas,svg) {width:42px;height:42px;image-rendering:pixelated;flex:none}
+#bcCards svg {width:31px;height:31px;margin:6px;color:#c7b6ff}
+#bcCards span {display:flex;flex-direction:column;gap:3px;min-width:0}
+#bcCards b {font:600 13px system-ui}
+#bcCards small {font:600 11px var(--mono);color:var(--gold)}
+#bcCards em {font:11px system-ui;color:#b3b5c8;line-height:1.1}
+#bcCards button.done {border-color:#5a7352}
+#bcCards button.done small {color:var(--lime)}
+#bcCards.tree {row-gap:24px}
+#bcCards.tree button:nth-child(n+3)::before {content:"↓";color:#bba4ff;font-size:18px;position:absolute;bottom:100%;left:46%}
+#bcTip {font-size:13px;margin:11px 15px;min-height:38px;color:#c6c4d7}
+.bc-queue {justify-content:space-between;padding:10px 15px;border-top:1px solid var(--line)}
+.bc-queue h2 {font-size:16px}
+#bcQueue {font-size:13px;margin:0 15px 14px;color:#bebcd0;max-height:140px;overflow:auto}
+.bc-line {gap:8px;font-size:12px;min-height:32px}
+.bc-line span:first-child {width:85px;flex:none;color:white}
+.bc-line i {flex:1;background:linear-gradient(to right,var(--ice) var(--progress),#424254 var(--progress));height:4px}
+.bc-line button {min-height:26px;min-width:29px;border:1px solid #404051}
+.bc-line button svg {width:14px}
+.bc-intel .bc-queue {border:none;padding:13px 15px 7px}
+.bc-intel h2 svg,#bcDoctrine {color:var(--ember)}
+#bcAssets {font-size:13px;padding:0 15px 10px;color:#dddde8}
+#bcNews {border-top:1px solid var(--line);padding:9px 15px 12px;font-size:12px;color:#c8c9d6;min-height:64px}
+#bcNews div {display:flex;align-items:center;gap:8px;line-height:22px}
+#bcNews b {color:var(--ice)}
+#bcNews .enemy b {color:var(--ember)}
+#bcNews time {font:12px var(--mono);color:var(--soft)}
+#bcHelp {width:min(94%,540px);border:1px solid #48475b;border-radius:15px;color:inherit;background:var(--panel);padding:6px 22px 14px}
+#bcHelp p {font-size:14px;color:#ceccdf;margin:12px 0}
+#bcHelp::backdrop {background:#080811cb}
+@media(max-width:1080px) {
+  .bc-layout {gap:12px}
+  #base .transport :is(#bcHome,#bcAttack,#bcArmy) {padding:0 7px}
+  #bcState {display:none}
+}
+@media(max-width:930px) {
+  .bc-layout {display:block}
+  .bc-side {margin-top:14px}
+  #bcCards:not(.tree) {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px) {
+  #base .file-buttons {gap:6px}
+  #base .file-buttons label {font-size:0;gap:0}
+  #base .file-buttons :is(button,select) {font-size:12px;padding:0 8px;gap:5px}
+  #base .work-title {margin:13px 0}
+  #base .work-title h1 {font-size:23px}
+  #base .transport {gap:4px;padding:0 6px}
+  .bc-hud {padding:0 10px;height:39px;gap:12px}
+  .bc-hud div {gap:6px}
+  .bc-hud small {display:none}
+  #bcClock {font-size:13px}
+}
+@media(max-width:550px) {
+  #base .file-buttons button svg,#base .transport :is(#bcHome,#bcArmy,#bcAttack) svg {display:none}
+  #base .transport :is(#bcHome,#bcAttack,#bcArmy) {font-size:11px;padding:0 6px}
+  #base .transport button {min-width:27px;min-height:30px}
+  #base .transport {height:44px}
+  #base #bcSpeed {padding:0;min-height:30px;font-size:12px}
+  #bcCards:not(.tree) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bc-selection {margin:9px 1px;font-size:13px}
+  .bc-stock {margin:10px 0}
+  .bc-stock b {font-size:17px}
+  .bc-side {margin-top:9px}
+}
+@media(max-width:390px) {
+  #base .file-buttons {gap:4px}
+  #base .file-buttons :is(button,select) {font-size:11px;padding:0 5px}
+  #base .transport {gap:2px;padding:0 3px}
+  #base .transport :is(#bcHome,#bcAttack,#bcArmy) {padding:0 4px}
+  #bcCards {padding:10px 8px 0;gap:5px}
+  #bcCards :is(canvas,svg) {width:33px;height:33px}
+  #bcCards button {padding:4px;gap:4px}
+  #bcCards b {font-size:12px}
+}

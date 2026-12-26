@@ -49,3 +49,7 @@ The Chromium test compares 1,000 frames from the indexed sprite and tilemap agai
 ## 2DL-009 · Field Command
 
 [Copper Strait](docs/FIELD.md) runs individual paths and shared flow fields against one order log. Five scouts escort two harvesters through a contested crossing. Raiders patrol, pursue contacts and call in reinforcements. Switch views to compare friendly searches, cells visited, blocked movement, squad arrival, current visibility and ore deliveries. Checks cover 1,000 route comparisons, legal moves, fog, convoy outcomes, replay and desktop and touch controls.
+
+## 2DL-010 · Base Command
+
+[Frostline](docs/BASE.md) adds an RTS economy and base building on SDK terrain. Place factories, reactors, refineries, relays, labs and turrets. Manage deliveries, power and reserved supply while researching production or siege upgrades. Fight Rush or Industry, or watch the two commanders spend their own ore and take over mid-match. Checks cover both winning openings, factory congestion, power loss, refunds and 1,000 seeded matches.

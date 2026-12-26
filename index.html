@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./pattern.css">
   <link rel="stylesheet" href="./turntable.css">
   <link rel="stylesheet" href="./field.css">
+  <link rel="stylesheet" href="./base.css">
   <script type="module" src="./src/app.mjs"></script>
 </head>
 <body>
@@ -31,6 +32,7 @@
     <a id="patternLink" href="#patterns" data-icon="barrage">Pattern Workshop</a>
     <a id="turnLink" href="#turntable" data-icon="cube">Turntable</a>
     <a id="commandLink" href="#command" data-icon="flag">Field Command</a>
+    <a id="baseLink" href="#base" data-icon="fort">Base Command</a>
     <button id="help" aria-label="Field guide" data-icon="book">Field guide</button>
     <a href="https://github.com/QSOLKCB/2DLab" aria-label="GitHub" class="repo" data-icon="github">GitHub</a>
   </div>
@@ -977,6 +979,88 @@
   <p>Drag on the baked sprite to set a shared pivot. Ground follows the projection of the model’s base centre. Centre fixes the anchor at the middle of each cell. Hide Guide to see the clean sprite.</p>
   <p>Export atlas saves a ZIP with colour, enabled maps and frame metadata. The Sprite Workshop project is a separate indexed copy with up to 15 opaque colours, 32 or 64 px and up to 16 frames. Its format omits pivots and maps.</p>
   <p>Open OBJ reads local geometry with Y up and +Z forward. Use triangles or convex faces, up to 512 KiB and 4,096 triangles. Materials and textures are ignored. The mesh stays in this tab.</p>
+</dialog>
+<main class="wrap" id="base" hidden>
+  <div class="work-title">
+    <span class="mission">2DL-010</span><h1>Base Command</h1>
+    <div class="spacer"></div>
+    <div class="file-buttons">
+      <label>Enemy AI<select id="bcEnemy" title="Changing commander starts a new match">
+        <option>Industry</option><option>Rush</option>
+      </select></label>
+      <button id="bcNew" data-icon="restart">New match</button>
+      <button id="bcAuto" class="primary" data-icon="play">Watch AI duel</button>
+    </div>
+  </div>
+  <div class="bc-layout">
+    <div>
+      <section class="panel">
+        <div class="bc-hud">
+          <div><b>Aurora</b><i id="bcBlue"></i><small id="bcBlueHP"></small></div>
+          <strong id="bcClock">05:00</strong>
+          <div><small id="bcRedHP"></small><i id="bcRed"></i><b>Ember</b></div>
+        </div>
+        <div class="bc-view">
+          <canvas id="bcMap" width="672" height="416" tabindex="0" aria-describedby="bcMessage"
+            aria-label="Frostline battlefield. Select, drag or use arrows and Enter to build and issue orders."></canvas>
+          <div id="bcEnd" hidden><strong></strong><span></span><button id="bcAgain" class="primary">Play again</button></div>
+        </div>
+        <div class="transport">
+          <button id="bcPlay" data-icon="play" title="Play or pause (P)" aria-label="Play"></button>
+          <button id="bcStep" data-icon="step" title="Advance one tick (.)" aria-label="Advance one tick"></button>
+          <select id="bcSpeed" aria-label="Game speed">
+            <option value=".5">½×</option><option selected value="1">1×</option>
+            <option value="2">2×</option><option value="4">4×</option>
+          </select>
+          <span id="bcState"></span>
+          <div class="spacer"></div>
+          <button id="bcArmy" data-icon="bounds">Army</button>
+          <button id="bcHome" data-icon="back">Fall back</button>
+          <button id="bcAttack" data-icon="pivot">Attack HQ</button>
+        </div>
+      </section>
+      <div class="bc-selection">
+        <div><b id="bcSelected"></b><button id="bcSell" hidden></button></div>
+        <p id="bcMessage" role="status"></p>
+      </div>
+    </div>
+    <div class="bc-side">
+      <section class="panel">
+        <div class="bc-stock">
+          <div><span data-icon="gem">Ore</span><b id="bcOre"></b></div>
+          <div title="Power reserved / total generated"><span data-icon="bolt">Power</span><b id="bcPower"></b></div>
+          <div title="Deployed and queued supply / capacity"><span data-icon="cube">Supply</span><b id="bcSupply"></b></div>
+        </div>
+        <div class="bc-tabs" role="group" aria-label="Base orders">
+          <button data-bc="build">Build</button>
+          <button data-bc="train">Train</button>
+          <button data-bc="tech">Research</button>
+        </div>
+        <div id="bcCards"></div>
+        <p id="bcTip"></p>
+        <div class="bc-queue">
+          <h2 data-icon="rows">Work queue</h2><span id="bcJobs"></span>
+        </div>
+        <div id="bcQueue"></div>
+      </section>
+      <section class="panel bc-intel">
+        <div class="bc-queue"><h2 data-icon="flag">Enemy base</h2><span id="bcDoctrine"></span></div>
+        <div id="bcAssets"></div>
+        <div id="bcNews"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="bcHelp">
+  <div class="bar"><h2 data-icon="fort">Base Command guide</h2><div class="spacer"></div>
+    <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
+  </div>
+  <p>Destroy Ember’s red HQ within five minutes. Protect Aurora’s cyan HQ. Both sides start with 260 ore, two harvesters and one scout. The map is fully visible so you can watch the other economy grow.</p>
+  <p>Choose Factory and tap a green tile. Add a reactor. Once it comes online, build a refinery beside the gold crystals. Leave a tile between buildings. A powered relay extends the build area and adds supply. Select a completed building to sell it for half or cancel a site or job for a full refund.</p>
+  <p>Harvesters mine automatically. Select one and tap a gold deposit to change seams. Deliveries at a refinery earn 8 extra ore. Protect your reactors. A power deficit suspends later buildings and their queues.</p>
+  <p>Train harvesters at HQ, and scouts, Breakers and Mantis walkers at factories. Jobs reserve ore and supply up front. Move units off the exits if deployment stalls. A tech lab opens research. Deep drills lead to Assembly. Targeting leads to Siege rigs and the Mantis.</p>
+  <p>Tap a unit, shift-tap to change selection or drag a box. Tap open ground to move or an enemy to attack. Army selects all combat units. Attack HQ and Fall back order the whole army. Use arrows and Enter to act, Escape to deselect, A for army, P to pause and period to step.</p>
+  <p>Rush sends early scouts. Industry invests in research and heavier units. Changing Enemy AI starts a new match. Watch AI duel hands your side to the other doctrine. Take command pauses the current battle for your orders.</p>
 </dialog>
 <dialog id="manual">
   <div class="heading"><h2 data-icon="book">Field guide</h2><form method="dialog"><button aria-label="Close" data-icon="close"></button></form></div>

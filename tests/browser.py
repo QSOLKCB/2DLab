@@ -15,6 +15,7 @@ from light_browser import check_lighting
 from pattern_browser import check_patterns
 from turn_browser import check_turntable
 from field_browser import check_field
+from base_browser import check_base
 
 ROOT = Path(__file__).resolve().parents[1]
 GENRES = ["platformer", "rts", "tactics", "brawler", "fighter", "shooter"]
@@ -220,6 +221,7 @@ def exercise(browser, url, mobile=False):
     check_patterns(page, mobile, download_bytes)
     check_turntable(page, mobile, download_bytes)
     check_field(page, mobile, download_bytes)
+    check_base(page, mobile)
     if not mobile and not url.startswith("file:"):
         compare_renderers(page)
     assert not errors and not external, (errors, external)
