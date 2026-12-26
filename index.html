@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./lighting.css">
   <link rel="stylesheet" href="./pattern.css">
   <link rel="stylesheet" href="./turntable.css">
+  <link rel="stylesheet" href="./field.css">
   <script type="module" src="./src/app.mjs"></script>
 </head>
 <body>
@@ -29,6 +30,7 @@
     <a id="lightLink" href="#lighting" data-icon="sun">Light &amp; Colour Workshop</a>
     <a id="patternLink" href="#patterns" data-icon="barrage">Pattern Workshop</a>
     <a id="turnLink" href="#turntable" data-icon="cube">Turntable</a>
+    <a id="commandLink" href="#command" data-icon="flag">Field Command</a>
     <button id="help" aria-label="Field guide" data-icon="book">Field guide</button>
     <a href="https://github.com/QSOLKCB/2DLab" aria-label="GitHub" class="repo" data-icon="github">GitHub</a>
   </div>
@@ -874,6 +876,97 @@
     </div>
   </div>
 </main>
+<main class="wrap" id="command" hidden>
+  <div class="work-title">
+    <span class="mission">2DL-009</span><h1>Field Command</h1>
+    <div class="spacer"></div>
+    <div class="file-buttons">
+      <button id="fcOpen" data-icon="open">Open log</button>
+      <input type="file" id="fcFile" accept=".json" hidden>
+      <button id="fcSave" data-icon="save">Save log</button>
+      <button id="fcExample" class="primary" data-icon="play">Run example</button>
+    </div>
+  </div>
+  <div class="fc-grid">
+    <div>
+      <section class="panel" id="fcStage">
+        <div class="bar fc-hud">
+          <h2 data-icon="flag">Copper Strait</h2>
+          <div class="spacer"></div>
+          <span class="fc-gem"></span><b id="fcOre">0 / 10 ore</b>
+          <div id="fcMeter"></div>
+          <span id="fcTimer">01:30</span>
+        </div>
+        <div class="fc-playfield">
+          <canvas id="fcMap" width="736" height="480" tabindex="0" aria-label="Command map. Drag to select. Tap a destination or use arrows and Enter." aria-describedby="fcGoal"></canvas>
+          <div id="fcEnd" hidden>
+            <strong></strong>
+            <span id="fcFinish"></span>
+            <button id="fcOther" class="primary"></button>
+            <button id="fcAgain">Replay orders</button>
+          </div>
+        </div>
+        <div class="transport">
+          <button id="fcPlay" data-icon="play" title="Play or pause (P)" aria-label="Play"></button>
+          <button id="fcStep" data-icon="step" title="Step one tick (.)" aria-label="Step one tick"></button>
+          <button id="fcReset" data-icon="restart" title="Clear orders and restart (R)" aria-label="Clear orders and restart"></button>
+          <select id="fcSpeed" aria-label="Simulation speed">
+            <option value="0.5">½×</option><option value="1" selected>1×</option>
+            <option value="2">2×</option><option value="4">4×</option>
+          </select>
+          <input id="fcTime" type="range" min="0" max="360" value="0" aria-label="Replay tick">
+          <span id="fcTick">Tick 000</span>
+          <button id="fcFull" data-icon="full" title="Fullscreen" aria-label="Fullscreen"></button>
+        </div>
+      </section>
+      <div class="fc-caption">
+        <p id="fcGoal">Deliver 10 ore in 90 seconds. Escort your harvesters to the eastern crystals before the raiders reach them.</p>
+        <p id="fcStatus" role="status"></p>
+      </div>
+    </div>
+    <div class="fc-side">
+      <section class="panel">
+        <div class="bar"><h2 data-icon="bounds">Squad orders</h2><div class="spacer"></div><span id="fcCount"></span></div>
+        <div class="fc-units">
+          <button id="fcScouts" title="Select scouts (1)"><canvas width="40" height="40"></canvas>Scouts <b></b></button>
+          <button id="fcHaulers" title="Select harvesters (2)"><canvas width="40" height="40"></canvas>Harvesters <b></b></button>
+        </div>
+        <p id="fcHint"></p>
+        <div class="fc-switches">
+          <label>Enemy raids<input id="fcRaids" type="checkbox" checked></label>
+          <label>Fog of war<input id="fcFog" type="checkbox" checked></label>
+          <label>Routes<input id="fcRoutes" type="checkbox" checked></label>
+          <label>Flow arrows<input id="fcArrows" type="checkbox"></label>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="bar"><h2 data-icon="path">Pathfinding</h2><div class="spacer"></div><span id="fcOrders"></span></div>
+        <table aria-label="Navigation comparison">
+          <thead><tr><th>View run</th>
+            <th><button id="fcIndividual">Individual</button></th>
+            <th><button id="fcFlow">Flow field</button></th>
+          </tr></thead>
+          <tbody id="fcStats"></tbody>
+        </table>
+        <div class="fc-replay">
+          <button id="fcReplay" data-icon="restart">Replay</button>
+          <span>Same orders, both runs</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="fcHelp">
+  <div class="bar"><h2 data-icon="flag">Field Command guide</h2><div class="spacer"></div>
+    <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
+  </div>
+  <p>Bring ten loads of ore back to the cyan depot in 90 seconds. Two harvesters start on the western deposit. After four loads they head east. Six mining ticks fill a hold. Losing both harvesters ends the mission.</p>
+  <p>Tap a unit, drag a box or press 1 for scouts and 2 for harvesters. Shift adds or removes a unit. A selects all. Tap ground to move scouts, or use the arrow keys and Enter. Right-click forces a ground order. Scouts fire automatically within three tiles. To guard the crossing, rally just east of the large crystal deposit.</p>
+  <p>Order harvesters to gold crystals to change mines or to the cyan depot to recall them. Red walkers patrol, pursue contacts within five tiles and raid your base. Reinforcements arrive at 30 and 50 seconds. Changing Enemy raids restarts the current log.</p>
+  <p>Fog dims surveyed ground and hides enemies outside current sight. Turn it off to observe the AI. Scout vision extends five tiles, depot vision four and harvester vision three.</p>
+  <p>Choose Individual or Flow field to switch between two simultaneous runs. Both receive the same orders. Searches and cells visited count friendly navigation work. Blocked ticks count missed movement attempts across friendly units. Arrival measures the latest scout order until every assigned scout reaches the formation. Flow arrows show descending distances for the first selected unit with a planned route.</p>
+  <p>P pauses, period advances one quarter-second and R clears the run. Scrub to inspect a tick, then issue an order to replace later commands. Replay starts the current log from tick zero. Save log keeps the orders and raid setting in a local JSON file.</p>
+</dialog>
 <dialog id="turnHelp">
   <div class="bar"><h2 data-icon="cube">Turntable guide</h2><div class="spacer"></div>
     <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
