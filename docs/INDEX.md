@@ -14,7 +14,7 @@ The [Software Observatory](https://qsol-imc.com/research/software/) tracks selec
 
 The clock runs at 60 Hz with a maximum of six ticks per frame. Pause discards accumulated time. The shooter feeds integer axes and speed into the shmup profile. One game unit is 256 subunits and spans two pixels here. Screen Y is inverted at the boundary. The platformer owns its one-way roof crossings, coyote time and buffered jump rules.
 
-The [Sprite Workshop](WORKSHOP.md) uses sprite2d for seeded generation, project validation, frame and palette operations, serialisation and atlas construction. The [browser exchange test](../tests/exchange.py) runs both editors against the seven Sprite Foundry examples.
+The [Sprite Workshop](WORKSHOP.md) uses sprite2d for seeded generation, project validation, frame and palette operations, serialisation and atlas construction. The [browser exchange test](../tests/exchange.py) runs both editors against the seven Sprite Foundry examples. It also checks that the indexed copy of a 16-direction [Turntable](TURNTABLE.md) bake survives a Sprite Foundry round trip.
 
 The [Terrain Workshop](TERRAIN.md) uses [Level-Edit](https://github.com/QSOLKCB/Level-Edit/tree/846be8f420d2a3b78f202224595b42fc796b49ee). These SHA-256 values refer to the original source files at that revision.
 
