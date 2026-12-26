@@ -8,15 +8,32 @@ Six playable scenes, native pixel artwork, a shared clock, pause and frame advan
 
 [Edit an animation](docs/WORKSHOP.md), swap its palette, compare adjacent poses and play the loop in Skyline Relay. The exchange test checks project bytes and atlas metadata against VANILLAJS Sprite Foundry. Sprite v1 has no pivot field, so Skyline derives a common baseline from the whole loop and leaves the file format unchanged.
 
-## Proposed experiments
+## 2DL-003 · The Terrain Workshop
+
+[Paint a coastal map](docs/TERRAIN.md), connect a plateau with a ramp and test a bridge in two projections. Inspect the shortest walk, then exchange a level with Level-Edit. The tests compare tile picking, route cost, relay order, room labels and survey results.
+
+## Proposed PR #4 · 2DL-004 · The Graphics Workshop
+
+Build a scrolling harbour scene that can be paused at the same camera position while the drawing technique changes. Use a Sprite Workshop loop on the pier and a Terrain Workshop coastline as source material.
+
+| Experiment | Controls | What to compare |
+| --- | --- | --- |
+| Parallax scrolling | Set depth, speed, wrap and pixel snapping for the sky, hills, docks and foreground. | Freeze on a layer boundary and inspect seams and camera jitter. |
+| Bitmap graphics | Compare indexed and RGBA pixels, palette cycling, dithering and nearest-neighbour scaling. | Inspect native pixels, transparency and source bytes at the same zoom. |
+| Tilemaps and animated tiles | Rebuild the pier from repeating tiles and animate the water. | Compare the full bitmap with the tile atlas and tile indices. |
+| Vector graphics | Draw a buoy with paths and curves next to its bitmap version. | Zoom and rotate both silhouettes to inspect edges and detail. |
+| Scanline effects | Change horizontal offsets per row for water reflections and perspective ground scrolling. | Step through the distortion and switch back to the source frame. |
+
+Keep the scene offline and frame-steppable. Use the same inputs for each comparison and record browser and device details with performance measurements.
+
+## Other proposed experiments
 
 | Mission | Experiment | Evidence to collect |
 | --- | --- | --- |
-| 2DL-003 · Terrain workshop | Paint coastlines, ramps, cliffs and bridges. Import a small Level-Edit plan and compare top-down and isometric views. | Verify walkability, tile picking, draw order and path costs on both views. |
-| 2DL-004 · Field command | Compare per-unit paths and shared flow fields with scouts, harvesters and opponents. | Track searches, blocked ticks, group arrival time and fog visibility over the same order log. |
 | 2DL-005 · The action editor | Draw hurtboxes, register active frames and branch into cancels or throws. | Replay recorded inputs and identify the first differing combat tick. |
 | 2DL-006 · Light and colour | Compare painted light, normal-mapped sprites, palette ramps, rim light and contact shadows. | Export matched frames and record the cost of each pass on a named device. |
 | 2DL-007 · Pattern workshop | Author projectile fans, spirals and safe corridors with a local data file. | Measure peak live shots, closest approach and a replayable route through each pattern. |
 | 2DL-008 · Turntable | Bake original 3D models into directional sprites, with optional depth and normal layers. | Check pivots, atlas size and silhouette changes against the original views. |
+| 2DL-009 · Field command | Compare per-unit paths and shared flow fields with scouts, harvesters and opponents. | Track searches, blocked ticks, group arrival time and fog visibility over the same order log. |
 
 These are proposals. Cross-repository formats need a round-trip test before a compatibility claim.

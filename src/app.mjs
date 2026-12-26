@@ -7,6 +7,7 @@ import {arena,orbit} from './arenas.mjs'
 import {courier,fighter,ship} from './actors.mjs'
 import {layer} from './pixels.mjs'
 import {icon,stamp} from './icons.mjs'
+import {terrainWorkshop} from './terrain-workshop.mjs'
 import {workshop} from './workshop.mjs'
 
 const $=id=>document.getElementById(id)
@@ -16,7 +17,7 @@ ctx.imageSmoothingEnabled=false
 const draw={rts:islands,tactics:islands,brawler:arena,fighter:arena,shooter:orbit}
 const clock=new FixedClock({step:1/60,maxFrame:.1,maxSteps:6})
 let lab,s,opt,time,last,hover,drag,start,order,dirty,noticeTimer,wasPlaying
-let studio,editing=false,customCourier
+let studio,terrain,editing,customCourier
 const held=new Map(), pressed=new Set()
 const board=()=>lab.id==='rts'||lab.id==='tactics'
 
@@ -80,29 +81,36 @@ function controls() {
   }
 }
 function route() {
-  const opening=location.hash.split('?')[0]==='#workshop'
-  const link=$('workLink')
-  $('games').hidden=opening
-  $('workshop').hidden=!opening
-  if(opening) {
-    if(!editing) link.href=lab?url():'#platformer'
-    link.textContent='Back to labs'
-    icon(link,'back')
-    editing=true
+  const page=location.hash.split('?')[0]
+  const art=page==='#workshop', land=page==='#terrain'
+  editing?.leave()
+  $('games').hidden=art||land
+  $('workshop').hidden=!art
+  $('terrain').hidden=!land
+  for(const [id,open,title,hash,glyph] of [
+    ['workLink',art,'Sprite Workshop','#workshop','pencil'],
+    ['terrainLink',land,'Terrain Workshop','#terrain','layers']
+  ]) {
+    const link=$(id)
+    link.href=open?(lab?url():'#platformer'):hash
+    link.textContent=open?'Back to labs':title
+    link.setAttribute('aria-label',link.textContent)
+    icon(link,open?'back':glyph)
+  }
+  if(art||land) {
     pause(true)
-    document.title='Sprite Workshop · 2D Lab'
-    studio??=workshop((paint,name)=>{
-      customCourier=paint
-      $('guestName').textContent='Workshop sprite · '+name
-      location.hash='platformer'
-    })
-    studio.enter()
+    if(art) {
+      studio??=workshop((paint,name)=>{
+        customCourier=paint
+        $('guestName').textContent='Workshop sprite · '+name
+        location.hash='platformer'
+      })
+    } else terrain??=terrainWorkshop()
+    editing=art?studio:terrain
+    document.title=(art?'Sprite':'Terrain')+' Workshop · 2D Lab'
+    editing.enter()
   } else {
-    if(editing) studio.leave()
-    editing=false
-    link.href='#workshop'
-    link.textContent='Sprite Workshop'
-    icon(link,'pencil')
+    editing=null
     load()
   }
   window.scrollTo(0,0)
@@ -217,7 +225,7 @@ function render() {
   dirty=false
 }
 function cycle(now) {
-  if(editing) studio.advance(now)
+  if(editing) editing.advance(now)
   else {
     clock.advance(Math.max(0,now-last)/1000,update,Number($('rate').value))
     if(dirty) render()
@@ -234,7 +242,7 @@ $('step').onclick=()=>{
 $('retry').onclick=$('restart').onclick=restart
 $('defaults').onclick=()=>{opt=settingsFor(lab);controls();reflect()}
 $('help').onclick=()=>{
-  if(editing) return $('workHelp').showModal()
+  if(editing) return $(editing===terrain?'terrainHelp':'workHelp').showModal()
   wasPlaying=!clock.paused
   pause(true)
   manual.showModal()
@@ -341,7 +349,7 @@ document.addEventListener('mousedown',e=>{
   }
 })
 window.addEventListener('keydown',e=>{
-  if(editing) return studio.key(e)
+  if(editing) return editing.key(e)
   if(e.code==='Escape' && stage.classList.contains('expanded')) {stage.classList.remove('expanded');return}
   if(manual.open || e.metaKey || e.ctrlKey || e.altKey) return
   if(e.target.matches('input,select') && ['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) return

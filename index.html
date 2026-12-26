@@ -8,6 +8,7 @@
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./workshop.css">
+  <link rel="stylesheet" href="./terrain.css">
   <script type="module" src="./src/app.mjs"></script>
 </head>
 <body>
@@ -17,6 +18,7 @@
     <a class="institute" href="https://qsol-imc.com/">QSOL-IMC</a>
     <div class="spacer"></div>
     <a id="workLink" href="#workshop" data-icon="pencil">Sprite Workshop</a>
+    <a id="terrainLink" href="#terrain" data-icon="layers">Terrain Workshop</a>
     <button id="help" aria-label="Field guide" data-icon="book">Field guide</button>
     <a href="https://github.com/QSOLKCB/2DLab" aria-label="GitHub" class="repo" data-icon="github">GitHub</a>
   </div>
@@ -246,6 +248,110 @@
   <p>Select a colour, press Swap colours and choose a second swatch. Index zero always erases. Palette edits affect the entire animation.</p>
   <p>Play in Skyline uses a temporary copy of the animation. The collision rules stay the same. Return here to edit again.</p>
   <p>Open and Save project use VANILLAJS sprite.v1 JSON. Keep the editable file before closing this tab. The sheet PNG and atlas JSON share the same layout.</p>
+</dialog>
+<main class="wrap" id="terrain" hidden>
+  <div class="work-title">
+    <span class="mission">2DL-003</span><h1>Terrain Workshop</h1>
+    <div class="spacer"></div>
+    <div class="file-buttons">
+      <button id="newMap" data-icon="plus">New</button>
+      <button id="openMap" data-icon="open">Open</button>
+      <input id="mapFile" type="file" accept=".json,application/json" hidden>
+      <button id="saveMap" class="primary" data-icon="save">Save terrain</button>
+    </div>
+  </div>
+  <div class="terrain-grid">
+    <section class="panel chart" aria-label="Terrain editor">
+      <div class="bar chart-head">
+        <input type="text" id="mapName" aria-label="Map name" maxlength="52">
+        <span id="mapDirty" title="Unsaved changes" hidden>●</span>
+        <span class="tag" id="mapSize"></span>
+        <div class="spacer"></div>
+        <div class="views" role="group" aria-label="Map projection">
+          <button id="isometric" data-icon="layers" aria-pressed="true">Isometric</button>
+          <button id="topDown" data-icon="grid" aria-pressed="false">Top-down</button>
+        </div>
+      </div>
+      <div class="chart-window">
+        <canvas id="land" tabindex="0" aria-label="Terrain map. Arrow keys move, Space paints. V changes view."></canvas>
+        <span id="location"></span>
+      </div>
+      <div class="bar chart-tools">
+        <button id="undoMap" data-icon="undo" aria-label="Undo terrain edit" title="Undo"></button>
+        <button id="redoMap" data-icon="redo" aria-label="Redo terrain edit" title="Redo"></button>
+        <span class="divider"></span>
+        <button id="landGrid" data-icon="grid" aria-label="Tile grid" title="Tile grid (G)" aria-pressed="true"></button>
+        <button id="showPath" data-icon="path" aria-label="Route overlay" title="Show route" aria-pressed="true"></button>
+        <div class="spacer"></div>
+        <button id="panMap" data-icon="hand" title="Pan when zoomed (H)" aria-label="Pan map" aria-pressed="false"></button>
+        <select id="mapZoom" aria-label="Map zoom"><option value="1">Fit</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
+        <button id="mapPNG" data-icon="camera" aria-label="Save view PNG" title="Save view PNG"></button>
+      </div>
+    </section>
+    <section class="panel walk" aria-label="Route replay">
+      <div class="bar">
+        <h2 data-icon="path">Route test</h2><span id="routeStatus" role="status"></span>
+        <div class="spacer"></div><span id="landCount"></span>
+      </div>
+      <div class="bar scrub">
+        <button id="walk" data-icon="play" aria-label="Play route" title="Play or pause route"></button>
+        <button id="nextTile" data-icon="step" aria-label="Step route" title="Step route"></button>
+        <button id="rewind" data-icon="restart" aria-label="Rewind route" title="Rewind route"></button>
+        <input id="routeTime" type="range" aria-label="Route step" min="0" value="0">
+        <span id="steps"></span>
+      </div>
+    </section>
+    <div class="land-side">
+      <section class="panel brushes">
+        <div class="bar">
+          <h2 data-icon="pencil">Terrain brushes</h2><div class="spacer"></div>
+          <button id="rotate" data-icon="reset" title="Rotate ramp or bridge (R)">Rotate</button>
+        </div>
+        <div id="brushList" role="group" aria-label="Brushes"></div>
+        <div class="bar markers">
+          <label for="objective">Objectives</label>
+          <select id="objective">
+            <option value="">Choose marker</option>
+            <option value="S">Start · S</option><option value="E">Exit · E</option>
+            <option value="a">Relay a</option><option value="A">Gate A</option>
+            <option value="b">Relay b</option><option value="B">Gate B</option>
+            <option value="remove">Clear relay / gate</option>
+          </select>
+        </div>
+        <p id="brushHint"></p>
+      </section>
+      <section class="panel levelIO">
+        <div class="bar"><h2 data-icon="layers">Level-Edit</h2><div class="spacer"></div><span class="tag">le/1</span></div>
+        <p id="levelCheck"></p>
+        <button id="saveLevel" data-icon="save">Export Level-Edit</button>
+      </section>
+    </div>
+  </div>
+  <div class="work-foot"><span>2D Lab · terrain.v1</span><span id="terrainStatus" role="status">Open a terrain, plan/1 or le/1 file. Save terrain to keep your artwork.</span></div>
+</main>
+<dialog id="terrainNew">
+  <form id="mapDraft">
+    <div class="bar"><h2 data-icon="plus">New terrain</h2><div class="spacer"></div>
+      <button type="button" id="cancelMap" data-icon="close" aria-label="Close"></button>
+    </div>
+    <label>Start with<select id="mapPreset"><option value="blank">Blank island</option><option value="narrows">Beacon Narrows</option><option value="cinder">Cinder Exchange · Level-Edit</option></select></label>
+    <fieldset id="landSize">
+      <label>Width<input id="mapWidth" type="number" min="5" max="48" required value="17"></label>
+      <label>Height<input id="mapHeight" type="number" min="3" max="32" required value="13"></label>
+    </fieldset>
+    <p>Maps include a one-tile sea border. Up to 25 × 17 leaves room to export every cliff and crossing to Level-Edit.</p>
+    <button class="primary" type="submit">Create terrain</button>
+  </form>
+</dialog>
+<dialog id="terrainHelp">
+  <div class="bar"><h2 data-icon="layers">Terrain guide</h2><div class="spacer"></div>
+    <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
+  </div>
+  <p>Paint land over sea to extend a coast. Right-drag to cut water. The sea border stays fixed. Grass, sand and pines are walkable. Magma blocks movement.</p>
+  <p>Cliffs form high ground. Point a ramp uphill. Bridges connect low ground along their axis. Select a ramp or bridge and press R to rotate. Remove a bridge from Beacon Narrows and undo to reconnect the islands.</p>
+  <p>Place the start and exit on land. Activate each relay to open matching gates and unlock the exit. Every cardinal move costs one step. Use the slider to inspect the shortest route.</p>
+  <p>V switches view, G toggles the grid, H pans when zoomed. On the map, use arrows and Space to paint. Escape cancels a stroke. Ctrl or Cmd + Z undoes it. Add Shift to redo.</p>
+  <p>Open accepts Level-Edit plan/1 and le/1. Export keeps legal paths by adding connecting tiles when required. Save terrain keeps the original elevations, materials and markers. Save before closing this tab.</p>
 </dialog>
 <dialog id="manual">
   <div class="heading"><h2 data-icon="book">Field guide</h2><form method="dialog"><button aria-label="Close" data-icon="close"></button></form></div>

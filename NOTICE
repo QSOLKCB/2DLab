@@ -2,6 +2,12 @@
 QSOL-IMC · Trent Slade and contributors
 Apache License 2.0
 
+vendor/level.mjs adapts src/engine.js from QSOLKCB/Level-Edit at
+846be8f420d2a3b78f202224595b42fc796b49ee under Apache 2.0. The changes
+add an ES module export and an optional terrain edge test for movement.
+vendor/cinder.mjs wraps examples/cinder.plan.json from the same revision
+in an ES module. The map data is unchanged. Credit to QSOL-IMC.
+
 vendor/time.mjs, vendor/motion2d.mjs and vendor/sprite2d.mjs reproduce
 modules/time/index.js, modules/motion2d/index.js and modules/sprite2d/index.js
 from QSOLKCB/VANILLAJS at

@@ -8,6 +8,7 @@ import struct
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
+from terrain_browser import check_terrain
 
 ROOT = Path(__file__).resolve().parents[1]
 GENRES = ["platformer", "rts", "tactics", "brawler", "fighter", "shooter"]
@@ -206,6 +207,7 @@ def exercise(browser, url, mobile=False):
         assert raw[:8] == b"\x89PNG\r\n\x1a\n"
         assert struct.unpack(">II", raw[16:24]) == size
     check_workshop(page, mobile)
+    check_terrain(page, mobile, download_bytes)
     assert not errors and not external, (errors, external)
     print("PASS", url, width, "px")
     page.close()

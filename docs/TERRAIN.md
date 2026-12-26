@@ -1,0 +1,58 @@
+# 2DL-003 · The Terrain Workshop
+
+Open [Terrain Workshop](https://qsolkcb.github.io/2DLab/#terrain) from the header. The editor runs in the offline HTML too. **Save terrain** downloads your editable project. Keep a copy before reloading or closing the tab.
+
+## Break the crossing
+
+1. In Beacon Narrows, press **Play route**. The scout travels from the mint flag to the gold flag in 15 moves. Pause at the bridge, then switch to **Top-down**. The scout stays on the same tile.
+2. Choose **Sea** and remove the middle plank at (8, 6). The exit is now unreachable. Choose **Bridge E–W** and replace it. Rotate the brush and repaint the same tile to try the other axis.
+3. Undo until the route returns. Replace the east-facing ramp at (12, 4) with grass. The cliff blocks the scout. Point a ramp east and paint it back.
+4. Scrub the route or advance one tile at a time. The counter shows how many walkable cells the scout can reach before the run ends. The route length counts cardinal moves. Both views use the same map and search.
+
+## Edit a map
+
+**New** offers a blank island, Beacon Narrows and Cinder Exchange. Drag a brush with a mouse, pen or touch. A completed drag counts as one edit. The editor keeps 64 undo entries, including new maps and imports. Changing projection preserves the map, history and route step.
+
+| Control | Action |
+| --- | --- |
+| Right-drag, or select Sea | Cut a coastline or erase land. The outside ring stays sea. |
+| R | Rotate the ramp uphill direction or switch the bridge axis. |
+| V and G | Switch projection and toggle the grid. |
+| Zoom menu, H or middle-drag | Magnify the map and pan. Select a brush to resume painting. |
+| Arrows and Space on the focused map | Move one tile in map coordinates and apply the brush. East increases X and south increases Y. |
+| Escape | Cancel the current drag. |
+| Ctrl or Cmd + Z, with Shift for redo | Undo or redo an edit. |
+| Camera | Save a PNG of the current view with the chosen overlays and zoom. |
+
+Grass, sand and pines are low ground. Sea and magma block the scout. Adjacent cliff tops connect at high elevation. A ramp has a low end and a high end. Bridges have two low ends. Both reject side entry. All legal edges cost one step.
+
+Use **Objectives** to move the start or exit and place relays or gates. Move a flag before cutting its tile away. Clear other markers with **Clear relay / gate**. Collecting a relay opens all gates of its letter. The exit opens after every placed relay is active. The checker can revisit a tile after activating a relay.
+
+## Exchange with Level-Edit
+
+**Open** accepts UTF-8 JSON up to 100,000 bytes. The full grid, including the solid border, can measure 5–48 columns by 3–32 rows.
+
+| File | What travels |
+| --- | --- |
+| `.terrain.json` · `qsol.2dlab.terrain.v1` | Name, terrain rows, objective tuples, room annotations and survey constraints. Use this format to resume painting. A blocked route can still be saved. |
+| `plan/1` input | The Level-Edit compiler carves rooms and straight links, applies marks and keeps room labels and survey rules. Painting works on the resulting tiles. |
+| `le/1` input or output | Walls correspond to sea, magma stays magma and floor corresponds to low grass. The map keeps the start, exit, relays, gates, annotated rooms and survey. |
+
+The terrain alphabet uses `#` for sea, `.` for grass, `:` for sand, `*` for pines, `H` for cliff tops and `~` for magma. Arrows `^ > v <` give the uphill direction. `|` and `=` are north–south and east–west bridges. Markers use `[x, y, symbol]` with `S E a A b B`.
+
+**Export Level-Edit** checks the route and survey before downloading a playable `.le.json`. The file is a compiled map. Keep the original plan for its construction history and the terrain project for artwork and elevations.
+
+- When every adjacent pair of walkable tiles connects, the exported grid has the original dimensions and cost.
+- A flat grid could create a shortcut between a cliff and low ground, or across the side of a bridge. In that case, the exporter places each interior tile at (2x − 1, 2y − 1) and inserts a floor only between connected neighbours. It rescales room rectangles, checkpoints, optional rooms and minimum steps. Each original move takes two steps. Beacon Narrows becomes 31 × 23 with a 30-step route.
+- The expanded grid must still fit 48 × 32. Maps up to 25 × 17 always fit. On larger maps with closed edges, save the terrain project or adjust the layout. The panel explains why an export is unavailable.
+
+## Check the exchange
+
+Run `bun test` to exercise both projections, all ramp and bridge orientations, objectives, invalid files and 1,000 deterministic map edits. For a browser check using the original Level-Edit CLI, set `LEVEL_EDIT` to a local [checkout at 846be8f](https://github.com/QSOLKCB/Level-Edit/tree/846be8f420d2a3b78f202224595b42fc796b49ee).
+
+```sh
+uv run --no-project python tools/standalone.py
+LEVEL_EDIT=../Level-Edit CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
+```
+
+The browser test passes actual downloads to `bun tools/check.cjs`. It compares Cinder Exchange with the original compiled plan and complete route report and checks Beacon Narrows after expansion. The Cinder example has 76 moves, 251 reachable cells and three passing survey checks.
