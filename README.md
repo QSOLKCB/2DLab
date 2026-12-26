@@ -1,10 +1,18 @@
 # 2D Lab
 
-**QSOL-IMC · Six playable experiments in 2D and 2.5D, five workshops, an Action Editor, a 3D sprite baker, an RTS sandbox and a JavaScript SDK**
+**QSOL-IMC · Six playable experiments in 2D and 2.5D, five workshops, an Action Editor, a 3D sprite baker, two RTS sandboxes and a JavaScript SDK**
 
 [Open the lab](https://qsolkcb.github.io/2DLab/) · [Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE)
 
 ![The six scenes at their starting positions, from the rooftops of Skyline Relay to the orbital convoy in Starwake](docs/scenes.webp)
+
+## 2DL-010 · Base Command
+
+[Play Frostline](https://qsolkcb.github.io/2DLab/#base) · [Build orders, research and AI](docs/BASE.md)
+
+Build a base on the ice, protect your harvesters and knock out Ember’s HQ within five minutes. Build a factory, add a reactor and put a refinery beside the northern crystals. Send Breaker tanks across the bridges or research Siege rigs to deploy long-range Mantis walkers.
+
+Choose **Watch AI duel** to see Rush and Industry spend their own ore and build from the same starting position on opposite shores. **Take command** pauses the match and hands you Aurora’s existing base, army and queues. The battlefield stays visible so you can inspect the opponent’s decisions.
 
 ## 2DL-009 · Field Command
 
@@ -137,7 +145,7 @@ uv run --no-project python tools/standalone.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
 ```
 
-The Bun suite checks the six winning routes, movement and combat rules, 1,000 sprite edits, 1,000 terrain edits, the graphics calculations, 1,000 action replays through JSON, 1,000 lighting combinations, 1,000 pattern replays, 1,000 directional bakes and 1,000 Field Command route comparisons. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. It compares 1,000 pairs of rendered harbour frames and both halves of the lighting export pixel by pixel. It also records keyboard and touch dodge routes and checks the reopened flight against the original frame. It unpacks Turntable exports and compares each atlas cell with its preview. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
+The Bun suite checks the six winning routes, movement and combat rules, 1,000 sprite edits, 1,000 terrain edits, the graphics calculations, 1,000 action replays through JSON, 1,000 lighting combinations, 1,000 pattern replays, 1,000 directional bakes, 1,000 Field Command route comparisons and 1,000 Base Command construction and refund cycles. Run `bun tests/base_soak.mjs` separately to follow both economies through 1,000 seeded matches. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. It compares 1,000 pairs of rendered harbour frames and both halves of the lighting export pixel by pixel. It also records keyboard and touch dodge routes and checks the reopened flight against the original frame. It unpacks Turntable exports and compares each atlas cell with its preview. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
 
 Start in [the scene catalogue](src/labs.mjs). Each entry supplies a fresh state, one update, settings, controls and measurements. Keep the simulation independent of Canvas, add the renderer in [the browser entry point](src/app.mjs), then include a legal win and a failure or boundary case in [the tests](tests/labs.test.mjs).
 
