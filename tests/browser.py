@@ -9,6 +9,7 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 from terrain_browser import check_terrain
+from graphics_browser import check_graphics, compare_renderers
 
 ROOT = Path(__file__).resolve().parents[1]
 GENRES = ["platformer", "rts", "tactics", "brawler", "fighter", "shooter"]
@@ -208,6 +209,9 @@ def exercise(browser, url, mobile=False):
         assert struct.unpack(">II", raw[16:24]) == size
     check_workshop(page, mobile)
     check_terrain(page, mobile, download_bytes)
+    check_graphics(page, mobile, download_bytes)
+    if not mobile and not url.startswith("file:"):
+        compare_renderers(page)
     assert not errors and not external, (errors, external)
     print("PASS", url, width, "px")
     page.close()
