@@ -55,7 +55,7 @@ export function indexedSprite({frames,size,name}) {
 
 // The PNGs are already compressed. A small ZIP with stored entries keeps
 // all selected layers and their manifest in a single offline download.
-function crc32(data) {
+export function crc32(data) {
   let crc=-1
   for(const byte of data) {
     crc^=byte

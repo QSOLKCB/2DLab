@@ -219,6 +219,8 @@ footer button, footer a {font-size:13px}
   .brand {font-size:22px}
   .brand img {width:29px;height:29px;margin-right:7px}
   .institute, #title button span, footer span,#clock {display:none}
+  footer {flex-wrap:wrap;gap:14px;justify-content:center}
+  footer .spacer {display:none}
   .repo,#help {font-size:12px;gap:6px}
   #labs {grid-template-columns:repeat(3,1fr);padding-top:14px;gap:6px}
   #labs a {height:48px;flex-direction:row;gap:5px;font-size:12px}

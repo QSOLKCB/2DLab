@@ -1,0 +1,43 @@
+"""Prove the built kit runs in a clean directory, with only its public imports."""
+from hashlib import sha256
+import json
+import re
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+version = "1.0.0"
+with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory() as tmp:
+    assert kit.testzip() is None
+    names = set(kit.namelist()) - {"SHA256SUMS"}
+    assert {"LICENSE", "NOTICE", "docs/SDK.md", "sdk/v1/index.mjs", "examples/inspect.mjs"} <= names
+    assert kit.read("index.html") == (ROOT / "build/2DLab-SDK-Examples.html").read_bytes()
+    expected = "".join(f"{sha256(kit.read(k)).hexdigest()}  {k}\n" for k in sorted(names))
+    assert expected == kit.read("SHA256SUMS").decode()
+    kit.extractall(tmp)
+
+    def run(*args, success=True):
+        result = subprocess.run(["bun", *args], cwd=tmp, text=True, capture_output=True)
+        assert result.returncode == (0 if success else 1), result.stderr
+        return json.loads(result.stdout if success else result.stderr)
+
+    # The ZIP contains no src/ or vendor/. A missing dependency breaks this client.
+    assert run("examples/inspect.mjs")["name"] == "Relay Courier"
+    info = run("-e", """
+      import {VERSION,turntable,patterns,scenes} from './sdk/v1/index.mjs'
+      const baked=turntable.bake(turntable.model('Kestrel VTOL'),{count:16})
+      await Bun.write('atlas.json',JSON.stringify(turntable.atlas(baked).metadata))
+      await Bun.write('route.json',JSON.stringify(patterns.starter('Helix')))
+      console.log(JSON.stringify([VERSION,scenes.create('shooter').step({fire:true}).tick]))
+    """)
+    assert info == [version, 1]
+    assert run("examples/inspect.mjs", "atlas.json")["frames"] == 16
+    assert run("examples/inspect.mjs", "route.json")["ticks"] == 600
+    assert "error" in run("examples/inspect.mjs", "NOTICE", success=False)
+    examples = re.findall(r"```js\n(.*?)```", kit.read("docs/SDK.md").decode(), re.S)
+    assert len(examples) == 4
+    for source in examples:
+        subprocess.run(["bun", "-e", source], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+    print(f"Verified {len(names)} kit files, headless consumer and local inspector.")

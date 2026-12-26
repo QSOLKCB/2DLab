@@ -4,7 +4,7 @@ const rad=Math.PI/180
 export const wrap=angle=>((angle%360)+360)%360
 export const nearest=(angle,count)=>Math.round(wrap(angle)*count/360)%count
 export const sizes=[32,48,64,96,128],directions=[4,8,16,32]
-const scale=.46
+export const scale=.46
 const byte=n=>Math.min(255,Math.max(0,Math.round(n)))
 function valid(condition) {
   if(!condition) throw new RangeError('Invalid turntable settings.')

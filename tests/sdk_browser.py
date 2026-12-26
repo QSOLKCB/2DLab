@@ -1,0 +1,137 @@
+"""Cross-check the source client with the bundled SDK, including file:// offline."""
+import os
+from browser import (QuietHandler, ThreadingHTTPServer, Thread, ROOT, partial,
+                     download_bytes, sync_playwright)
+
+
+def exports(page, url):
+    page.goto(url)
+    page.click("#turnLink")
+    page.click("#turnSnap")
+    page.select_option("#turnCount", "16")
+    layered = download_bytes(page, "#turnZip")
+    page.uncheck("#turnDepth")
+    page.uncheck("#turnNormal")
+    colour = download_bytes(page, "#turnZip")
+    page.press("#turnY", "Home")
+    edge = download_bytes(page, "#turnZip")
+    page.click("#workLink")
+    sprite = download_bytes(page, "#saveProject")
+    page.click("#patternLink")
+    route = download_bytes(page, "#pSave")
+    return layered, colour, edge, sprite, route
+
+
+def check(page, files, mobile=False):
+    def canvas():
+        return page.locator("#screen").evaluate("c=>c.toDataURL()")
+
+    def stats():
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        return page.locator("#stats dd").all_text_contents()
+
+    def load(name, content, valid=True):
+        mime = "application/zip" if name.endswith(".zip") else "application/json"
+        page.set_input_files("#file", {"name": name, "mimeType": mime, "buffer": content})
+        page.wait_for_function("s=>document.querySelector('#status').textContent.startsWith(s)",
+                               arg="Loaded "+name if valid else "Could not open")
+
+    page.wait_for_selector("#stats dd")
+    assert page.text_content("#version") == "SDK 1.0.0"
+    assert "../../sdk/v1/index.mjs" in page.text_content("#sample")
+    assert stats() == ["45°", "16", "32, 39", "264 × 264"]
+    layered, colour, edge, sprite, route = files
+    initial = canvas()
+    page.click("#next")
+    assert stats()[0] == "67.5°" and initial != canvas()
+    page.press("#screen", "ArrowLeft")
+    assert initial == canvas()
+    for layer in ("normal", "depth", "colour"):
+        page.select_option("#layer", layer)
+        original = canvas()
+        load(layer+".zip", layered)
+        page.select_option("#layer", layer)
+        assert original == canvas()
+    load("broken.zip", layered[:-1], False)
+    assert canvas() == initial
+    load("single.zip", colour)
+    assert page.locator("#layer option").count() == 1
+    assert canvas() == initial
+    load("edge.zip", edge)
+    assert stats()[2] == "32, 0"
+    assert canvas() != initial
+    page.select_option("#preset", "Mantis walker")
+    assert canvas() != initial
+    if mobile:
+        bounds = page.locator("#screen").bounding_box()
+        page.touchscreen.tap(bounds["x"]+bounds["width"]*.5, bounds["y"]+50)
+        assert stats()[0] == "180°"
+    page.click("[data-demo=sprite]")
+    first = canvas()
+    load("project.json", sprite)
+    assert first == canvas() and stats()[2] == "720 ms"
+    page.click("#prev")
+    assert stats()[0] == "8 / 8"
+    page.click("#next")
+    assert canvas() == first
+    page.select_option("#preset", "Held stride")
+    assert stats()[1] == "210 ms"
+    page.click("#next")
+    assert stats()[1] == "90 ms" and page.input_value("#time") == "210"
+    page.click("[data-demo=pattern]")
+    load("route.json", route)
+    flight = canvas()
+    load("wrong.json", sprite, False)
+    assert flight == canvas()
+    page.select_option("#preset", "Helix")
+    assert stats()[3] == "Clear"
+    page.press("#time", "End")
+    assert page.input_value("#time") == "600"
+    page.click("#next")
+    assert page.input_value("#time") == "0"
+    page.press("#screen", "Space")
+    page.wait_for_function("Number(document.querySelector('#time').value)>0")
+    page.click("#play")
+    assert page.get_attribute("#play", "aria-label") == "Play"
+    return initial, first, flight
+
+
+if __name__ == "__main__":
+    handler = partial(QuietHandler, directory=str(ROOT))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_port}/2DLab/"
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROME"))
+        lab = browser.new_page()
+        files = exports(lab, base)
+        lab.close()
+        errors, external = [], []
+        expected = None
+        for width, offline in [(1366, False), (390, False), (1366, True), (390, True)]:
+            mobile = width < 500
+            page = browser.new_page(viewport={"width": width, "height": 840},
+                                    has_touch=mobile, reduced_motion="reduce")
+            page.set_default_timeout(8000)
+            page.on("pageerror", lambda e: errors.append(str(e)[:300]))
+            page.on("request", lambda r: external.append(r.url[:140])
+                    if r.url.startswith("http") and (offline or not r.url.startswith(base)) else None)
+            if offline:
+                page.context.set_offline(True)
+                page.goto((ROOT / "build/2DLab-SDK-Examples.html").as_uri())
+                assert download_bytes(page, "#reference") == (ROOT / "docs/SDK.md").read_bytes()
+            else:
+                page.goto(base)
+                page.click("#sdkLink")
+                page.wait_for_url(base+"examples/sdk/")
+            try:
+                frames = check(page, files, mobile)
+                if expected is None:
+                    expected = frames
+                assert expected == frames
+                assert not external
+            finally:
+                assert not errors, errors
+            print("PASS SDK", "offline" if offline else "Pages path", width, "px")
+            page.close()
+        browser.close()
+        server.shutdown()
