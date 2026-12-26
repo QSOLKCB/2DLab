@@ -1,10 +1,35 @@
 # 2D Lab
 
-**QSOL-IMC · Six playable experiments in 2D and 2.5D, five workshops, an Action Editor and a 3D sprite baker**
+**QSOL-IMC · Six playable experiments in 2D and 2.5D, five workshops, an Action Editor, a 3D sprite baker and a JavaScript SDK**
 
 [Open the lab](https://qsolkcb.github.io/2DLab/) · [Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE)
 
 ![The six scenes at their starting positions, from the rooftops of Skyline Relay to the orbital convoy in Starwake](docs/scenes.webp)
+
+## 2DL-SDK-001 · The 2D Lab SDK and public API
+
+[Try the SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) · [API guide and format reference](docs/SDK.md) · [Public module](sdk/v1/index.mjs)
+
+Reuse the six simulations, sprite tools, terrain, combat, lighting, graphics, patterns and directional baker from a game or a headless tool. Open a Turntable ZIP in **Directional atlas** and step through the facings. Change layers to inspect depth and normals at the same pivot. The other examples play a Sprite Workshop project and replay a saved dodge route.
+
+```js
+import {patterns, scenes} from './sdk/v1/index.mjs'
+
+const game = scenes.create('shooter', {spread: 3})
+game.step({fire: true})
+const flight = patterns.compile(patterns.starter('Helix'))
+console.log(game.stats(), flight.stats.closest)
+```
+
+Build the SDK using Bun 1.3.6 and Python's standard library. The offline kit contains a single copyable ES module at `sdk/v1/index.mjs`, the example sources, documentation, licences and checksums. The checkout's entry point uses the original lab modules. Use the bundled copy when moving it into another game.
+
+```sh
+uv run --offline --no-project python tools/sdk.py
+uv run --offline --no-project python tests/sdk_kit.py
+bun examples/inspect.mjs
+```
+
+Open `build/2DLab-SDK-Examples.html` directly or extract `build/2DLab-SDK-1.0.0.zip` and open `index.html`. The inspector also accepts a project JSON file, atlas JSON file or Turntable ZIP as its first argument.
 
 ## 2DL-008 · The Turntable
 

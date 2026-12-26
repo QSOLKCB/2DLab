@@ -1,0 +1,175 @@
+# 2D Lab SDK 1.0.0 · Public API
+
+Use **`sdk/v1/index.mjs`** to run simulations, load workshop exports or draw sprites in your own game. Imports have no DOM, storage, network, audio, event loop or package installation requirements. The caller owns input, time, file access and rendering. The examples use Canvas 2D. The same module runs without a browser in Bun.
+
+## Start offline
+
+In the **extracted SDK kit**, open `index.html` directly. All three examples, artwork, licence and API guide are embedded. Try the following experiments.
+
+1. Open a Turntable ZIP. Drag the ship to turn it, then switch from colour to normals. The green dot stays on the same pivot. See [facing.mjs](../examples/sdk/facing.mjs).
+2. Select **Sprite animation** and try **Held stride**. Step across two cels with different holds or open a Sprite Workshop project. See [animation.mjs](../examples/sdk/animation.mjs).
+3. Select **Dodge replay**, choose Helix and scrub the flight. Open a saved Pattern Workshop route to compare peak density and first contact. See [replay.mjs](../examples/sdk/replay.mjs).
+
+Focus the canvas to step with the arrow keys or toggle playback with Space. Dropping the network connection does not affect any example. Selected files stay in memory in the current tab.
+
+To integrate the SDK, copy the kit's **single bundled** [index.mjs](../sdk/v1/index.mjs) into your project, keep the Apache 2.0 [licence](../LICENSE) and [notices](../NOTICE) with it, and adjust import paths as needed. Assets retain their own licences. The source checkout uses the same import path but also needs its sibling modules, `src/` and `vendor/`. See **Building from source** below to make the copyable version.
+
+## Load a Turntable export
+
+This browser function takes a File selected by your user. Call it once per asset and reuse the decoded sheet. Frame selection and drawing are synchronous.
+
+```js
+import {MAX_ZIP_BYTES, readTurntableZip, directionFrame, drawFrame} from './sdk/v1/index.mjs'
+
+async function loadShip(file) {
+  if (file.size > MAX_ZIP_BYTES) throw Error('Atlas exceeds 12 MiB')
+  const {metadata, images} = readTurntableZip(await file.arrayBuffer())
+  const image = await createImageBitmap(new Blob([images.colour], {type: 'image/png'}))
+  return {
+    draw(ctx, heading, x, y) {
+      const frame = directionFrame(metadata, heading)
+      drawFrame(ctx, image, frame, x, y, {scale: 2})
+    },
+    dispose() { image.close() }
+  }
+}
+```
+
+For a loose JSON manifest, call `readAtlas(await file.arrayBuffer())` and supply the matching sheet yourself. Angles are degrees around +Y, from +Z toward +X. Source rectangles use top-left pixels with positive Y down. Pivots and bounds are relative to the frame. The same rectangle works for every layer.
+
+| Function | Contract |
+| --- | --- |
+| `directionFrame(atlas, degrees)` | Nearest directional frame. Finite degrees wrap through zero. Halfway ties advance to the next facing. |
+| `animationFrame(atlas, elapsedMs)` | Animated atlas frame. Non-negative time loops over all holds. At an exact boundary the next cel starts. |
+| `drawFrame(ctx, image, frame, x, y, options?)` | Draw the full cell at the destination pivot using Canvas 2D. Positive scale defaults to 1. Pass `{pivot:{x,y}}` in source pixels to override the frame pivot. Sprite v1 defaults to top-left. Restores smoothing even if drawing throws. |
+
+Selectors return existing frame records. Treat metadata as read-only after validation. Do not parse, bake, unpack or create images in a drawing loop.
+
+## Format readers
+
+`readProject(input)` accepts JSON text, a UTF-8 Uint8Array or an ArrayBuffer and returns `{kind, format, data}`. It checks the declared format and validates the content before returning. `format` always identifies the input. `readAtlas(input)` accepts either atlas and returns its metadata directly. The global JSON ceiling is `MAX_JSON_BYTES` (256 KiB). The workshop parsers apply smaller limits where listed.
+
+| Input format | kind | data |
+| --- | --- | --- |
+| `qsol.vanillajs.sprite.v1` | sprite | Indexed sprite project with RGBA palette and timed cels |
+| `qsol.vanillajs.sprite-atlas.v1` | sprite-atlas | Grid, source rectangles, durations, masks and checked opaque bounds |
+| `qsol.2dlab.terrain.v1` | terrain | Terrain rows and markers, up to 100,000 bytes |
+| `le/1`, `plan/1` | terrain | Level-Edit level or plan compiled to native terrain, up to 100,000 bytes |
+| `qsol.2dlab.actions.v1` | actions | Move definitions, training settings and commands, up to 128 KiB |
+| `qsol.2dlab.pattern.v1` | pattern | Four emitters and 601 route positions, up to 32 KiB |
+| `qsol.2dlab.directional-atlas.v1` | directional-atlas | Projection, filenames, shared pivot, grid and ordered angles |
+
+`readTurntableZip(bytes)` accepts Uint8Array or ArrayBuffer through `MAX_ZIP_BYTES` (12 MiB). It reads the stored ZIP layout written by the Turntable, checks directory and local headers, filenames, CRCs, manifest, PNG signatures and declared sheet dimensions. It returns `{metadata,images}`. Each of `images.colour`, optional `images.depth` and optional `images.normal` is a **view of encoded PNG bytes** in the input. Keep that buffer intact. Your image decoder checks the pixel stream. Recompressed archives, extra files, comments and arbitrary ZIP extensions are outside this reader's scope. Use the original export or its loose files.
+
+Readers throw synchronously for invalid input. Catch errors at the file boundary, including decode failures, and keep the last good asset until a replacement is ready. Limit file sizes before loading them into memory. Never use an asset name as a trusted path or HTML string.
+
+## Work with a project
+
+```js
+import {readProject, sprites, lighting} from './sdk/v1/index.mjs'
+
+const input = sprites.serialize(sprites.sample('courier'))
+const {kind, data} = readProject(input)
+if (kind !== 'sprite') throw Error('Choose a sprite project')
+const edited = sprites.setDuration(data, 0, 160)
+const clip = sprites.compile(edited)
+const rgba = clip.frames[clip.at(165)]
+const surface = lighting.surface(clip.size, rgba)
+const lit = lighting.shade(surface, {x: 12, y: 20, scale: 2}, {rim: false})
+console.log(clip.durationMs, lit.length)
+```
+
+The following namespaces are named exports from the public entry point. Use the format readers for files. Low-level helpers expect validated workshop data, valid coordinates and compatible options. Indices start at zero unless noted.
+
+### sprites
+
+- `sample('courier' | 'ship')`, `generate(recipe, {name,license}?)`, `parse(text)` and `serialize(project)` create, read and write VANILLAJS sprite projects. Recipes contain kind, size, seed, symmetry, frameCount and palette. Use a sample's recipe as a starting point.
+- `paint(p,frame,x,y,index)`, `fill(p,frame,x,y,index)`, `setPalette(p,rgbaColours)`, `setDuration(p,frame,ms)` and `duplicate(p,frame)` return edited copies. Use 1–16 square frames of 8, 16, 32 or 64 pixels. Holds range from 40 to 2,000 ms.
+- `rgba(p,index)` returns RGBA8 pixels. `frameAt(p,integerMs)` returns a cel index. For repeated samples, `compile(p)` returns `{size,frames,durationMs,at(ms)}` with cached clamped RGBA arrays. Recompile after edits.
+- `atlas(p,{columns,padding,alphaThreshold}?)` returns `{metadata,rgba}`. The defaults are 4 columns, 1 pixel of padding and threshold 128. The packed pixels are raw RGBA8, ready for ImageData after conversion to Uint8ClampedArray.
+
+### turntable
+
+- `names` lists built-in meshes for `model(name)`. `readOBJ(text)` reads local positions and convex faces up to 512 KiB. It ignores external materials and textures.
+- `render(mesh,degrees,{size,elevation,depth,normal})` produces raw RGBA layers. `groundPivot(mesh,size,elevation)` returns the recommended anchor. `compareMasks(a,b)` compares two RGBA buffers and returns diff pixels and missing, extra and overlap counts.
+- `bake(mesh,{size,count,elevation,depth,normal}?)` defaults to 64 px, 8 views, 30° elevation and both optional layers. Supported sizes are 32, 48, 64, 96 and 128. Choose 4, 8, 16 or 32 directions.
+- `atlas(bake,{columns,padding,pivot}?)` returns `{metadata,images}` with **raw clamped RGBA8** sheets. Repack without rebaking. `indexedSprite(bake)` returns editable sprite JSON for 32 or 64 px and up to 16 views, with the owner-local licence.
+
+### terrain
+
+- `starter('narrows' | 'cinder' | 'blank',width?,height?)`, `parse(text)`, `validate(map)` and `fromLevel(level)` produce native maps. `at(map,x,y)` samples a tile. `paint(map,x,y,tool)` returns the updated map. Use a tile symbol, marker or `'remove'`. `connects(a,b,d)` checks tile symbols in direction 0–3 (north, east, south, west).
+- `analyse(map)` returns `{report,path,world}`. Check `report.ok` and `report.steps`. `projection(map,isometric)` gives width, height, ordered cells, `cell(x,y)` and `pick(u,v)` in projected pixels.
+- `toLevel(map)` returns `{map,scale}`. Some closed edges require doubled routes. Divide exported step counts by scale. Conversion preserves movement, while the native format retains editable terrain detail. Oversized expansions throw.
+
+### actions and patterns
+
+```js
+import {actions, patterns} from './sdk/v1/index.mjs'
+
+const log = actions.replay(actions.starter())
+console.log(log.filter(t => t.contact).map(t => t.tick)) // [5, 14, 25]
+const p = patterns.starter('Helix')
+console.log(patterns.compile(p).stats.first) // 0 means clear
+p.spiral.turn = 14
+console.log(patterns.compile(p).stats.first) // 285
+```
+
+- `actions.parse(text)` and `actions.starter()` return combat projects. `replay(p)` validates and returns 180 states, each with tick, pair, held, events and contact. `firstDifference(a,b)` returns the first changed tick or 0. Ticks and move frames start at 1.
+- `actions.phase(move,frame)`, `boxes(p,actor)`, `overlap(rectA,rectB)` and `canCancel(move,frame,result,to)` expose the same rules. Use an actor from a logged pair. Rectangles are [x,y,width,height].
+- `patterns.names`, `starter(name)`, `parse(text)` and `compile(p)` supply presets and replay. `frames[t]` holds active shots, `route[t]` holds the pilot [x,y], and `position(shot,t)` locates a shot. The 512 × 288 field runs at `hz` (60) through `duration` (600) ticks. Index 0 is the initial pose.
+- `stats` includes peak, peakTick, closest, closestTick, first, hits and trace. Clearance is signed pixels, positive for a miss and Infinity without shots. `hits` counts contact ticks. `move([x,y],dx,dy,focus?)` advances the pilot. `follow(corridor)` generates a route.
+
+### graphics and lighting
+
+- Start with `{...graphics.defaults}`. `offset(tick,speed,options)` computes parallax in pixels. `coast(map)` samples the terrain skyline. `pierMap()` returns a 64 × 6 tile grid in row order. `tilePhase(tick,waves)` and `tileId(id,phase)` animate it. `waterShift(row,tick,options)` gives scanline displacement. `channel(value,bits,dither,x,y)` quantises an 8-bit channel.
+- `lighting.surface(size,rgba)` copies a square RGBA8 buffer (1–512 px) and estimates normals. `shade(frame,{x,y,scale}?,settings?)` returns fresh RGBA pixels. Override `lighting.defaults` fields such as lamp position x/y, depth, power, normals, palette, stops, mix, rim and intensity. Placement is top-left in scene pixels. The browser's painted background is a separate pass.
+- `lighting.workshopFrames(sprite)` prepares all cels. `loopTicks(source)` aligns the clip and scene loop. `pose(source,tick,lift)` selects a workshop view. `contacts(view,settings)` returns shadow ellipses on the workshop floor at y = 230. Match the settings' lift to the pose.
+
+## Drive a simulation
+
+```js
+import {VERSION, scenes, FixedClock} from './sdk/v1/index.mjs'
+
+const game = scenes.create('shooter', {spread: 3})
+const clock = new FixedClock({step: 1 / 60})
+clock.advance(1 / 30, () => game.step({fire: true}))
+console.log(VERSION, game.state.tick, game.stats()) // 1.0.0, 2, live counters
+```
+
+`scenes.ids` lists the six simulations. `create(id,overrides?)` validates settings and returns an isolated instance with id, title, frozen settings, state, step, stats and reset. `step(input?)` advances once after the first meaningful input, stopping on a result. It returns live mutable state. Use `structuredClone(game.state)` for a snapshot. `reset()` replaces state. Treat scene-specific internals and display strings as diagnostic data.
+
+| Scene | Inputs per tick |
+| --- | --- |
+| platformer | dx and a for jump |
+| rts, tactics | cx, cy for cursor motion, a to commit, b for select all in RTS. Direct orders use `{order:{tile:y*13+x}}` on the 13 × 10 grid. |
+| brawler, fighter | dx, dy, a for light, b for heavy, guard. Fighter stays in one lane. |
+| shooter | dx, dy, fire, guard for focus |
+
+Axes use −1, 0 or 1 with positive Y down. Pass boolean actions and send one-shot commands on the press tick. `FixedClock` takes seconds, defaults to 1/120 and exposes `advance(seconds,update,timeScale?)`, `setPaused(on)` and `reset()`. Use 1/60 for lab scenes. Advance returns steps, interpolation alpha and dropped seconds.
+
+For standalone motion use `motion.createBody2D(initial?)`, `stepBody2D(body,controls,options)` and `direction2D(heading)` (0–15). Bodies use integer subunits, **positive Y up**, and `MOTION2D_SCALE` = 256 per game unit. Choose a profile from `MOTION2D_PROFILES` (rts, shmup, platform, car). Step returns a new body. Supply x/y axes, jump, or steer/throttle as appropriate.
+
+## Tools and versioning
+
+Run the [Bun inspector](../examples/inspect.mjs) from the checkout or extracted kit. It prints one JSON record on stdout, or an error on stderr with exit status 1. The default input is Relay Courier. ZIP detection uses the .zip extension. A JSON null clearance represents a flight without any shots.
+
+```sh
+bun examples/inspect.mjs
+bun examples/inspect.mjs my-ship.zip
+bun examples/inspect.mjs flight.json
+```
+
+### Building from source
+
+Use Bun 1.3.6 and Python 3 with its standard library. Run these commands at the repository root.
+
+```sh
+bun test
+uv run --offline --no-project python tools/sdk.py
+uv run --offline --no-project python tests/sdk_kit.py
+uv run --offline --no-project python -m http.server 8000 --bind 127.0.0.1
+```
+
+Visit [the local examples](http://127.0.0.1:8000/examples/sdk/). The build writes `build/2DLab-SDK-1.0.0.zip` and `build/2DLab-SDK-Examples.html`. In the extracted directory run `sha256sum -c SHA256SUMS` to verify the contents. The kit test checks those hashes and runs the inspector and a second consumer in a temporary directory. For an optional browser pass with installed Playwright and Chromium, run `CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/sdk_browser.py`.
+
+`VERSION` identifies the JavaScript API. Versioned asset formats remain independent. Pin a commit or retain the kit for reproducible behaviour. The documented exports at `sdk/v1/index.mjs` form the v1 contract. Additive exports can arrive within v1. Breaking changes belong under a new major path. Internal files and generated bundle symbol names are implementation details.

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101016">
+  <title>SDK examples · 2D Lab</title>
+  <link rel="icon" href="../../mark.svg">
+  <link rel="stylesheet" href="./playground.css">
+  <script type="module" src="./playground.mjs"></script>
+</head>
+<body>
+  <header><div class="wrap">
+    <a class="brand" href="../../" id="home"><img src="../../mark.svg" alt="" width="34" height="34">2D<span>LAB</span></a>
+    <span class="badge" id="version"></span>
+    <a id="reference" href="../../docs/SDK.md" download="SDK.md">Save API guide</a>
+  </div></header>
+  <main class="wrap">
+    <h1>SDK examples</h1>
+    <nav aria-label="Examples">
+      <button data-demo="facing"><b>01</b> Directional atlas</button>
+      <button data-demo="sprite"><b>02</b> Sprite animation</button>
+      <button data-demo="pattern"><b>03</b> Dodge replay</button>
+    </nav>
+    <div class="layout">
+      <section class="panel stage" aria-label="Game preview">
+        <canvas id="screen" width="512" height="288" tabindex="0" aria-label="Preview. Drag to scrub. Space toggles playback. Arrows step."></canvas>
+        <div class="bar">
+          <button id="play" aria-label="Pause"></button>
+          <button id="prev" title="Previous step" aria-label="Previous step"></button>
+          <button id="next" title="Next step" aria-label="Next step"></button>
+          <input type="range" id="time" aria-label="Playhead" min="0">
+          <span id="clock"></span>
+        </div>
+      </section>
+      <section class="panel controls">
+        <h2 id="title"></h2>
+        <label>Example<select id="preset"></select></label>
+        <label id="layers">Layer<select id="layer"></select></label>
+        <label>Guides<input type="checkbox" id="guide" checked></label>
+        <dl id="stats"></dl>
+        <button id="open"></button>
+        <input type="file" id="file" hidden>
+        <p id="status" role="status"></p>
+      </section>
+    </div>
+    <section class="panel snippet">
+      <div><h2>Public API</h2><span id="fileName"></span></div>
+      <pre><code id="sample"></code></pre>
+    </section>
+    <p class="note">These examples run locally. Your files stay in this tab.</p>
+    <!-- offline credits -->
+  </main>
+</body>
+</html>

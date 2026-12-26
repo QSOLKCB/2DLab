@@ -26,6 +26,8 @@ def build():
             source = re.sub(r"""from\s+['"](\.{1,2}/[^'"]+)['"]""", resolve, path.read_text())
             imports["lab/" + folder + "/" + path.name] = data("text/javascript", source.encode())
     page = (ROOT / "index.html").read_text()
+    page = page.replace('href="./examples/sdk/">SDK examples',
+                        'href="https://qsolkcb.github.io/2DLab/examples/sdk/">SDK on Pages')
     page = page.replace("./mark.svg", data("image/svg+xml", (ROOT / "mark.svg").read_bytes()))
     for style in ("style.css", "workshop.css", "terrain.css", "graphics.css", "action.css", "lighting.css", "pattern.css", "turntable.css"):
         page = page.replace(f'<link rel="stylesheet" href="./{style}">',

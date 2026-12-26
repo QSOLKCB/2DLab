@@ -42,9 +42,9 @@ The Chromium test compares 1,000 frames from the indexed sprite and tilemap agai
 
 [The Turntable](docs/TURNTABLE.md) bakes the three original meshes or a local OBJ into directional sprites. Compare source and sprite silhouettes, move a shared pivot, then export a colour atlas with optional depth and normals. The tests check 1,000 directional views and the placement of every exported layer.
 
-## Next after the Turntable merge · 2DL-SDK-001
+## 2DL-SDK-001 · The 2D Lab SDK and public API
 
-The next pull request will introduce the **2D Lab SDK and public API**. The proposed first release will give other games a versioned JavaScript entry point for the reusable lab modules, format readers, API documentation and small examples that work offline. Start with an example that loads a Turntable atlas, selects a facing and draws it at its pivot. Check compatibility with existing project files and exercise the public imports from outside the lab UI.
+[SDK v1](docs/SDK.md) exposes the six simulations and reusable workshop modules through one JavaScript import. The [examples](examples/sdk/) draw a Turntable atlas at its pivot, animate variable-duration cels and replay a recorded dodge route. The command-line inspector reads local workshop files. The kit test extracts a standalone module and runs two consumers outside the checkout. Browser checks compare all three examples on the Pages path and offline.
 
 ## Other proposed experiments
 
