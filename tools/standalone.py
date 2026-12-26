@@ -17,7 +17,7 @@ def build():
     imports = {}
     # A data URL has no parent directory. Map each local dependency to a bare
     # specifier so a single module instance is shared by all its consumers.
-    for folder in ("src", "vendor"):
+    for folder in ("src", "vendor", "sdk/v1"):
         for path in sorted((ROOT / folder).glob("*.mjs")):
             def resolve(match):
                 name = posixpath.normpath(posixpath.join(folder, match[1]))
@@ -29,7 +29,7 @@ def build():
     page = page.replace('href="./examples/sdk/">SDK examples',
                         'href="https://qsolkcb.github.io/2DLab/examples/sdk/">SDK on Pages')
     page = page.replace("./mark.svg", data("image/svg+xml", (ROOT / "mark.svg").read_bytes()))
-    for style in ("style.css", "workshop.css", "terrain.css", "graphics.css", "action.css", "lighting.css", "pattern.css", "turntable.css"):
+    for style in ("style.css", "workshop.css", "terrain.css", "graphics.css", "action.css", "lighting.css", "pattern.css", "turntable.css", "field.css"):
         page = page.replace(f'<link rel="stylesheet" href="./{style}">',
                             "<style>" + (ROOT / style).read_text() + "</style>")
     credits = (ROOT / "NOTICE").read_text() + "\n" + (ROOT / "LICENSE").read_text()

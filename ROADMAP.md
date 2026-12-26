@@ -46,10 +46,6 @@ The Chromium test compares 1,000 frames from the indexed sprite and tilemap agai
 
 [SDK v1](docs/SDK.md) exposes the six simulations and reusable workshop modules through one JavaScript import. The [examples](examples/sdk/) draw a Turntable atlas at its pivot, animate variable-duration cels and replay a recorded dodge route. The command-line inspector reads local workshop files. The kit test extracts a standalone module and runs two consumers outside the checkout. Browser checks compare all three examples on the Pages path and offline.
 
-## Other proposed experiments
+## 2DL-009 · Field Command
 
-| Mission | Experiment | Evidence to collect |
-| --- | --- | --- |
-| 2DL-009 · Field command | Compare per-unit paths and shared flow fields with scouts, harvesters and opponents. | Track searches, blocked ticks, group arrival time and fog visibility over the same order log. |
-
-These are proposals. Cross-repository formats need a round-trip test before a compatibility claim.
+[Copper Strait](docs/FIELD.md) runs individual paths and shared flow fields against one order log. Five scouts escort two harvesters through a contested crossing. Raiders patrol, pursue contacts and call in reinforcements. Switch views to compare friendly searches, cells visited, blocked movement, squad arrival, current visibility and ore deliveries. Checks cover 1,000 route comparisons, legal moves, fog, convoy outcomes, replay and desktop and touch controls.
