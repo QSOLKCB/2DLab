@@ -34,11 +34,14 @@ The Chromium test compares 1,000 frames from the indexed sprite and tilemap agai
 
 [Prism Hollow](docs/LIGHTING.md) combines a paintable light map, per-frame sprite normals, editable palette ramps, rim lighting and contact shadows. Use the same animation in both views, export matched frames and record the mean call time for each enabled pass on a named device. Browser tests decode the paired PNG and compare each half with its full view.
 
+## 2DL-007 · The Pattern Workshop
+
+[Starveil](docs/PATTERNS.md) combines projectile fans, spirals, moving safe corridors and bullet hell rings. Fly or replay a route, tune one layer and jump to peak density, minimum clearance or first contact. Six presets include clear flights. A local JSON project preserves the pattern and route. The replay test compares all 600 ticks after each of 1,000 edits.
+
 ## Other proposed experiments
 
 | Mission | Experiment | Evidence to collect |
 | --- | --- | --- |
-| 2DL-007 · Pattern workshop | Author projectile fans, spirals and safe corridors with a local data file. | Measure peak live shots, closest approach and a replayable route through each pattern. |
 | 2DL-008 · Turntable | Bake original 3D models into directional sprites, with optional depth and normal layers. | Check pivots, atlas size and silhouette changes against the original views. |
 | 2DL-009 · Field command | Compare per-unit paths and shared flow fields with scouts, harvesters and opponents. | Track searches, blocked ticks, group arrival time and fog visibility over the same order log. |
 

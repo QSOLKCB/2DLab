@@ -1,0 +1,70 @@
+/* Starveil flight deck */
+#patterns [hidden] {display:none!important}
+#patterns .experiments {grid-template-columns:repeat(4,minmax(0,1fr))}
+#patterns .experiments button {position:relative}
+#patterns .experiments svg,#pLayer svg {color:var(--ink)}
+#patterns .experiments button:after {
+  content:"";width:7px;height:7px;border-radius:50%;border:1px solid #666577;
+  position:absolute;right:14px;top:calc(50% - 4px)
+}
+#patterns .experiments .enabled:after {background:var(--ink);border-color:var(--ink);box-shadow:0 0 8px var(--ink)}
+#patterns :is(.p-head,.p-flight) {flex-wrap:wrap;padding:8px 15px}
+#pShots,#pTick {color:#d3d0eb;font:13px var(--mono);white-space:nowrap}
+#pStage {display:block;width:100%;image-rendering:pixelated;outline-offset:-3px}
+#pStage.flying {touch-action:none;cursor:crosshair}
+#pPrev svg {transform:scaleX(-1)}
+#pPlay {color:var(--lime);background:#343e2d}
+#pTime {margin:0 8px;min-width:20px;flex:1}
+#patterns .p-flight {border-top:1px solid var(--line)}
+#patterns .p-flight button {padding-inline:12px;border:1px solid #404054}
+#patterns .bar label {font-size:13px;gap:8px}
+#pMessage,#pTip {color:#c3bfd7;font-size:13px;padding:0 16px 14px;line-height:1.5}
+#pLayer {margin-right:auto}
+#pControls {margin:0 16px;border-top:1px solid var(--line);padding:6px 0 10px}
+#pControls label {font-size:13px;padding-top:7px}
+#pControls input {margin:3px 0}
+#pTip {background:#211f30;padding:12px 16px}
+#pVerdict {font:600 12px var(--mono);color:var(--lime)}
+#pVerdict.danger {color:#ff8597}
+#pGraph {display:block;width:calc(100% - 32px);margin:0 16px;background:#12121e;height:43px}
+.p-metrics {display:grid;grid-template-columns:1fr 1.15fr 1fr;padding:10px 7px}
+#patterns .p-metrics button {
+  flex-direction:column;gap:4px;padding:5px 0;color:#c6c5d7;font-size:12px;font-weight:500;opacity:1
+}
+.p-metrics button b {color:#fff;font:600 14px var(--mono)}
+#patterns .p-metrics button:enabled:hover b {color:var(--lime)}
+#patternHelp {color:inherit;background:var(--panel);width:min(93%,500px);border-radius:15px;border:1px solid #48475b;padding:8px 22px}
+#patternHelp::backdrop {background:#080811c9}
+#patternHelp p {font-size:14px;margin:12px 0;color:#cdccdb;line-height:1.55}
+@media(max-width:1120px) {
+  #patterns .p-flight {gap:7px}
+  #patterns .p-flight button {padding-inline:8px;gap:6px}
+  #patterns .p-flight .spacer {display:none}
+}
+@media(max-width:660px) {
+  #patterns :is(.p-head,.p-flight) {padding:7px 9px;gap:7px;min-height:46px}
+  #patterns .experiments button:after {top:9px;right:7px;width:5px;height:5px}
+  #patterns .p-head h2 {font-size:14px}
+  #patterns .p-flight button {flex:1 1 auto;font-size:12px;padding-inline:6px}
+  #patterns .p-flight label {flex:1 1 40%;justify-content:center}
+  #pMessage {font-size:12px;padding:3px 12px 11px}
+  #pTime {margin:0 3px}
+  #pTick,#pShots {font-size:11px}
+  #patterns #pPreset {padding:0 4px;font-size:12px}
+}
+@media(max-width:380px) {
+  #patterns .p-flight button {font-size:11px;gap:3px}
+  #patterns .p-flight svg {width:14px}
+  #pTick {font-size:10px}
+}
+@media(min-width:1050px) and (max-height:900px) {
+  #patterns {max-width:clamp(960px,calc((100vh - 354px) * 16 / 9 + 385px),1290px)}
+  #patterns .work-title {margin:12px 0}
+  #patterns .experiments {margin-bottom:11px}
+  #patterns .bar {padding-block:5px;min-height:44px}
+  #patterns .p-flight {gap:6px}
+  #pControls label {padding-top:4px}
+  #pControls input {margin:2px 0}
+  #pMessage {padding:1px 15px 8px}
+  #pTip {padding-block:9px}
+}

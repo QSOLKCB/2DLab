@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./graphics.css">
   <link rel="stylesheet" href="./action.css">
   <link rel="stylesheet" href="./lighting.css">
+  <link rel="stylesheet" href="./pattern.css">
   <script type="module" src="./src/app.mjs"></script>
 </head>
 <body>
@@ -25,6 +26,7 @@
     <a id="graphicsLink" href="#graphics" data-icon="anchor">Graphics Workshop</a>
     <a id="actionLink" href="#actions" data-icon="bounds">Action Editor</a>
     <a id="lightLink" href="#lighting" data-icon="sun">Light &amp; Colour Workshop</a>
+    <a id="patternLink" href="#patterns" data-icon="barrage">Pattern Workshop</a>
     <button id="help" aria-label="Field guide" data-icon="book">Field guide</button>
     <a href="https://github.com/QSOLKCB/2DLab" aria-label="GitHub" class="repo" data-icon="github">GitHub</a>
   </div>
@@ -698,6 +700,88 @@
   <p>Compare starts with the unlit sprite on the left. Pin A captures your current lighting and painted map. Use the slider below the scene to compare with B. Save pair exports both complete views at the same frame. The camera saves B alone.</p>
   <p>Use workshop sprite loads a copy of the current Sprite Workshop animation for both views. Click Albedo, Normal or Lit sprite to save one transparent cel. Paint and shadows belong to the scene. Settings and strokes last until the tab closes.</p>
   <p>Measure samples the enabled passes on a fixed frame. Times cover JavaScript and Canvas calls. GPU completion and display time are excluded. Save JSON records your device label and the measured settings.</p>
+</dialog>
+<main class="wrap" id="patterns" hidden>
+  <div class="work-title">
+    <span class="mission">2DL-007</span><h1>Pattern Workshop</h1>
+    <div class="spacer"></div>
+    <div class="file-buttons">
+      <button id="pUndo" data-icon="undo" aria-label="Undo" title="Undo"></button>
+      <button id="pRedo" data-icon="redo" aria-label="Redo" title="Redo"></button>
+      <button id="pOpen" data-icon="open">Open</button>
+      <input id="pFile" type="file" accept=".json,application/json" hidden>
+      <button id="pSave" data-icon="save" class="primary">Save pattern</button>
+    </div>
+  </div>
+  <div class="experiments" role="group" aria-label="Edit a layer">
+    <button data-pattern="fan" data-icon="fan">Fan</button>
+    <button data-pattern="spiral" data-icon="spiral">Spiral</button>
+    <button data-pattern="corridor" data-icon="lane">Safe corridor</button>
+    <button data-pattern="bloom" data-icon="barrage">Bullet hell</button>
+  </div>
+  <div class="gfx-layout">
+    <div class="gfx-left">
+      <section class="panel" aria-label="Starveil">
+        <div class="bar p-head">
+          <h2 data-icon="barrage">Starveil</h2>
+          <select id="pPreset" aria-label="Pattern preset"></select>
+          <div class="spacer"></div><output id="pShots" aria-live="off"></output>
+        </div>
+        <canvas id="pStage" width="512" height="288" tabindex="0" aria-label="Starveil. Choose Fly route, then drag here or use WASD or the arrow keys to dodge."></canvas>
+        <div class="bar playbar">
+          <button id="pPlay"></button>
+          <button id="pPrev" data-icon="step" aria-label="Previous tick" title="Previous tick"></button>
+          <button id="pNext" data-icon="step" aria-label="Next tick" title="Next tick"></button>
+          <button id="pHome" data-icon="restart" aria-label="Return to start" title="Return to start"></button>
+          <select id="pRate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+          <input type="range" id="pTime" aria-label="Simulation tick" min="0" max="600">
+          <span id="pTick"></span>
+        </div>
+        <div class="bar p-flight">
+          <button id="flyRoute" data-icon="game" class="primary">Fly route</button>
+          <button id="finishRoute" data-icon="save" class="primary" hidden>Finish</button>
+          <button id="cancelRoute" data-icon="close" hidden>Cancel</button>
+          <button id="replayRoute" data-icon="play">Replay</button>
+          <button id="followGap" data-icon="path">Follow gap</button>
+          <div class="spacer"></div>
+          <label>Guides<input id="pGuides" type="checkbox" checked></label>
+          <label>Focus<input id="pFocus" type="checkbox"></label>
+        </div>
+        <p id="pMessage" role="status"></p>
+      </section>
+    </div>
+    <div class="gfx-right">
+      <section class="panel">
+        <div class="bar">
+          <h2 id="pLayer"></h2>
+          <button id="pSolo" title="Disable all other layers">Solo</button>
+          <label>On<input id="pOn" type="checkbox" aria-label="Enable layer"></label>
+        </div>
+        <div id="pControls"></div>
+        <p id="pTip"></p>
+      </section>
+      <section class="panel">
+        <div class="bar"><h2 data-icon="path">Dodge route</h2><strong id="pVerdict"></strong></div>
+        <canvas id="pGraph" width="600" height="48" aria-label="Live shot count over ten seconds. Red marks show contact ticks."></canvas>
+        <div class="p-metrics">
+          <button id="pPeak" title="Jump to peak shot count">Peak shots<b></b></button>
+          <button id="pClosest" title="Jump to minimum edge clearance">Closest<b></b></button>
+          <button id="pFirst" title="Jump to first contact">First hit<b></b></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="patternHelp">
+  <div class="bar"><h2 data-icon="barrage">Pattern guide</h2><div class="spacer"></div>
+    <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
+  </div>
+  <p>Choose a Starveil preset. Each includes a ten-second route. A coloured dot marks each active layer. Select a layer to tune it, or use Solo to isolate it. Moving a slider enables that layer and keeps the same flight path.</p>
+  <p>Try Helix. Increase Turn per volley from 13° to 14° and click First hit. Use comma and period to inspect adjacent ticks. Space plays or pauses.</p>
+  <p>Fly route waits for WASD, arrows, a drag or Play. Hold Shift or enable Focus for fine control. Dodge with the white centre of the ship. The purple ring replays the old route. Finish holds your last position for the remaining ticks. Escape cancels.</p>
+  <p>Safe corridor clears a moving lane below the green markers across all layers. Follow gap replaces the route with a flight down its centre. Guides only change the display.</p>
+  <p>The graph shows live shots. Red marks contact ticks. Click a metric to seek. Closest measures the smallest edge gap in pixels, with negative values for overlap. Contacts never end the run early.</p>
+  <p>Save pattern keeps the settings and route together in a local JSON file. Use Open to replay it later. Undo and redo stay in this tab.</p>
 </dialog>
 <dialog id="manual">
   <div class="heading"><h2 data-icon="book">Field guide</h2><form method="dialog"><button aria-label="Close" data-icon="close"></button></form></div>
