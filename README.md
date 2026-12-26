@@ -1,6 +1,6 @@
 # 2D Lab v1.0.0 — The Game Making Laboratory
 
-**[Open 2D Lab](https://qsolkcb.github.io/2DLab/)** · [Release notes](https://github.com/QSOLKCB/2DLab/releases/tag/v1.0.0) · [Run offline](#run-offline) · [SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) · [API guide](docs/SDK.md)
+**[Open 2D Lab](https://qsolkcb.github.io/2DLab/)** · **[Download v1.0.0 (ZIP)](https://github.com/QSOLKCB/2DLab/releases/download/v1.0.0/2DLab-v1.0.0.zip)** · [Run offline](#run-offline) · [Release notes](https://github.com/QSOLKCB/2DLab/releases/tag/v1.0.0) · [SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) · [API guide](docs/SDK.md)
 
 **2D Lab** is QSOL-IMC’s browser-based laboratory for making 2D and 2.5D games. Play a scene, pause on a frame and change a rule. Use the JavaScript SDK to bring a sprite, map or simulation into your own game.
 
@@ -20,15 +20,22 @@
 
 ## Run offline
 
-**Build from source.** Download the [v1.0.0 source ZIP](https://github.com/QSOLKCB/2DLab/archive/refs/tags/v1.0.0.zip), extract it and run this command in the folder containing `tools/`. The build uses only the Python standard library.
+Download [2DLab-v1.0.0.zip](https://github.com/QSOLKCB/2DLab/releases/download/v1.0.0/2DLab-v1.0.0.zip), extract it and open **`START-HERE.html`** in a modern browser with ES module and import map support. No installation or local server is needed.
+
+- Open `2DLab.html` to go straight to the lab. Shared links open the hosted edition.
+- Open `2DLab-SDK-Examples.html` to try the three SDK demos offline. The bundle also includes `2DLab-SDK-1.0.0.zip` for use in your own games.
+
+To verify the download on Linux, run `sha256sum 2DLab-v1.0.0.zip` and compare the result with the ZIP entry in the [SHA-256 checksums](https://github.com/QSOLKCB/2DLab/releases/download/v1.0.0/2DLab-v1.0.0-SHA256SUMS.txt).
+
+### Build from source
+
+To build your own portable copy, extract the [v1.0.0 source ZIP](https://github.com/QSOLKCB/2DLab/archive/refs/tags/v1.0.0.zip) and run this command in the folder containing `tools/`. The build uses only the Python standard library.
 
 ```sh
 uv run --offline --no-project python tools/standalone.py
 ```
 
-With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in a modern browser with ES module and import map support. The file embeds the code, styles, artwork, licence and notices. No local server is needed. Shared links open the hosted edition.
-
-**Portable bundle.** If you already have `2DLab-v1.0.0.zip`, extract it and open `START-HERE.html` to choose an experiment or `2DLab-SDK-Examples.html` to try the SDK. These ready-to-open files are separate from GitHub’s source ZIP.
+With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
 ## 2DL-011 · Tactical Command
 
