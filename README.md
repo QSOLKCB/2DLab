@@ -1,10 +1,34 @@
-# 2D Lab
+# 2D Lab v1.0.0 — The Game Making Laboratory
 
-**QSOL-IMC · Six playable experiments in 2D and 2.5D, five workshops, an Action Editor, a 3D sprite baker, two RTS sandboxes, a turn-based skirmish and a JavaScript SDK**
+**[Open 2D Lab](https://qsolkcb.github.io/2DLab/)** · [Release notes](https://github.com/QSOLKCB/2DLab/releases/tag/v1.0.0) · [Run offline](#run-offline) · [SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) · [API guide](docs/SDK.md)
 
-[Open the lab](https://qsolkcb.github.io/2DLab/) · [Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE)
+**2D Lab** is QSOL-IMC’s browser-based laboratory for making 2D and 2.5D games. Play a scene, pause on a frame and change a rule. Use the JavaScript SDK to bring a sprite, map or simulation into your own game.
 
 ![The six scenes at their starting positions, from the rooftops of Skyline Relay to the orbital convoy in Starwake](docs/scenes.webp)
+
+## Explore v1.0.0
+
+| Collection | Open in your browser |
+| --- | --- |
+| Six playable scenes | [Skyline Relay](https://qsolkcb.github.io/2DLab/#platformer) · [Tidewatch](https://qsolkcb.github.io/2DLab/#rts) · [Ashfall Pass](https://qsolkcb.github.io/2DLab/#tactics) · [Dock Nine](https://qsolkcb.github.io/2DLab/#brawler) · [Sunset Circuit](https://qsolkcb.github.io/2DLab/#fighter) · [Starwake](https://qsolkcb.github.io/2DLab/#shooter) |
+| Seven creation tools | [Sprite](https://qsolkcb.github.io/2DLab/#workshop) · [Terrain](https://qsolkcb.github.io/2DLab/#terrain) · [Graphics](https://qsolkcb.github.io/2DLab/#graphics) · [Action Editor](https://qsolkcb.github.io/2DLab/#actions) · [Light & Colour](https://qsolkcb.github.io/2DLab/#lighting) · [Pattern](https://qsolkcb.github.io/2DLab/#patterns) · [Turntable](https://qsolkcb.github.io/2DLab/#turntable) |
+| Three strategy games built with the SDK | [Field Command](https://qsolkcb.github.io/2DLab/#command) · [Base Command](https://qsolkcb.github.io/2DLab/#base) · [Tactical Command](https://qsolkcb.github.io/2DLab/#tactical) |
+
+**Try a first edit.** Open the [Sprite Workshop](https://qsolkcb.github.io/2DLab/#workshop), change the Relay Courier’s scarf and choose **Play in Skyline**. Your edit appears on the rooftops. Save the project before closing the tab.
+
+[Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE) · [Credits](NOTICE)
+
+## Run offline
+
+**Build from source.** Download the [v1.0.0 source ZIP](https://github.com/QSOLKCB/2DLab/archive/refs/tags/v1.0.0.zip), extract it and run this command in the folder containing `tools/`. The build uses only the Python standard library.
+
+```sh
+uv run --offline --no-project python tools/standalone.py
+```
+
+With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in a modern browser with ES module and import map support. The file embeds the code, styles, artwork, licence and notices. No local server is needed. Shared links open the hosted edition.
+
+**Portable bundle.** If you already have `2DLab-v1.0.0.zip`, extract it and open `START-HERE.html` to choose an experiment or `2DLab-SDK-Examples.html` to try the SDK. These ready-to-open files are separate from GitHub’s source ZIP.
 
 ## 2DL-011 · Tactical Command
 
@@ -34,7 +58,7 @@ Choose **Run example** and turn on **Flow arrows**. Pause at tick 14 and switch 
 
 [Try the SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) · [API guide and format reference](docs/SDK.md) · [Public module](sdk/v1/index.mjs)
 
-Reuse the six simulations, sprite tools, terrain, combat, lighting, graphics, patterns and directional baker from a game or a headless tool. Open a Turntable ZIP in **Directional atlas** and step through the facings. Change layers to inspect depth and normals at the same pivot. The other examples play a Sprite Workshop project and replay a saved dodge route.
+**SDK 1.0.0** lets a game or headless tool reuse the six simulations, sprite tools, terrain, combat, lighting, graphics, patterns and directional baker. Open a Turntable ZIP in **Directional atlas** and step through the facings. Change layers to inspect depth and normals at the same pivot. The other examples play a Sprite Workshop project and replay a saved dodge route.
 
 ```js
 import {patterns, scenes} from './sdk/v1/index.mjs'
@@ -45,7 +69,9 @@ const flight = patterns.compile(patterns.starter('Helix'))
 console.log(game.stats(), flight.stats.closest)
 ```
 
-Build the SDK using Bun 1.3.6 and Python's standard library. The offline kit contains a single copyable ES module at `sdk/v1/index.mjs`, the example sources, documentation, licences and checksums. The checkout's entry point uses the original lab modules. Use the bundled copy when moving it into another game.
+To use the SDK in your own game, extract `2DLab-SDK-1.0.0.zip` from the portable bundle and copy `sdk/v1/index.mjs` with `LICENSE` and `NOTICE`. The kit bundles the SDK into one ES module and includes the example sources, documentation and checksums. The same path in a source checkout imports other lab modules.
+
+To build and test the kit from source, use Bun 1.3.6 and Python’s standard library.
 
 ```sh
 uv run --offline --no-project python tools/sdk.py
@@ -132,19 +158,15 @@ Arrow keys also move. On the islands they move a grid cursor. Space confirms a s
 
 ## Run locally
 
-The site uses relative paths, native browser modules and Canvas 2D. There are no runtime package installs, remote assets, analytics or network services. The root is ready for GitHub Pages from the main branch. The test workflow never changes Pages settings.
+To work on the source, serve the repository root and open [localhost](http://127.0.0.1:8000/). The site uses relative paths, native browser modules and Canvas 2D. There are no runtime package installs, remote assets, analytics or network services.
 
 ```sh
 uv run --no-project python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost](http://127.0.0.1:8000/). For a file you can double-click, run the following command and open `build/2DLab.html` in a modern browser with import map support. The portable edition embeds the modules, styles, artwork, licence and notices. Its share links point to Pages.
-
-```sh
-uv run --no-project python tools/standalone.py
-```
-
 ## Verify and extend
+
+The [v1.0.0 release](https://github.com/QSOLKCB/2DLab/releases/tag/v1.0.0) passed 130 Bun tests at [`48e11c7`](https://github.com/QSOLKCB/2DLab/commit/48e11c7acf1f9c52bd811d4734b5e6f8f8f8c0dc). Separate runs completed 1,000 seeded matches each in Base Command and Tactical Command. The offline lab, SDK kit and examples matched the [GitHub Actions builds](https://github.com/QSOLKCB/2DLab/actions/runs/51958762742) byte for byte.
 
 ```sh
 bun test
