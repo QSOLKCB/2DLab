@@ -16,6 +16,13 @@ The clock runs at 60 Hz with a maximum of six ticks per frame. Pause discards ac
 
 The [Sprite Workshop](WORKSHOP.md) uses sprite2d for seeded generation, project validation, frame and palette operations, serialisation and atlas construction. The [browser exchange test](../tests/exchange.py) runs both editors against the seven Sprite Foundry examples.
 
+The [Terrain Workshop](TERRAIN.md) uses [Level-Edit](https://github.com/QSOLKCB/Level-Edit/tree/846be8f420d2a3b78f202224595b42fc796b49ee). These SHA-256 values refer to the original source files at that revision.
+
+| Local path | Original source and changes | Upstream SHA-256 |
+| --- | --- | --- |
+| [vendor/level.mjs](../vendor/level.mjs) | [src/engine.js](https://github.com/QSOLKCB/Level-Edit/blob/846be8f420d2a3b78f202224595b42fc796b49ee/src/engine.js) with an ES module export and optional edge check for terrain movement | `8dff8ec051a0ea4a677ea78a8d7e0aca235a53d0be923f4433da391c4e21b153` |
+| [vendor/cinder.mjs](../vendor/cinder.mjs) | [examples/cinder.plan.json](https://github.com/QSOLKCB/Level-Edit/blob/846be8f420d2a3b78f202224595b42fc796b49ee/examples/cinder.plan.json) wrapped in an ES module for offline use | `05fc2e389716e23102aef492b10a39e4b4c85d376e9e405874dbc583baf48856` |
+
 ## Genre references
 
 These are design references and possible consumers. Their game source, maps, audio and art are outside the runtime.
@@ -34,10 +41,10 @@ These are design references and possible consumers. Their game source, maps, aud
 | Lab | What carries over | What stays separate |
 | --- | --- | --- |
 | [GameTricks](https://github.com/QSOLKCB/GameTricks/tree/7b27b5e6ea06338124058f085acff00722792cf2) | Change one variable, share settings, inspect visual effects. | Measurements concern each scene’s own state. No GPU speed claim. |
-| [Level-Edit](https://github.com/QSOLKCB/Level-Edit/tree/846be8f420d2a3b78f202224595b42fc796b49ee) | Route validation against the rules used by the player. | The islands are local row-major maps. No plan or campaign import yet. |
+| [Level-Edit](https://github.com/QSOLKCB/Level-Edit/tree/846be8f420d2a3b78f202224595b42fc796b49ee) | Compile plans, preserve room labels and check routes through relays and gates. | The workshop handles individual maps. Campaigns, inventories and combat remain in Level-Edit. |
 | [PhaseOne](https://github.com/QSOLKCB/PhaseOne/tree/086cd79fdd8edb4e53c0e4ebda68ce5695a30b4d) | A game model that can run without a display and a browser that draws it. | 2D Lab runs JavaScript directly. No native build or WASM dependency. |
 | [WEAPON-MODEL-FOUNDRY](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/tree/4b53549ec576ed1c095efe66a33c7982f807aa0e) | Inspect silhouettes, keep portable assets and export selected views. | The sprite sheet uses original poses. There is no GLB importer or model conversion here. |
 
 ## Best next integration
 
-Map one Level-Edit floor plan to ground tiles and compare legal routes in both views. Keep asset conversion and validation outside the game loop.
+Use a terrain shoreline and a sprite loop together in a parallax experiment. Hold the camera path constant to compare bitmap, tile and vector drawing.

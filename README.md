@@ -1,10 +1,18 @@
 # 2D Lab
 
-**QSOL-IMC · Six playable experiments in 2D and 2.5D and a pixel animation workshop**
+**QSOL-IMC · Six playable 2D and 2.5D experiments, plus sprite and terrain workshops**
 
 [Open the lab](https://qsolkcb.github.io/2DLab/) · [Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE)
 
 ![The six scenes at their starting positions, from the rooftops of Skyline Relay to the orbital convoy in Starwake](docs/scenes.webp)
+
+## 2DL-003 · The Terrain Workshop
+
+[Open Terrain Workshop](https://qsolkcb.github.io/2DLab/#terrain) · [Terrain tools and Level-Edit exchange](docs/TERRAIN.md)
+
+Cut a channel through Beacon Narrows or raise a cliff, then reconnect the islands with bridges and ramps. Press **V** to compare the top-down and isometric views. Replay the scout’s route one tile at a time. Try cutting the middle bridge tile and undoing the change.
+
+Use **New** for a blank island or Level-Edit’s Cinder Exchange. **Open** reads terrain projects, `plan/1` and `le/1` files. **Save terrain** keeps the editable artwork and objectives. **Export Level-Edit** produces a checked tile map. Where a flat grid would allow a shortcut, the exporter adds connector tiles and reports the new step count.
 
 ## 2DL-002 · The Sprite Workshop
 
@@ -56,10 +64,10 @@ uv run --no-project python tools/standalone.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
 ```
 
-The Bun suite checks movement windows, reachability, orders, turn resolution, attack timing, flight, six winning routes and paired runs with different rendering controls. Workshop checks cover indexed edits, animation timing, atlas masks and 1,000 edit and reload cycles. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. See the [two-way compatibility check](docs/WORKSHOP.md#check-the-exchange) for a run against Sprite Foundry itself.
+The Bun suite checks movement windows, reachability, orders, turn resolution, attack timing, flight, six winning routes and paired runs with different rendering controls. Workshop checks cover animation timing, atlas masks, terrain picking, connectivity and 1,000 edit cycles per workshop. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
 
 Start in [the scene catalogue](src/labs.mjs). Each entry supplies a fresh state, one update, settings, controls and measurements. Keep the simulation independent of Canvas, add the renderer in [the browser entry point](src/app.mjs), then include a legal win and a failure or boundary case in [the tests](tests/labs.test.mjs).
 
 The isometric boards use projected ground coordinates and depth sorting. Scouts can pass through one another. Fog is a visibility exercise. Tidewatch has no opponent economy. Ashfall checks damage on the landing tile. The fighters use a ground lane and forward reach. These choices keep each experiment small enough to read and port.
 
-Original scenes and artwork by QSOL-IMC. Three unchanged VANILLAJS modules are credited in [NOTICE](NOTICE).
+Original scenes and artwork by QSOL-IMC. VANILLAJS and Level-Edit sources are credited in [NOTICE](NOTICE).
