@@ -20,16 +20,16 @@
   .top :is(#graphicsLink,#terrainLink,#workLink) {font-size:11px;gap:3px}
   .top a svg {width:14px}
 }
-#graphics {max-width:1290px}
-#graphics :is(button,select) {font-size:13px;min-height:34px}
-#graphics button {min-width:34px}
-#graphics button:enabled:hover {background:#30313c;color:var(--lime)}
-#graphics .primary {background:var(--lime);color:#16200c;font-weight:700}
-#graphics .primary:hover {background:#dcffae;color:#111c0b}
-#graphics button[aria-pressed=true] {color:var(--lime);border-color:#86af59;background:#293424}
+:is(#graphics,#lighting) {max-width:1290px}
+:is(#graphics,#lighting) :is(button,select) {font-size:13px;min-height:34px}
+:is(#graphics,#lighting) button {min-width:34px}
+:is(#graphics,#lighting) button:enabled:hover {background:#30313c;color:var(--lime)}
+:is(#graphics,#lighting) .primary {background:var(--lime);color:#16200c;font-weight:700}
+:is(#graphics,#lighting) .primary:hover {background:#dcffae;color:#111c0b}
+:is(#graphics,#lighting) button[aria-pressed=true] {color:var(--lime);border-color:#86af59;background:#293424}
 .experiments {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .experiments button {border:1px solid #333340;border-radius:9px;background:#1c1c27;color:#d8d7e5;padding:9px 0}
-#graphics .experiments button {font-size:14px}
+:is(#graphics,#lighting) .experiments button {font-size:14px}
 .experiments svg {color:#beaae9}
 .experiments [aria-pressed=true] svg {color:inherit}
 .gfx-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,28vw,369px);gap:18px}
@@ -47,13 +47,13 @@
 }
 #seam::-webkit-slider-runnable-track {height:100%}
 #seam::-moz-range-thumb {width:2px;height:100%;border:0;border-radius:0;background:#fff;box-shadow:0 0 5px #131129}
-#graphics .playbar {gap:5px;padding:9px 12px;min-height:54px}
+:is(#graphics,#lighting) .playbar {gap:5px;padding:9px 12px;min-height:54px}
 #gfxPrev svg {transform:scaleX(-1)}
 #gfxPlay {background:#343e2d;color:var(--lime)}
 #gfxTime {margin:0 10px;min-width:20px;flex:1}
 #gfxFrame,#measurement {font:12px var(--mono);color:#c9c9d8;white-space:pre}
 #gfxFrame {margin-right:8px}
-#graphics select {font:500 13px system-ui,sans-serif;background:#12121b;border:1px solid #3b3b4a;
+:is(#graphics,#lighting) select {font:500 13px system-ui,sans-serif;background:#12121b;border:1px solid #3b3b4a;
   color:#eeeef6;border-radius:6px;padding:0 8px}
 #gfxReset,#portDefault {color:#b9b7cb;padding-inline:6px}
 .gfx-right .bar {justify-content:space-between}
@@ -83,7 +83,7 @@
   .gfx-layout {gap:12px;grid-template-columns:minmax(0,1fr) 315px}
   .gfx-right,.gfx-left {gap:12px}
   #gfxControls {margin:0 12px}
-  #graphics .playbar {gap:2px;padding-inline:6px}
+  :is(#graphics,#lighting) .playbar {gap:2px;padding-inline:6px}
 }
 @media(max-width:870px) {
   .gfx-layout {grid-template-columns:minmax(0,1fr)}
@@ -93,25 +93,25 @@
 }
 @media(max-width:660px) {
   .gfx-right {display:flex;align-items:stretch}
-  #graphics .experiments button {flex-direction:column;gap:5px;font-size:11px;padding:7px 0}
+  :is(#graphics,#lighting) .experiments button {flex-direction:column;gap:5px;font-size:11px;padding:7px 0}
   .experiments {gap:4px}
   .gfx-left,.gfx-right,.gfx-layout {gap:9px}
-  #graphics .playbar {min-height:46px;padding-block:5px}
-  #graphics .playbar button {min-width:29px}
-  #graphics .playbar select {padding:0 3px;font-size:12px}
+  :is(#graphics,#lighting) .playbar {min-height:46px;padding-block:5px}
+  :is(#graphics,#lighting) .playbar button {min-width:29px}
+  :is(#graphics,#lighting) .playbar select {padding:0 3px;font-size:12px}
   #gfxTime {margin:0 5px}
   #gfxFrame {margin-right:3px;font-size:11px}
   #graphics .port-source .bar {padding:5px 9px;gap:3px;min-height:42px}
   .port-source h2 {font-size:14px;gap:4px}
   .source-links {padding:0 10px 5px}
   #graphics #useEdits {font-size:11px;padding:0 6px;gap:4px}
-  #graphics .bar h2 svg {display:none}
-  #graphics .file-buttons button {font-size:12px;flex:1 1 auto}
+  :is(#graphics,#lighting) .bar h2 svg {display:none}
+  :is(#graphics,#lighting) .file-buttons button {font-size:12px;flex:1 1 auto}
 }
 @media(max-width:380px) {
-  #graphics .experiments button {font-size:10px}
-  #graphics .playbar button {min-width:24px}
+  :is(#graphics,#lighting) .experiments button {font-size:10px}
+  :is(#graphics,#lighting) .playbar button {min-width:24px}
   #measurement {font-size:10px}
-  #graphics .file-buttons svg {width:14px}
-  #graphics .work-title h1 {font-size:21px}
+  :is(#graphics,#lighting) .file-buttons svg {width:14px}
+  :is(#graphics,#lighting) .work-title h1 {font-size:21px}
 }

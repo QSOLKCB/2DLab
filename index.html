@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./terrain.css">
   <link rel="stylesheet" href="./graphics.css">
   <link rel="stylesheet" href="./action.css">
+  <link rel="stylesheet" href="./lighting.css">
   <script type="module" src="./src/app.mjs"></script>
 </head>
 <body>
@@ -23,6 +24,7 @@
     <a id="terrainLink" href="#terrain" data-icon="layers">Terrain Workshop</a>
     <a id="graphicsLink" href="#graphics" data-icon="anchor">Graphics Workshop</a>
     <a id="actionLink" href="#actions" data-icon="bounds">Action Editor</a>
+    <a id="lightLink" href="#lighting" data-icon="sun">Light &amp; Colour Workshop</a>
     <button id="help" aria-label="Field guide" data-icon="book">Field guide</button>
     <a href="https://github.com/QSOLKCB/2DLab" aria-label="GitHub" class="repo" data-icon="github">GitHub</a>
   </div>
@@ -600,6 +602,102 @@
   <p>Move sets damage, stun and timing. Cancels allow a new move to interrupt one already in progress. Hit, block and contact require a result from an earlier tick. Always also works on a miss.</p>
   <p>Combo test plays the input list. Choose P1 or P2. Press a move button or its letter to record it. Play the starter chain, then try replacing K at tick 8 with I for a throw. Throws bypass guard, lock both fighters and swap sides on landing.</p>
   <p>Pin baseline, edit a move and jump to the first changed combat tick. Both versions use the current inputs. Ctrl or Cmd + Z undoes edits. Add Shift to redo. Save actions before closing.</p>
+</dialog>
+<main class="wrap" id="lighting" hidden>
+  <div class="work-title">
+    <span class="mission">2DL-006</span><h1>Light &amp; Colour Workshop</h1>
+    <div class="spacer"></div>
+    <div class="file-buttons">
+      <button id="lightPin" data-icon="camera">Pin A</button>
+      <button id="lightCompare" data-icon="split" aria-pressed="false">Compare</button>
+      <button id="savePair" data-icon="save" class="primary" title="Save both complete views at this tick as one PNG">Save pair</button>
+    </div>
+  </div>
+  <div class="experiments" role="group" aria-label="Lighting experiments">
+    <button data-pass="painted" data-icon="pencil">Painted</button>
+    <button data-pass="normals" data-icon="sun">Normals</button>
+    <button data-pass="palette" data-icon="palette">Ramps</button>
+    <button data-pass="rim" data-icon="rim">Rim light</button>
+    <button data-pass="shadows" data-icon="shadow">Shadows</button>
+  </div>
+  <div class="gfx-layout">
+    <div class="gfx-left">
+      <section class="panel" aria-label="Prism Hollow">
+        <div class="port">
+          <canvas id="prism" width="512" height="288" tabindex="0" aria-label="Prism Hollow. Drag to move the light or paint. Arrows move the light. Space plays or pauses."></canvas>
+          <div id="lightWipe" hidden><span>A</span><span>B</span><i></i></div>
+        </div>
+        <label id="lightDivider" hidden>A<input id="lightSeam" type="range" min="0" max="512" value="256" aria-label="Light comparison divider">B</label>
+        <div class="bar playbar">
+          <button id="lightPlay" data-icon="pause" aria-label="Pause lighting"></button>
+          <button id="lightPrev" data-icon="step" aria-label="Previous frame" title="Previous frame"></button>
+          <button id="lightNext" data-icon="step" aria-label="Next frame" title="Next frame"></button>
+          <button id="lightStart" data-icon="restart" aria-label="Return to first frame" title="Return to first frame"></button>
+          <input type="range" id="lightTime" min="0" max="359" value="0" aria-label="Lighting frame">
+          <output id="lightFrame" for="lightTime" aria-live="off"></output>
+          <button id="lightSave" data-icon="camera" aria-label="Save scene B" title="Save scene B"></button>
+        </div>
+      </section>
+      <section class="panel material">
+        <div class="bar">
+          <h2 data-icon="layers">Prism Hollow</h2>
+          <div class="spacer"></div>
+          <button id="lightLoad" data-icon="swap">Use workshop sprite</button>
+          <button id="lightOriginal" data-icon="reset" title="Restore Lumen 06" aria-label="Restore Lumen 06"></button>
+        </div>
+        <div class="light-maps">
+          <div><strong id="lightSource"></strong><span id="lightCel"></span>
+            <a href="#workshop" data-icon="pencil">Sprite Workshop</a>
+          </div>
+          <button id="saveAlbedo" title="Save the original colour sprite"><canvas id="albedoView"></canvas>Albedo</button>
+          <button id="saveNormal" title="Save the XYZ normal map"><canvas id="normalView"></canvas>Normal</button>
+          <button id="saveLit" title="Save the lit sprite with transparency"><canvas id="litView"></canvas>Lit sprite</button>
+        </div>
+      </section>
+    </div>
+    <div class="gfx-right">
+      <section class="panel">
+        <div class="bar">
+          <h2 data-icon="tune" id="lightTitle"><span></span></h2>
+          <div class="spacer"></div>
+          <button id="lightReset" data-icon="reset" title="Reset this pass">Reset</button>
+        </div>
+        <div id="lightControls"></div>
+        <div id="brushTools" hidden>
+          <button data-brush="move" data-icon="sun" title="Move light">Move</button>
+          <button data-brush="paint" data-icon="pencil">Paint</button>
+          <button data-brush="erase" data-icon="eraser">Erase</button>
+          <button id="lightUndo" data-icon="undo">Undo</button>
+          <button id="lightRedo" data-icon="redo">Redo</button>
+          <button id="lightClear" data-icon="clear">Clear</button>
+        </div>
+        <div id="rampStops" hidden></div>
+        <p id="lightTip"></p>
+      </section>
+      <section class="panel instruments">
+        <div class="bar"><h2 data-icon="rows">Pass timings</h2><div class="spacer"></div>
+          <button id="measureLight" data-icon="play">Measure</button>
+        </div>
+        <div id="passTimes"></div>
+        <div class="bar device">
+          <input type="text" id="lightDevice" placeholder="Device name" aria-label="Device name for timing report" maxlength="128">
+          <button id="saveTiming" data-icon="save" disabled>Save JSON</button>
+        </div>
+        <p id="timeNote">Measure pauses on one frame. Enter a device name to save the results.</p>
+      </section>
+    </div>
+  </div>
+  <div class="work-foot"><span>512 × 288 · 60 Hz</span><span id="lightStatus" role="status">Drag the lamp to relight the sprite. Select a map below the scene to save its PNG.</span></div>
+</main>
+<dialog id="lightHelp">
+  <div class="bar"><h2 data-icon="sun">Light &amp; Colour guide</h2><div class="spacer"></div>
+    <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
+  </div>
+  <p>Drag across Prism Hollow or focus the scene and use the arrow keys to move the lamp. Space toggles playback. Comma and period step a frame.</p>
+  <p>Painted adds light at fixed scene positions. Choose Paint or Erase, then drag. Escape cancels a stroke. Normals uses each texel’s surface direction. Ramps remaps brightness to five colours. Rim light traces edges opposite the lamp. Shadows follow the feet as you adjust lift.</p>
+  <p>Compare starts with the unlit sprite on the left. Pin A captures your current lighting and painted map. Use the slider below the scene to compare with B. Save pair exports both complete views at the same frame. The camera saves B alone.</p>
+  <p>Use workshop sprite loads a copy of the current Sprite Workshop animation for both views. Click Albedo, Normal or Lit sprite to save one transparent cel. Paint and shadows belong to the scene. Settings and strokes last until the tab closes.</p>
+  <p>Measure samples the enabled passes on a fixed frame. Times cover JavaScript and Canvas calls. GPU completion and display time are excluded. Save JSON records your device label and the measured settings.</p>
 </dialog>
 <dialog id="manual">
   <div class="heading"><h2 data-icon="book">Field guide</h2><form method="dialog"><button aria-label="Close" data-icon="close"></button></form></div>

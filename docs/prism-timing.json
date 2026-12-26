@@ -1,0 +1,46 @@
+{
+  "device": "Debian 13 x86_64 sandbox, Intel Xeon Platinum 8573C, headless Chromium 151.0.7922.34",
+  "frame": 0,
+  "sprite": "Lumen 06",
+  "size": 80,
+  "width": 512,
+  "height": 288,
+  "samples": 120,
+  "settings": {
+    "painted": true,
+    "opacity": 80,
+    "brush": 26,
+    "ink": "#ffd17a",
+    "normals": true,
+    "x": 171,
+    "y": 76,
+    "depth": 96,
+    "power": 125,
+    "lamp": "#ffcd80",
+    "palette": true,
+    "stops": [
+      "#20132e",
+      "#703152",
+      "#d4503b",
+      "#ffad48",
+      "#fff8bc"
+    ],
+    "mix": 28,
+    "rim": true,
+    "edge": "#68faff",
+    "intensity": 85,
+    "band": 2,
+    "shadows": true,
+    "density": 93,
+    "softness": 4,
+    "lift": 0
+  },
+  "meanMs": {
+    "painted": 0.005833333342646559,
+    "normals": 0.4133333333923171,
+    "palette": 0.1724999999627471,
+    "rim": 0.057499999987582366,
+    "shadows": 0.020833333348855378
+  },
+  "method": "Mean elapsed JavaScript and Canvas call time per enabled pass. Excludes GPU completion and presentation."
+}

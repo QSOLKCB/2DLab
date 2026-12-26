@@ -7,6 +7,7 @@ import {arena,orbit} from './arenas.mjs'
 import {courier,fighter,ship} from './actors.mjs'
 import {layer} from './pixels.mjs'
 import {icon,stamp} from './icons.mjs'
+import {lightWorkshop} from './light-workshop.mjs'
 import {actionEditor} from './action-editor.mjs'
 import {graphicsWorkshop} from './graphics-workshop.mjs'
 import {terrainWorkshop} from './terrain-workshop.mjs'
@@ -19,7 +20,7 @@ ctx.imageSmoothingEnabled=false
 const draw={rts:islands,tactics:islands,brawler:arena,fighter:arena,shooter:orbit}
 const clock=new FixedClock({step:1/60,maxFrame:.1,maxSteps:6})
 let lab,s,opt,time,last,hover,drag,start,order,dirty,noticeTimer,wasPlaying
-let studio,terrain,graphics,actions,editing,customCourier
+let studio,terrain,graphics,actions,lighting,editing,customCourier
 const held=new Map(), pressed=new Set()
 const board=()=>lab.id==='rts'||lab.id==='tactics'
 
@@ -92,7 +93,8 @@ const workshops=[
   ['graphicsLink','graphics','Graphics','anchor','graphicsHelp',()=>graphics??=graphicsWorkshop(
     ()=>({sprite:studio?.project,map:terrain?.project})
   )],
-  ['actionLink','actions','Action','bounds','actionHelp',()=>actions??=actionEditor(),'Editor']
+  ['actionLink','actions','Action','bounds','actionHelp',()=>actions??=actionEditor(),'Editor'],
+  ['lightLink','lighting','Light','sun','lightHelp',()=>lighting??=lightWorkshop(()=>studio?.project),'& Colour Workshop']
 ]
 let guide
 function route() {
