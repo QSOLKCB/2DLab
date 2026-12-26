@@ -1,0 +1,117 @@
+/* Three direct workshop links, with shorter names on narrow screens. */
+.top #graphicsLink {color:var(--lime);white-space:nowrap}
+.top #graphicsLink:hover {color:white}
+.top :is(#graphicsLink,#terrainLink,#workLink) {gap:5px}
+@media(max-width:1190px) {
+  .top {gap:16px}
+  .top .institute {display:none}
+}
+@media(max-width:978px) {
+  .top :is(#graphicsLink,#terrainLink,#workLink) span {display:none}
+}
+@media(max-width:769px) {
+  .top {height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:6px 0}
+  .top .brand {grid-area:1/1/2/3;justify-self:start}
+  .top .spacer,.top .repo {display:none}
+  .top #help {grid-area:1/3/2/4;font-size:12px;justify-self:end}
+  .top :is(#graphicsLink,#terrainLink,#workLink) {font-size:12px;min-height:34px;gap:4px}
+}
+@media(max-width:374px) {
+  .top :is(#graphicsLink,#terrainLink,#workLink) {font-size:11px;gap:3px}
+  .top a svg {width:14px}
+}
+#graphics {max-width:1290px}
+#graphics :is(button,select) {font-size:13px;min-height:34px}
+#graphics button {min-width:34px}
+#graphics button:enabled:hover {background:#30313c;color:var(--lime)}
+#graphics .primary {background:var(--lime);color:#16200c;font-weight:700}
+#graphics .primary:hover {background:#dcffae;color:#111c0b}
+#graphics button[aria-pressed=true] {color:var(--lime);border-color:#86af59;background:#293424}
+.experiments {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.experiments button {border:1px solid #333340;border-radius:9px;background:#1c1c27;color:#d8d7e5;padding:9px 0}
+#graphics .experiments button {font-size:14px}
+.experiments svg {color:#beaae9}
+.experiments [aria-pressed=true] svg {color:inherit}
+.gfx-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,28vw,369px);gap:18px}
+.gfx-left,.gfx-right {display:flex;flex-direction:column;gap:15px;min-width:0}
+.port {position:relative;aspect-ratio:16/9;background:#171726}
+#harbour {width:100%;height:100%;image-rendering:pixelated;display:block}
+#harbour:focus-visible {outline-offset:-3px}
+#wipe {position:absolute;inset:0}
+#wipe span {position:absolute;top:14px;left:14px;background:#12121ed6;color:#fff;
+  font:600 13px var(--mono);padding:4px 9px;border-radius:5px}
+#wipe span+span {right:14px;left:auto}
+#graphics #seam {position:absolute;margin:0;inset:0;width:100%;height:100%;background:none;cursor:ew-resize;touch-action:none}
+#seam::-webkit-slider-thumb {
+  appearance:none;width:2px;height:100%;border:0;border-radius:0;background:#fff;box-shadow:0 0 5px #131129
+}
+#seam::-webkit-slider-runnable-track {height:100%}
+#seam::-moz-range-thumb {width:2px;height:100%;border:0;border-radius:0;background:#fff;box-shadow:0 0 5px #131129}
+#graphics .playbar {gap:5px;padding:9px 12px;min-height:54px}
+#gfxPrev svg {transform:scaleX(-1)}
+#gfxPlay {background:#343e2d;color:var(--lime)}
+#gfxTime {margin:0 10px;min-width:20px;flex:1}
+#gfxFrame,#measurement {font:12px var(--mono);color:#c9c9d8;white-space:pre}
+#gfxFrame {margin-right:8px}
+#graphics select {font:500 13px system-ui,sans-serif;background:#12121b;border:1px solid #3b3b4a;
+  color:#eeeef6;border-radius:6px;padding:0 8px}
+#gfxReset,#portDefault {color:#b9b7cb;padding-inline:6px}
+.gfx-right .bar {justify-content:space-between}
+#gfxControls {margin:0 18px;padding:5px 0 13px;border-top:1px solid var(--line)}
+#gfxControls label {font-size:13px;min-height:40px;padding:6px 0;gap:0}
+#gfxControls label:has(:disabled) {opacity:.5}
+#gfxControls output {font:600 13px var(--mono);color:var(--lime)}
+#gfxControls input[type=range] {margin:1px 0 0}
+#gfxControls select {width:47%}
+.instruments {padding-bottom:14px;background:linear-gradient(130deg,#211e31,#1b1b27)}
+.instruments h2,.instruments h2 svg {color:#d2baff}
+#scope {display:block;width:calc(100% - 32px);height:auto;margin:0 16px;border-radius:7px}
+#scope.inspect {cursor:crosshair}
+#measurement {text-align:center;color:#c9c5de;margin:9px auto 0;font-size:11.5px}
+#gfxTip {margin:10px 17px 0;font-size:13px;line-height:1.55;color:#c9c6d9}
+#graphics #useEdits {border:1px solid #414052;padding:0 10px;font-size:12px}
+.port-source .bar {gap:7px;min-height:46px}
+.source-links {display:flex;gap:16px;padding:0 17px 9px}
+.source-links a {font-size:13px;color:#c8c6dc;min-height:28px;min-width:0;gap:6px}
+.source-links a span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.source-links a svg {width:14px;color:#c8b1ef}
+.source-links a:hover {color:var(--lime)}
+#graphicsHelp {color:inherit;background:var(--panel);width:min(93%,470px);border-radius:15px;border:1px solid #48475b;padding:8px 22px}
+#graphicsHelp::backdrop {background:#080811c9}
+#graphicsHelp p {font-size:14px;margin:12px 0;color:#cdccdb;line-height:1.55}
+@media(max-width:1040px) {
+  .gfx-layout {gap:12px;grid-template-columns:minmax(0,1fr) 315px}
+  .gfx-right,.gfx-left {gap:12px}
+  #gfxControls {margin:0 12px}
+  #graphics .playbar {gap:2px;padding-inline:6px}
+}
+@media(max-width:870px) {
+  .gfx-layout {grid-template-columns:minmax(0,1fr)}
+  .gfx-right {display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .experiments {gap:6px;margin-bottom:10px}
+  .gfx-right .panel {min-width:0}
+}
+@media(max-width:660px) {
+  .gfx-right {display:flex;align-items:stretch}
+  #graphics .experiments button {flex-direction:column;gap:5px;font-size:11px;padding:7px 0}
+  .experiments {gap:4px}
+  .gfx-left,.gfx-right,.gfx-layout {gap:9px}
+  #graphics .playbar {min-height:46px;padding-block:5px}
+  #graphics .playbar button {min-width:29px}
+  #graphics .playbar select {padding:0 3px;font-size:12px}
+  #gfxTime {margin:0 5px}
+  #gfxFrame {margin-right:3px;font-size:11px}
+  #graphics .port-source .bar {padding:5px 9px;gap:3px;min-height:42px}
+  .port-source h2 {font-size:14px;gap:4px}
+  .source-links {padding:0 10px 5px}
+  #graphics #useEdits {font-size:11px;padding:0 6px;gap:4px}
+  #graphics .bar h2 svg {display:none}
+  #graphics .file-buttons button {font-size:12px;flex:1 1 auto}
+}
+@media(max-width:380px) {
+  #graphics .experiments button {font-size:10px}
+  #graphics .playbar button {min-width:24px}
+  #measurement {font-size:10px}
+  #graphics .file-buttons svg {width:14px}
+  #graphics .work-title h1 {font-size:21px}
+}

@@ -1,10 +1,18 @@
 # 2D Lab
 
-**QSOL-IMC · Six playable 2D and 2.5D experiments, plus sprite and terrain workshops**
+**QSOL-IMC · Six playable experiments in 2D and 2.5D, plus sprite, terrain and graphics workshops**
 
 [Open the lab](https://qsolkcb.github.io/2DLab/) · [Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE)
 
 ![The six scenes at their starting positions, from the rooftops of Skyline Relay to the orbital convoy in Starwake](docs/scenes.webp)
+
+## 2DL-004 · The Graphics Workshop
+
+[Open Graphics Workshop](https://qsolkcb.github.io/2DLab/#graphics) · [Harbour experiments and controls](docs/GRAPHICS.md)
+
+Follow the Relay Courier across Ember Harbour. The same scrolling scene demonstrates parallax, indexed and RGBA bitmaps, animated tilemaps, vector curves and scanline effects. Pause, choose **Pin A**, add **CRT lines** under **Scanlines**, then drag the divider. Both sides use the same camera and animation frame. **Save PNG** captures the 512 × 288 result.
+
+Edit a sprite or paint a shore in the other workshops. Return here and choose **Use workshop edits** to see both on the pier and across the water. No uploads or extra files are required.
 
 ## 2DL-003 · The Terrain Workshop
 
@@ -64,7 +72,7 @@ uv run --no-project python tools/standalone.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
 ```
 
-The Bun suite checks movement windows, reachability, orders, turn resolution, attack timing, flight, six winning routes and paired runs with different rendering controls. Workshop checks cover animation timing, atlas masks, terrain picking, connectivity and 1,000 edit cycles per workshop. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
+The Bun suite checks the six winning routes, movement and combat rules, 1,000 sprite edits, 1,000 terrain edits and the graphics calculations. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. It also compares 1,000 pairs of rendered harbour frames pixel by pixel. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
 
 Start in [the scene catalogue](src/labs.mjs). Each entry supplies a fresh state, one update, settings, controls and measurements. Keep the simulation independent of Canvas, add the renderer in [the browser entry point](src/app.mjs), then include a legal win and a failure or boundary case in [the tests](tests/labs.test.mjs).
 

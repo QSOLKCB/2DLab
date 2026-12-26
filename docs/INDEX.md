@@ -45,6 +45,6 @@ These are design references and possible consumers. Their game source, maps, aud
 | [PhaseOne](https://github.com/QSOLKCB/PhaseOne/tree/086cd79fdd8edb4e53c0e4ebda68ce5695a30b4d) | A game model that can run without a display and a browser that draws it. | 2D Lab runs JavaScript directly. No native build or WASM dependency. |
 | [WEAPON-MODEL-FOUNDRY](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/tree/4b53549ec576ed1c095efe66a33c7982f807aa0e) | Inspect silhouettes, keep portable assets and export selected views. | The sprite sheet uses original poses. There is no GLB importer or model conversion here. |
 
-## Best next integration
+## Workshop integration
 
-Use a terrain shoreline and a sprite loop together in a parallax experiment. Hold the camera path constant to compare bitmap, tile and vector drawing.
+[Ember Harbour](GRAPHICS.md) reads a snapshot of the sprite loop and a coastal profile of the current terrain. The sampler preserves sprite frame durations and keeps both original projects untouched. The harbour renderer, pixel scenery, tile atlas and vector buoy are local to 2D Lab.

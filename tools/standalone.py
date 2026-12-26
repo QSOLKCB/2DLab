@@ -27,7 +27,7 @@ def build():
             imports["lab/" + folder + "/" + path.name] = data("text/javascript", source.encode())
     page = (ROOT / "index.html").read_text()
     page = page.replace("./mark.svg", data("image/svg+xml", (ROOT / "mark.svg").read_bytes()))
-    for style in ("style.css", "workshop.css", "terrain.css"):
+    for style in ("style.css", "workshop.css", "terrain.css", "graphics.css"):
         page = page.replace(f'<link rel="stylesheet" href="./{style}">',
                             "<style>" + (ROOT / style).read_text() + "</style>")
     credits = (ROOT / "NOTICE").read_text() + "\n" + (ROOT / "LICENSE").read_text()

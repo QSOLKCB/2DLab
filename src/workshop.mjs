@@ -333,6 +333,7 @@ export function workshop(tryInGame) {
     if(model.dirty) {e.preventDefault();e.returnValue=true}
   })
   return {
+    get project(){return model.project},
     enter() {
       visible=true
       refresh()

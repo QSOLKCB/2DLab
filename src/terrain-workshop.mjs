@@ -391,6 +391,7 @@ export function terrainWorkshop() {
   document.addEventListener('visibilitychange',()=>{if(active&&document.hidden) suspend()})
   window.addEventListener('beforeunload',e=>{if(model.dirty){e.preventDefault();e.returnValue=true}})
   return {
+    get project(){return model.project},
     enter(){active=true;refresh()},
     leave(){active=false;suspend();$('terrainNew').close();$('terrainHelp').close()},
     key,advance

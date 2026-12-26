@@ -12,19 +12,19 @@ Six playable scenes, native pixel artwork, a shared clock, pause and frame advan
 
 [Paint a coastal map](docs/TERRAIN.md), connect a plateau with a ramp and test a bridge in two projections. Inspect the shortest walk, then exchange a level with Level-Edit. The tests compare tile picking, route cost, relay order, room labels and survey results.
 
-## Proposed PR #4 · 2DL-004 · The Graphics Workshop
+## 2DL-004 · The Graphics Workshop
 
-Build a scrolling harbour scene that can be paused at the same camera position while the drawing technique changes. Use a Sprite Workshop loop on the pier and a Terrain Workshop coastline as source material.
+[Ember Harbour](docs/GRAPHICS.md) uses the Sprite Workshop loop on the pier and a Terrain Workshop coastline across the water. Pin one set of controls and wipe between two renderings of the same frame.
 
 | Experiment | Controls | What to compare |
 | --- | --- | --- |
-| Parallax scrolling | Set depth, speed, wrap and pixel snapping for the sky, hills, docks and foreground. | Freeze on a layer boundary and inspect seams and camera jitter. |
+| Parallax scrolling | Set relative speeds, wrapping and pixel snapping for clouds, hills, docks, pier and foreground. | Freeze on a layer boundary and inspect seams and camera jitter. |
 | Bitmap graphics | Compare indexed and RGBA pixels, palette cycling, dithering and nearest-neighbour scaling. | Inspect native pixels, transparency and source bytes at the same zoom. |
 | Tilemaps and animated tiles | Rebuild the pier from repeating tiles and animate the water. | Compare the full bitmap with the tile atlas and tile indices. |
 | Vector graphics | Draw a buoy with paths and curves next to its bitmap version. | Zoom and rotate both silhouettes to inspect edges and detail. |
 | Scanline effects | Change horizontal offsets per row for water reflections and perspective ground scrolling. | Step through the distortion and switch back to the source frame. |
 
-Keep the scene offline and frame-steppable. Use the same inputs for each comparison and record browser and device details with performance measurements.
+The Chromium test compares 1,000 frames from the indexed sprite and tilemap against RGBA and a full pier bitmap. The live byte counts describe source data. Any timing comparison needs the browser and device recorded alongside it.
 
 ## Other proposed experiments
 

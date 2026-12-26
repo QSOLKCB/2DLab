@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./workshop.css">
   <link rel="stylesheet" href="./terrain.css">
+  <link rel="stylesheet" href="./graphics.css">
   <script type="module" src="./src/app.mjs"></script>
 </head>
 <body>
@@ -19,6 +20,7 @@
     <div class="spacer"></div>
     <a id="workLink" href="#workshop" data-icon="pencil">Sprite Workshop</a>
     <a id="terrainLink" href="#terrain" data-icon="layers">Terrain Workshop</a>
+    <a id="graphicsLink" href="#graphics" data-icon="anchor">Graphics Workshop</a>
     <button id="help" aria-label="Field guide" data-icon="book">Field guide</button>
     <a href="https://github.com/QSOLKCB/2DLab" aria-label="GitHub" class="repo" data-icon="github">GitHub</a>
   </div>
@@ -352,6 +354,87 @@
   <p>Place the start and exit on land. Activate each relay to open matching gates and unlock the exit. Every cardinal move costs one step. Use the slider to inspect the shortest route.</p>
   <p>V switches view, G toggles the grid, H pans when zoomed. On the map, use arrows and Space to paint. Escape cancels a stroke. Ctrl or Cmd + Z undoes it. Add Shift to redo.</p>
   <p>Open accepts Level-Edit plan/1 and le/1. Export keeps legal paths by adding connecting tiles when required. Save terrain keeps the original elevations, materials and markers. Save before closing this tab.</p>
+</dialog>
+<main class="wrap" id="graphics" hidden>
+  <div class="work-title">
+    <span class="mission">2DL-004</span><h1>Graphics Workshop</h1>
+    <div class="spacer"></div>
+    <div class="file-buttons">
+      <button id="pinA" data-icon="camera" title="Save current settings on the left and turn on comparison">Pin A</button>
+      <button id="gfxCompare" data-icon="split" aria-pressed="false">Compare</button>
+      <button id="gfxSave" class="primary" data-icon="save">Save PNG</button>
+    </div>
+  </div>
+  <div class="experiments" role="group" aria-label="Graphics experiments">
+    <button data-lens="motion" data-icon="layers" aria-pressed="true">Parallax</button>
+    <button data-lens="bitmap" data-icon="pixels" aria-pressed="false">Bitmaps</button>
+    <button data-lens="tiles" data-icon="grid" aria-pressed="false">Tilemaps</button>
+    <button data-lens="vector" data-icon="curve" aria-pressed="false">Vectors</button>
+    <button data-lens="raster" data-icon="rows" aria-pressed="false">Scanlines</button>
+  </div>
+  <div class="gfx-layout">
+    <div class="gfx-left">
+      <section class="panel" aria-label="Harbour preview">
+        <div class="port">
+          <canvas id="harbour" width="512" height="288" tabindex="0" aria-label="Ember Harbour. Space plays or pauses. Arrow keys step through frames."></canvas>
+          <div id="wipe" hidden>
+            <span>A</span><span>B</span>
+            <input type="range" min="0" max="512" value="256" id="seam" aria-label="Comparison divider">
+          </div>
+        </div>
+        <div class="bar playbar">
+          <button id="gfxPlay" data-icon="pause" aria-label="Pause harbour"></button>
+          <button id="gfxPrev" data-icon="step" aria-label="Previous frame" title="Previous frame"></button>
+          <button id="gfxNext" data-icon="step" aria-label="Next frame" title="Next frame"></button>
+          <button id="gfxStart" data-icon="restart" aria-label="Return to first frame" title="Return to first frame"></button>
+          <input type="range" id="gfxTime" min="0" max="4095" value="0" aria-label="Harbour frame">
+          <output id="gfxFrame" for="gfxTime" aria-live="off"></output>
+          <select id="gfxRate" aria-label="Playback speed">
+            <option value="-1">−1×</option><option value=".25">¼×</option><option value=".5" selected>½×</option>
+            <option value="1">1×</option><option value="2">2×</option>
+          </select>
+        </div>
+      </section>
+      <section class="panel port-source" aria-label="Scene sources">
+        <div class="bar">
+          <h2 data-icon="anchor">Ember Harbour</h2>
+          <div class="spacer"></div>
+          <button id="useEdits" data-icon="swap" title="Load a snapshot of both current workshop projects">Use workshop edits</button>
+          <button id="portDefault" data-icon="reset" aria-label="Restore original sources" title="Restore original sources"></button>
+        </div>
+        <div class="source-links">
+          <a id="actorSource" href="#workshop" data-icon="pencil"><span></span></a>
+          <a id="coastSource" href="#terrain" data-icon="layers"><span></span></a>
+        </div>
+      </section>
+    </div>
+    <div class="gfx-right">
+      <section class="panel">
+        <div class="bar">
+          <h2 data-icon="tune"><span id="gfxTitle"></span></h2>
+          <div class="spacer"></div>
+          <button id="gfxReset" data-icon="reset" title="Reset this experiment">Reset</button>
+        </div>
+        <div id="gfxControls"></div>
+      </section>
+      <section class="panel instruments">
+        <div class="bar"><h2 data-icon="preview"><span id="scopeTitle"></span></h2></div>
+        <canvas id="scope" width="320" height="100" aria-label="Live graphics detail"></canvas>
+        <div id="measurement"></div>
+        <p id="gfxTip"></p>
+      </section>
+    </div>
+  </div>
+  <div class="work-foot"><span>512 × 288 · 60 Hz</span><span id="gfxStatus" role="status">Pin A, change a setting and drag the divider to compare the same frame.</span></div>
+</main>
+<dialog id="graphicsHelp">
+  <div class="bar"><h2 data-icon="anchor">Harbour guide</h2><div class="spacer"></div>
+    <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
+  </div>
+  <p>Pause with Space, then use the arrows or scrubber to step through the harbour. Switch experiments at the same frame. Reset restores the selected controls.</p>
+  <p>Pin A remembers the current settings. Change B, then drag the divider or focus it and use the arrows. Compare toggles the split. Both sides use the same camera, artwork and frame. PNG captures the displayed pixels without the handles.</p>
+  <p>Adjust scroll speeds per layer. Compare palette indices with RGBA bytes on the courier, inspect the pier’s tile atlas, rotate the vector buoy or displace the water one scanline at a time.</p>
+  <p>Use workshop edits takes the current animation and a coastal profile from the southern edge of the terrain. Visit either source below the player to edit it. Return and press the button again to update both sides.</p>
 </dialog>
 <dialog id="manual">
   <div class="heading"><h2 data-icon="book">Field guide</h2><form method="dialog"><button aria-label="Close" data-icon="close"></button></form></div>
