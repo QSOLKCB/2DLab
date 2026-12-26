@@ -1,0 +1,134 @@
+/* Keep all three command destinations in the shared navigation. */
+.top #tacticalLink {color:var(--lime);gap:5px;white-space:nowrap}
+.top #tacticalLink:hover {color:white}
+.top #baseLink span,.top #commandLink span {display:none}
+@media(min-width:770px) and (max-width:1240px) {
+  .top #help,.top .repo {font-size:0;gap:0}
+  .top a[id$=Link] {flex-direction:column;font-size:12px;gap:3px}
+  .top .brand {font-size:21px}
+  .top {gap:6px}
+}
+@media(min-width:770px) and (max-width:860px) {
+  .top .repo {display:none}
+  .top a[id$=Link] {font-size:11px}
+}
+@media(max-width:769px) {
+  .top {grid-template-columns:repeat(12,minmax(0,1fr))}
+  .top .brand {grid-area:1/1/2/8}
+  .top #help {grid-area:1/8/2/13}
+  .top .spacer,.top .repo {display:none}
+  .top a[id$=Link] {grid-column:span 4}
+  .top :is(#workLink,#terrainLink,#graphicsLink,#actionLink) {grid-column:span 3}
+}
+@media(max-width:470px) {
+  .top a[id$=Link] {white-space:normal;line-height:1.1;text-align:center}
+}
+#tactical {--aqua:#6aeafd;--pink:#ff8598;padding-bottom:26px}
+#tactical [hidden] {display:none!important}
+#tactical .work-title {flex-wrap:wrap}
+#tactical :is(button,select,label) {font-size:13px}
+#tactical .file-buttons label {gap:9px;color:#b6b5ca}
+#tactical select {background:#242430;border:1px solid #444457;padding:0 8px}
+.tc-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29vw,385px);gap:20px}
+.tc-side {display:flex;flex-direction:column;gap:14px}
+.tc-hud,.tc-hud span,.tc-strip,.tc-key,.tc-key span,.tc-title,.tc-actions,#tcSquad button {display:flex;align-items:center}
+.tc-hud,.tc-title,.tc-key {justify-content:space-between}
+.tc-hud {height:55px;background:#191923;padding:0 23px;font-size:15px;font-weight:650}
+.tc-hud div {text-align:center;line-height:1.35}
+.tc-hud strong {font:700 14px var(--mono)}
+.tc-hud small {display:block;color:var(--lime);font-size:12px}
+.tc-hud span {color:var(--aqua);gap:14px}
+.tc-hud span:last-child,#tactical .enemy,#tactical .danger {color:var(--pink)}
+.tc-hud b {font:700 14px var(--mono);border:1px solid #404357;background:#232331;padding:4px 9px;border-radius:6px}
+.tc-view {position:relative}
+#tcMap {display:block;width:100%;outline-offset:-4px;touch-action:manipulation;cursor:crosshair;image-rendering:pixelated}
+#tcFinish {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#0a0d20c9}
+#tcFinish strong {font-size:clamp(25px,3vw,40px);letter-spacing:-1px}
+#tcFinish span {font:600 14px var(--mono);margin-bottom:7px}
+.tc-strip {min-height:60px;padding:8px 14px;gap:8px}
+.tc-strip button,.tc-actions button {padding:0 13px;gap:7px;border:1px solid #414152}
+#tactical button:enabled:hover {background:#303041}
+#tactical [aria-pressed=true] {color:var(--lime);background:#273125;border-color:#7c9a5b}
+#tactical .tc-primary {padding:0 15px;background:var(--lime);border:0;color:#1a2712;font-weight:700}
+#tactical .tc-primary:enabled:hover {background:#d7ff9e}
+#tcSkip {margin-left:auto}
+.tc-key {gap:6px;flex-wrap:wrap;color:#bfbed2;font-size:12px;margin:12px 4px}
+.tc-key span {gap:7px}
+.tc-key i {width:10px;height:10px;background:var(--aqua);transform:rotate(45deg) scaleY(.85);border:1px solid #ffffff66}
+.tc-key span:nth-child(2) i {background:#ffbf59}
+.tc-key span:nth-child(3) i {background:#4076a0}
+.tc-key span:nth-child(4) i {background:#ae82ff}
+.tc-key span:nth-child(5) i {background:repeating-linear-gradient(90deg,var(--pink) 0 2px,transparent 2px 4px)}
+.tc-title {padding:10px 16px 8px}
+.tc-title h2 {font-size:17px}
+.tc-title h2 svg {color:var(--lime)}
+#tcNext {color:#c1bfd3;flex-direction:row-reverse;gap:3px;min-height:32px}
+#tcNext svg {width:15px}
+#tcSquad {padding:0 14px;display:grid;gap:6px}
+#tcSquad button {text-align:left;gap:11px;justify-content:start;border:1px solid #393948;background:#15151f;padding:6px 11px;min-height:54px}
+#tcSquad canvas {width:40px;height:40px;image-rendering:pixelated}
+#tcSquad small {display:block;font:12px var(--mono);color:#c7c9d9;margin-top:3px}
+#tcSquad b {font-size:14px;font-weight:600}
+#tcSquad em {margin-left:auto;font:700 13px var(--mono);color:var(--aqua)}
+#tcStats {font:600 12px var(--mono);color:#dcdcee;text-align:center;padding:14px 3px}
+.tc-readout {border-top:1px solid var(--line);padding:13px 16px 8px}
+#tcPlan {font-size:15px;font-weight:600;color:var(--aqua)}
+#tcHint {margin:4px 0 0;min-height:39px;color:#c9c9dc;font-size:13px}
+.tc-actions {padding:0 14px 15px;gap:8px}
+.tc-actions button {flex:1;min-height:38px;white-space:nowrap}
+#tcWatch {color:#d5c5ff}
+.tc-report .tc-title {padding:15px 16px 0}
+.tc-report h2 svg {color:#c6acff}
+#tcControl {font:700 13px var(--mono);color:#d2baff}
+.tc-report p {font-size:13px;margin:8px 16px 13px;color:#c4c3d4}
+#tcFeed {border-top:1px solid var(--line);padding:9px 16px 12px;color:var(--aqua);font-size:13px;line-height:1.65}
+#tcFeed div+div {opacity:.78}
+#tcHelp {width:min(94%,540px);border:1px solid #48475b;border-radius:15px;color:inherit;background:var(--panel);padding:6px 22px 14px}
+#tcHelp p {font-size:14px;color:#ceccdf;margin:12px 0}
+#tcHelp::backdrop {background:#080811cb}
+@media(max-width:1100px) {
+  .tc-layout {gap:12px}
+  .tc-strip button {padding:0 8px}
+  .tc-key {font-size:11px}
+}
+@media(max-width:965px) {
+  .tc-layout {display:block}
+  .tc-side {display:grid;grid-template-columns:1.2fr 1fr;align-items:start}
+}
+@media(max-width:730px) {
+  .tc-side {display:block}
+  .tc-report {margin-top:10px}
+  #tactical .file-buttons {gap:6px;flex-wrap:wrap}
+  #tactical .file-buttons label {font-size:0;gap:0}
+  #tactical .file-buttons :is(button,select) {font-size:12px;padding:0 6px}
+  #tactical .work-title {margin:12px 0}
+  #tactical .work-title h1 {font-size:23px}
+  .tc-title {padding:5px 12px}
+  #tcSquad {grid-template-columns:repeat(3,1fr);padding:0 9px}
+  #tcSquad button {flex-direction:column;gap:3px;padding:6px 2px}
+  #tcSquad em {margin:0;font-size:12px}
+  #tcSquad b {font-size:12px}
+  #tcSquad small {font-size:11px}
+  #tcSquad canvas {height:30px;width:30px}
+  #tcStats {padding:8px 0}
+  .tc-readout {padding:8px 12px 4px}
+  .tc-key {margin:8px 3px;justify-content:center;gap:4px 12px}
+  .tc-key span {gap:5px}
+  .tc-key i {width:8px;height:8px}
+}
+@media(max-width:550px) {
+  #tactical .file-buttons button svg,.tc-strip button svg {display:none}
+  #tactical .tc-strip {gap:5px;padding:5px 7px;min-height:46px}
+  #tactical .tc-strip button {font-size:12px;padding:0 7px;min-height:32px}
+  .tc-hud {font-size:12px;padding:0 9px;height:42px}
+  .tc-hud span {gap:7px}
+  .tc-hud b {font-size:11px;padding:3px 5px}
+  .tc-hud strong,.tc-hud small {font-size:11px}
+}
+@media(max-width:390px) {
+  #tactical .file-buttons :is(button,select),#tactical .tc-strip button {font-size:11px;padding:0 3px}
+  .tc-hud span {gap:3px}
+  #tactical .work-title h1 {font-size:20px}
+  .tc-actions button {padding:0 7px}
+  .tc-key {font-size:10px}
+}
