@@ -169,5 +169,56 @@ def check_lighting(page, mobile, download):
     assert page.locator("#normalView").evaluate("c=>c.width") != 80
     page.click("#lightOriginal")
     assert shot() == original
+
+    # Replay the review case through real Sprite Workshop imports and exports.
+    page.click("#lighting a[href='#workshop']")
+    project = json.loads(download(page, "#saveProject"))
+    project["recipe"]["frameCount"] = 8
+    size = project["recipe"]["size"]
+
+    def load_clip(ms):
+        project["name"] = f"Clip {ms}"
+        project["frames"] = []
+        for i in range(8):
+            pixels = [0] * (size * size)
+            pixels[-1-i] = 1
+            project["frames"].append({"durationMs": ms, "pixels": pixels})
+        page.set_input_files("#spriteFile", {"name": "clip.sprite.json",
+                             "mimeType": "application/json", "buffer": json.dumps(project).encode()})
+        page.wait_for_function("name=>document.querySelector('#spriteName').value===name",
+                               arg=project["name"])
+        page.locator("#film .cel").last.click()
+        last_cel = download(page, "#framePNG")
+        page.click("#lightLink")
+        page.click("#lightLoad")
+        page.click("#lightStart")
+        return last_cel
+
+    last_cel = load_clip(1000)
+    page.wait_for_function("document.querySelector('#lightTime').max==='1439'")
+    change("#lightTime", 358)
+    page.click("#lightPlay")
+    page.wait_for_function("document.querySelector('#lightTime').valueAsNumber>=360")
+    page.click("#lightPlay")
+    change("#lightTime", 360)
+    page.wait_for_function("document.querySelector('#lightCel').textContent.endsWith('Cel 7 / 8')")
+    change("#lightTime", 420)
+    assert download(page, "#saveAlbedo") == last_cel
+    page.click("#lighting a[href='#workshop']")
+    load_clip(90)
+    change("#lightTime", 359)
+    page.click("#lightNext")
+    page.wait_for_function("document.querySelector('#lightTime').value==='360'")
+    assert page.text_content("#lightCel").endswith("Cel 3 / 8")
+    page.click("#lighting a[href='#workshop']")
+    load_clip(101)
+    page.wait_for_function("document.querySelector('#lightTime').max==='3599'")
+    change("#lightTime", 3599)
+    page.click("#lightNext")
+    page.wait_for_function("document.querySelector('#lightTime').min==='3600'")
+    assert page.input_value("#lightTime") == "3600"
+    page.click("#lightOriginal")
+    assert shot() == original
+    assert page.get_attribute("#lightTime", "max") == "359"
     page.click("#lightLink")
     page.wait_for_selector("#games")

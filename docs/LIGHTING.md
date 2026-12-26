@@ -23,7 +23,9 @@ Before the first pin, A uses the unlit sprite with all five passes off. Both vie
 
 Each tab has an independent **Enabled** switch. **Reset** restores the selected experiment. Resetting the painted layer restores the starting light map. Undo and redo cover up to 24 map edits, including clear and reset. Escape cancels a drag.
 
-With the stage focused, arrows move the lamp one scene pixel and Shift + arrows move ten. Space plays or pauses. Comma and period step back and forward. The 360-tick loop runs at 60 Hz and starts paused when the browser requests reduced motion.
+With the stage focused, arrows move the lamp one scene pixel and Shift + arrows move ten. Space plays or pauses. Comma and period step back and forward. Playback runs at 60 Hz and starts paused when the browser requests reduced motion.
+
+The cavern repeats every six seconds. Each imported animation follows its own cel durations. The frame counter wraps when both loops return to the start together. For example, an eight-second sprite and the cavern repeat together after 24 seconds. For longer combined loops, the scrubber shows the current minute. Play or step past either end to change minutes, or rewind to return to frame 000.
 
 ## Relight a Sprite Workshop animation
 

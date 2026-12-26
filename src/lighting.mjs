@@ -65,6 +65,17 @@ export function workshopFrames(project) {
   const {size,clock,inset,rgba}=spriteSource(project)
   return {name:project.name,size,clock,inset,frames:rgba.map(data=>relief(size,data))}
 }
+
+// Repeat only when both the particles and the sprite return to their start.
+// Work in whole milliseconds so a cel needn't last a whole number of ticks.
+export function loopTicks(source) {
+  const sceneMs=period*1000/60
+  const clipMs=source.clock.total??sceneMs
+  let a=sceneMs,b=clipMs
+  while(b) [a,b]=[b,a%b]
+  return period*(clipMs/a)
+}
+
 export function pose(source,tick,lift) {
   const {clock,size,inset}=source,index=clock.at(tick*1000/60)
   const scale=Math.max(1,Math.floor(160/size))
@@ -125,8 +136,9 @@ export function contacts({frame,scale,x,y},o) {
   const supports=[]
   let start=-1,bottom=0
   for(let u=0;u<=size;u++) {
-    let row=size
-    if(u<size) while(row&&!rgba[((row-1)*size+u)*4+3]) row--
+    // The extra empty column closes any support touching the right edge.
+    let row=u<size?size:0
+    while(row&&!rgba[((row-1)*size+u)*4+3]) row--
     const base=y+row*scale
     if(row&&base+o.lift>=floor-2*scale) {
       if(start<0) start=u

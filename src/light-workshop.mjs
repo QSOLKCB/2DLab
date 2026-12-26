@@ -4,7 +4,7 @@ import {layer,glow} from './pixels.mjs'
 import {sampleSprite} from './sprites.mjs'
 import {miner} from './miner.mjs'
 import {hollow,paintedMap} from './hollow.mjs'
-import {defaults,width,height,period,mod,clamp,workshopFrames,ramps,passes} from './lighting.mjs'
+import {defaults,width,height,loopTicks,mod,clamp,workshopFrames,ramps,passes} from './lighting.mjs'
 
 const $=id=>document.getElementById(id)
 const pressed=(b,on)=>b.setAttribute('aria-pressed',String(on))
@@ -58,7 +58,7 @@ export function lightWorkshop(getSprite) {
   let source=original,map=paintedMap(),selected='normals',tool='move',drag
   let ref={options:{...o,...Object.fromEntries(passes.map(k=>[k,false]))},map}
   const undo=[],redo=[]
-  let tick=0,active=false,dirty=true,compare=false,last=0
+  let tick=0,cycle=loopTicks(source),active=false,dirty=true,compare=false,last=0
   let report,job
   const frameLabel=()=>String(tick).padStart(3,'0')
 
@@ -70,7 +70,7 @@ export function lightWorkshop(getSprite) {
   }
   function seek(n) {
     pause()
-    tick=mod(n,period)
+    tick=mod(n,cycle)
     dirty=true
   }
   $('lightStart').onclick=()=>seek(0)
@@ -115,9 +115,15 @@ export function lightWorkshop(getSprite) {
       fill(seam)
     }
     maps(view)
-    $('lightTime').value=tick
+    // A combined loop can last hours. Keep the scrubber precise, with at
+    // least one complete sprite cycle (at most 32 s) in the first minute.
+    const time=$('lightTime'),minute=60*60
+    const start=tick-tick%minute
+    time.min=start
+    time.max=Math.min(start+minute,cycle)-1
+    time.value=tick
     $('lightFrame').value='F '+frameLabel()
-    fill($('lightTime'))
+    fill(time)
     dirty=false
   }
   function save(canvas,suffix) {
@@ -139,6 +145,8 @@ export function lightWorkshop(getSprite) {
   function load(next) {
     cancel()
     source=next
+    cycle=loopTicks(source)
+    tick%=cycle
     $('lightSource').textContent=source.name
     changed()
   }
@@ -372,7 +380,7 @@ export function lightWorkshop(getSprite) {
 
   function advance(now) {
     if(!clock.paused) clock.advance(Math.max(0,now-last)/1000,()=>{
-      tick=(tick+1)%period
+      tick=(tick+1)%cycle
       dirty=true
     })
     last=now

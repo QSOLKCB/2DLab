@@ -2,7 +2,7 @@ import {test,expect} from 'bun:test'
 import {miner} from '../src/miner.mjs'
 import {sampleSprite,withPixels,rgb} from '../src/sprites.mjs'
 import {
-  relief,pose,workshopFrames,defaults,ramps,illuminate,applyRamp,rimLight,contacts,floor
+  relief,pose,workshopFrames,loopTicks,defaults,ramps,illuminate,applyRamp,rimLight,contacts,floor
 } from '../src/lighting.mjs'
 
 function tile(size=9,alpha=255) {
@@ -82,6 +82,34 @@ test('contact shadows follow both feet, weaken with height and shift away from t
   expect(high[1].x).toBeGreaterThan(low[1].x)
   expect(shadows(40,460)[1].x).toBeLessThan(low[1].x)
   expect(pose(bot,0,40).y).toBe(pose(bot,0,0).y-40)
+})
+
+test('the rightmost contact closes single, separated and full-width supports',()=>{
+  function footprints(...columns) {
+    const rgba=tile(4,0)
+    for(const x of columns) rgba[(12+x)*4+3]=255
+    const view={frame:{size:4,rgba},scale:2,x:0,y:floor-8}
+    return contacts(view,{...defaults,softness:0}).map(s=>[s.x,s.rx])
+  }
+  expect(footprints(2)).toEqual([[5,1]])
+  expect(footprints(3)).toEqual([[7,1]])
+  expect(footprints(0,2,3)).toEqual([[1,1],[6,2]])
+  expect(footprints(0,1,2,3)).toEqual([[4,4]])
+  expect(footprints()).toEqual([])
+})
+
+test('the timeline wraps only when both the sprite and six-second scene repeat',()=>{
+  expect(loopTicks(miner())).toBe(360)
+  const p=sampleSprite()
+  for(const [duration,cycle] of [[1000,1440],[90,1080],[125,360],[101,36360]]) {
+    for(const f of p.frames) f.durationMs=duration
+    const source=workshopFrames(p)
+    expect(loopTicks(source)).toBe(cycle)
+    for(const tick of [359,360,420,479,480,cycle-1,cycle,cycle+361]) {
+      const expected=Math.floor(tick*1000/(60*duration))%8
+      expect(pose(source,tick%cycle,0).index).toBe(expected)
+    }
+  }
 })
 
 test('Sprite Workshop frames keep duration, transparency, snapshot isolation and a shared foot line',()=>{
