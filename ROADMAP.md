@@ -1,5 +1,33 @@
 # 2D Lab roadmap
 
+## The refinement phase · After v1.0.0
+
+The first upgrade should let a player answer **“Why did that jump miss?”** from a single paused frame. Start with Skyline Relay. Reuse the same way of inspecting a tick in Neon Dojo and the workshops. The items in this section are proposals for the existing [scenes and tools](README.md).
+
+### First · Trace a jump from input to landing
+
+- [ ] Extend the [jump-window tests](tests/labs.test.mjs) into two short replayable runs. Press jump one tick before, on and after the last allowed late jump. Repeat around the earliest buffered press before landing. Include a zero-length window.
+- [ ] Show the input edge, remaining grace and buffer ticks, feet position, vertical speed, contacted platform and reason the jump was accepted or discarded. Let the player step between the compared ticks.
+- [ ] Use the same inputs with a short and a long animation hold. The landing tick and collision body should agree even when different cels are visible. Test brushing a roof corner and landing at high downward speed.
+- [ ] Replay from the start, step manually and reload offline. Save the smallest failing input if the first contact or jump decision differs. Check keyboard release on blur and touch cancellation while paused.
+
+A useful first review shows the last successful jump and first failed jump side by side, with the deciding value highlighted. Keep any change to movement tuning in a separate comparison.
+
+### Next · Improve the tools that feed the scenes
+
+| Where | Proposed edit | How to check it |
+| --- | --- | --- |
+| [Sprite Workshop](docs/WORKSHOP.md) and [SDK animation](examples/sdk/animation.mjs) | Overlay neighbouring poses, the shared foot line and the cel duration on the same timeline. | Edit a held stride and an airborne pose. Compare the first and last tick of each cel in the editor, Skyline and the extracted SDK. Keep Sprite v1's existing pivot convention and byte-preserving exchange. |
+| [Neon Dojo](docs/ACTIONS.md) | Draw the swept path of a fast hitbox between two ticks as a diagnostic. | Compare edge contact, a one-pixel gap, a side switch and a throw. Pin the current rules before experimenting with swept hits. Explain any changed damage or cancel tick. |
+| [Terrain Workshop](docs/TERRAIN.md) | Highlight which brush stroke first cut off the exit. Preview the changed reachable area before committing. | Break the Beacon Narrows bridge at (8, 6), undo it and restore the 15-move route. Repeat in both projections and reopen through Level-Edit. |
+| [Ember Harbour](docs/GRAPHICS.md) | Try a seeded spray layer with a fixed particle limit, using the existing comparison wipe. | Count live and dropped particles and compare render times at the same frame. Rewind to the same spray pattern. With the effect disabled, reproduce the original pixels. |
+
+### Before sharing a revision
+
+Exercise each changed editor with a mouse and touch, undo a change and open its export in a fresh offline session. Keep the [SDK kit check](tests/sdk_kit.py) outside the checkout. Extend the relevant 1,000-case replay or image comparison with a failing seed when one is found. Report simulation differences separately from rendering cost, with the browser and device used.
+
+The following milestones describe the v1.0.0 starting point.
+
 ## 2DL-001 · First light
 
 Six playable scenes, native pixel artwork, a shared clock, pause and frame advance, adjustable controls, copyable settings, frame and sprite exports, portable HTML and executable checks.
