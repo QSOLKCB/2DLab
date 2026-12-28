@@ -6,12 +6,33 @@ The first upgrade should let a player answer **“Why did that jump miss?”** f
 
 ### First · Trace a jump from input to landing
 
-- [ ] Extend the [jump-window tests](tests/labs.test.mjs) into two short replayable runs. Press jump one tick before, on and after the last allowed late jump. Repeat around the earliest buffered press before landing. Include a zero-length window.
-- [ ] Show the input edge, remaining grace and buffer ticks, feet position, vertical speed, contacted platform and reason the jump was accepted or discarded. Let the player step between the compared ticks.
-- [ ] Use the same inputs with a short and a long animation hold. The landing tick and collision body should agree even when different cels are visible. Test brushing a roof corner and landing at high downward speed.
-- [ ] Replay from the start, step manually and reload offline. Save the smallest failing input if the first contact or jump decision differs. Check keyboard release on blur and touch cancellation while paused.
+- [x] Extend the [jump-window tests](tests/labs.test.mjs) into two short replayable runs. Press jump one tick before, on and after the last allowed late jump. Repeat around the earliest buffered press before landing. Include a zero-length window.
+- [x] Show the input edge, remaining grace and buffer ticks, feet position, vertical speed, contacted platform and reason the jump was accepted or discarded. Let the player step between the compared ticks.
+- [x] Use the same inputs with a short and a long animation hold. The landing tick and collision body should agree even when different cels are visible. Test brushing a roof corner and landing at high downward speed.
+- [x] Replay from the start, step manually and reload offline. Save the smallest failing input if the first contact or jump decision differs. Check keyboard release on blur and touch cancellation while paused.
 
 A useful first review shows the last successful jump and first failed jump side by side, with the deciding value highlighted. Keep any change to movement tuning in a separate comparison.
+
+### 2DL-R001 · Frame Perfect
+
+Implemented on this branch for Skyline Relay and Sprite Workshop. [Engineering evidence and captures](docs/r001/README.md) cover the original movement rules, short comparisons, recent input recording, manual and offline replay, contact diagnostics and animation timing. The four checks above describe the tested scope. The first Starveil baseline run exposed a same-tick repaint race in browser verification. The pixel assertion remains in place.
+
+Outstanding qualification includes physical keyboard and multitouch interruptions, Safari and Firefox, real GPU presentation times, heap allocation profiling and a deployed Pages smoke test. The browser checks use loopback under the Pages prefix and emulated devices. Only the latest two 120-tick blocks are kept. Exported reports are diagnostic JSON with no in-app importer. Live history uses current artwork and visual options. Sweeps do not change collision resolution. Neon Dojo integration, animation transitions and general-purpose replay remain open.
+
+### Proposed sequence after Frame Perfect
+
+These proposals retain the priorities above and the existing milestones below. Each is future work.
+
+| Mission | Proposed scope |
+| --- | --- |
+| 2DL-R002 — The Animation Foundry | Advanced editing, onion skins, shared pivots, state transitions, timing, atlas improvements and animation interchange. |
+| 2DL-R003 — The Collision Laboratory | Sweeps, spatial partitioning, broad and narrow phases, masks, continuous collision detection and Neon Dojo diagnostics. |
+| 2DL-R004 — The Particle Engine | Deterministic sparks, smoke, rain, spray, dust, trails and explosions in existing scenes, object pooling and measured rendering budgets. |
+| 2DL-R005 — The Terrain Architect | Tile editing, autotiling, terrain transitions, route validation, navigation diagnostics, undo history, projection consistency and Level-Edit interoperability. |
+| 2DL-R006 — The Pixel Lighting Engine | Dynamic 2D lighting, sprite normals, coloured shadows, light propagation, material response, emissive sprites, occlusion and performance comparisons. |
+| 2DL-R007 — The Intelligence Upgrade | Pathfinding, flow fields, tactics, formations and resource management in existing strategy simulations. |
+| 2DL-R008 — The SDK Refinery | Reusable APIs, simulation separation, deterministic replay, portable project validation, documentation, examples and compatibility testing. |
+| 2DL-R009 — The Final Qualification | Complete correctness audit, adversarial testing, performance benchmarks, offline and cross-browser verification and release preparation. |
 
 ### Next · Improve the tools that feed the scenes
 

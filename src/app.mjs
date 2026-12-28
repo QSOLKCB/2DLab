@@ -1,3 +1,4 @@
+import {inspect,record,resetTrace} from './relay-view.mjs'
 import {FixedClock} from '../vendor/time.mjs'
 import {labs,settingsFor,initialise,tick} from './labs.mjs'
 import {skyline} from './skyline.mjs'
@@ -26,7 +27,7 @@ const draw={rts:islands,tactics:islands,brawler:arena,fighter:arena,shooter:orbi
 const clock=new FixedClock({step:1/60,maxFrame:.1,maxSteps:6})
 let lab,s,opt,time,last,hover,drag,start,order,dirty,noticeTimer,wasPlaying
 let studio,terrain,graphics,actions,lighting,patterns,turn,command,base,tactical,editing,customCourier
-const held=new Map(), pressed=new Set()
+const held=new Map(), pending=new Map(), pressed=new Set()
 const board=()=>lab.id==='rts'||lab.id==='tactics'
 
 function message(text) {
@@ -108,6 +109,7 @@ const workshops=[
 ]
 let guide
 function route() {
+  $('relay').close()
   const page=location.hash.slice(1).split('?')[0]
   const selected=workshops.find(([,id])=>id===page)
   editing?.leave()
@@ -146,6 +148,7 @@ $('restoreActor').onclick=()=>{
 function load() {
   const [id,query]=location.hash.slice(1).split('?')
   lab=labs.find(item=>item.id===id)??labs[0]
+  $('inspectJump').hidden=lab.id!=='platformer'
   $('guest').hidden=lab.id!=='platformer'||!customCourier
   const index=labs.indexOf(lab)
   opt=settingsFor(lab,new URLSearchParams(query))
@@ -188,6 +191,7 @@ function load() {
 function clear() {
   held.clear()
   pressed.clear()
+  pending.clear()
   start=drag=order=null
   hover=-1
   dirty=true
@@ -201,6 +205,7 @@ function pause(value) {
   $('pause').setAttribute('aria-label',value?'Resume':'Pause')
 }
 function restart() {
+  resetTrace()
   s=initialise(lab)
   time=0
   clock.reset()
@@ -211,10 +216,11 @@ function restart() {
 }
 function press(source,code) {
   held.set(source,code)
-  pressed.add(code)
+  pending.set(source,code)
 }
 function update() {
   time++
+  for(const code of pending.values()) pressed.add(code)
   const active=new Set([...held.values(),...pressed])
   const axis=(pos,neg,keys=active)=>Number(keys.has(pos))-Number(keys.has(neg))
   const input={dx:axis('right','left'),dy:axis('down','up'),a:pressed.has('a'),b:pressed.has('b'),
@@ -224,8 +230,10 @@ function update() {
     input.cy=axis('down','up',pressed)
     if(input.cx || input.cy) hover=-1
   }
+  if(lab.id==='platformer' && (s.started||Object.values(input).some(Boolean))) record(s,input,opt,time)
   tick(lab,s,opt,input)
   pressed.clear()
+  pending.clear()
   order=null
   if(s.event) sound(s.event)
   if(s.result) {
@@ -237,7 +245,7 @@ function update() {
   dirty=true
 }
 function render() {
-  if(lab.id==='platformer') skyline(ctx,s,opt,time,customCourier)
+  if(lab.id==='platformer') skyline(ctx,s,opt,time,customCourier?.courier)
   else draw[lab.id](ctx,s,opt,time,hover,drag)
   $('clock').textContent=(clock.paused?'Paused · ':'')+'Frame '+String(time).padStart(4,'0')
   $('warning').textContent=s.tick<s.until?s.warning:''
@@ -256,6 +264,7 @@ function cycle(now) {
   last=now
   requestAnimationFrame(cycle)
 }
+$('inspectJump').onclick=()=>{pause(true);inspect(opt,customCourier)}
 $('pause').onclick=()=>pause(!clock.paused)
 $('step').onclick=()=>{
   if(!clock.paused) pause(true)
@@ -356,6 +365,14 @@ function touchKeys() {
       press(e.pointerId,code)
       el.classList.add('down')
     }
+    el.onpointerup=e=>{
+      if(pending.delete(e.pointerId)) pressed.add(code)
+    }
+    el.onpointercancel=e=>{
+      held.delete(e.pointerId)
+      pending.delete(e.pointerId)
+      el.classList.remove('down')
+    }
     el.onlostpointercapture=e=>{held.delete(e.pointerId);el.classList.remove('down')}
     el.onclick=e=>{if(e.detail===0) pressed.add(code)}
     $('touch').append(el)
@@ -372,6 +389,7 @@ document.addEventListener('mousedown',e=>{
   }
 })
 window.addEventListener('keydown',e=>{
+  if($('relay').open) return
   if(editing) return editing.key(e)
   if(e.code==='Escape' && stage.classList.contains('expanded')) {stage.classList.remove('expanded');return}
   if(manual.open || e.metaKey || e.ctrlKey || e.altKey) return

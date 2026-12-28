@@ -17,3 +17,4 @@ export function compile(project) {
     return clock.at(ms)
   }}
 }
+export {timing,footLine} from '../../src/sprites.mjs'

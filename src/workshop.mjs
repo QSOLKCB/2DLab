@@ -44,11 +44,18 @@ export function workshop(tryInGame) {
     shown=index
     buttons[index].classList.toggle('playing',playing)
     $('playhead').textContent=pad(index+1)+' / '+pad(buttons.length)
-    preview($('preview'),clip,index,$('backdrop').value==='skyline')
+    preview($('preview'),clip,index,$('backdrop').value==='skyline',$('footGuide').checked)
+  }
+  function readTime(ms) {
+    const {index,elapsed,remaining}=clip.clock.inspect(ms)
+    $('celTime').textContent=Math.floor(elapsed)+' ms in · '+Math.ceil(remaining)+' ms left · foot y '+clip.baseline
+    return index
   }
   function startAt(index) {
     const preceding=model.project.frames.slice(0,index)
-    origin=performance.now()-preceding.reduce((n,f)=>n+f.durationMs,0)
+    const ms=preceding.reduce((n,f)=>n+f.durationMs,0)
+    origin=performance.now()-ms
+    readTime(ms)
     show(index)
   }
   function playback(on) {
@@ -60,10 +67,11 @@ export function workshop(tryInGame) {
   }
   function advance(now) {
     if(!playing || !visible) return
-    const index=clip.clock.at(Math.max(0,now-origin))
+    const index=readTime(Math.max(0,now-origin))
     if(index!==shown) show(index)
   }
   $('animate').onclick=()=>playback(!playing)
+  $('footGuide').onchange=()=>show(shown)
   $('backdrop').onchange=()=>show(shown)
   $('onion').onchange=()=>{
     $('opacity').disabled=!$('onion').checked
@@ -296,7 +304,7 @@ export function workshop(tryInGame) {
     png(bitmap(metadata.width,metadata.height,rgba),'-sheet.png')
   }
   $('atlasJSON').onclick=()=>json('-atlas.json',JSON.stringify(buildSpriteAtlas(model.project).metadata)+'\n')
-  $('trySprite').onclick=()=>tryInGame(clip.courier,model.project.name)
+  $('trySprite').onclick=()=>tryInGame(clip,model.project.name)
 
   function key(e) {
     if(document.querySelector('dialog[open]') || e.altKey) return

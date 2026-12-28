@@ -244,3 +244,27 @@ footer button, footer a {font-size:13px}
   .brand {font-size:18px}
   #number {display:none}
 }
+
+/* Skyline's optional comparison occupies its own paused surface. */
+#inspectJump,#relay button {background:#303041;padding:0 12px}
+#inspectJump {color:var(--lime)}
+#relay {background:#15151e;color:inherit;width:min(1000px,98%);border:1px solid #49495b;border-radius:15px;padding:clamp(10px,2vw,22px)}
+#relay::backdrop {background:#070712df}
+.relayBar {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.relayBar :last-child {margin-left:auto}
+.relayBar select {background:#262635;padding:5px}
+.relayBar label,#footLabel {gap:8px}
+#relay p,#footLabel,#celTime {color:#c5c5d4;font-size:13px;margin:8px 0}
+#relayPair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+#relay article {background:#232330;border-radius:10px;overflow:hidden}
+#relay canvas {width:100%;display:block;image-rendering:pixelated}
+#relay strong {display:block;padding:10px;color:var(--lime)}
+#relay pre,#celTime {font:13px/1.55 var(--mono);white-space:pre-wrap;margin:8px 12px}
+#relay article[data-miss] strong {color:#ffac86}
+#relayNote {min-height:2em}
+#footLabel {padding:0 12px}
+@media(max-width:700px) {
+  #relayPair {grid-template-columns:minmax(0,1fr)}
+  #relay pre {font-size:12px}
+}
+#inspectJump[hidden],#relay [hidden] {display:none}

@@ -28,10 +28,11 @@ const coat=[
   '.XXXOOOXXX.',
   '..XXXXX....'
 ]
+export const courierPose=(t,walk,jump)=>jump?1:walk?Math.floor(t/5)%4:0
 export function courier(g,x,y,t,dir,walk,jump) {
   x=Math.round(x)
   y=Math.round(y)
-  const pose=jump?1:walk?Math.floor(t/5)%4:0
+  const pose=courierPose(t,walk,jump)
   const bob=walk?pose%2:Math.round(Math.sin(t*.06)*.55)
   for(let i=0;i<2;i++) {
     const off=[2,5,2,-1][pose]*(i?1:-1)

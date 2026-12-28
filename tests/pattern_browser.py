@@ -18,6 +18,8 @@ def check_patterns(page, mobile, download):
                                         "buffer": json.dumps(data).encode()})
 
     def frame(t):
+        # Undo and redo can keep the same tick while scheduling a new paint.
+        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
         page.wait_for_function("t=>+document.querySelector('#pTime').value===t", arg=t)
         return page.locator("#pStage").evaluate("c=>c.toDataURL()")
 

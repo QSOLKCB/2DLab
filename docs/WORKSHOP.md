@@ -47,3 +47,9 @@ CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python te
 ```
 
 The test runs both editors on loopback. It exports all seven Sprite Foundry examples and compares the unchanged workshop saves byte for byte. It then duplicates a frame, sets its duration to 187 ms, applies Arctic and sends the result back through Sprite Foundry. The test compares the re-exported project bytes and the complete parsed atlas metadata.
+
+## Compare timing in Skyline
+
+The preview shows milliseconds elapsed and left in the visible cel. **Foot line & body** overlays the common baseline and the 8 × 24 Skyline guide on the preview only. Foot y is measured in source pixels. Use the existing onion skin on the drawing grid to compare adjacent poses. Pause and select a thumbnail to start at its first millisecond.
+
+Choose **Play in Skyline**, then **Inspect jump**. The **40 vs 160 ms holds** comparison temporarily gives every cel the indicated duration. Both sides use the same movement log and show the next landing. A single-cel project cannot show a differing cel. The original holds and Sprite v1 file remain unchanged. Return to the paused game or choose **Edit sprite** after closing the comparison.

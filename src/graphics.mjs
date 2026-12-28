@@ -1,5 +1,5 @@
 // Graphics Workshop. All motion is a function of the same integer frame.
-import {timing} from './sprites.mjs'
+import {timing,footLine} from './sprites.mjs'
 import {solid} from './terrain.mjs'
 
 export const W=512,H=288,period=4096,strip=1024,sea=156,deck=224,tile=16
@@ -82,7 +82,7 @@ export function spriteSource(project) {
   })
   const clock=timing(project)
   const bytes={indexed:colours.length+indexed.length*size*size,rgba:rgba.length*size*size*4}
-  const inset=Math.max(...indexed.map(ids=>Math.floor(ids.findLastIndex(n=>palette[n][3]>0)/size)+1))
+  const inset=footLine(project)
   return {size,clock,bytes,indexed,rgba,colours,inset}
 }
 
