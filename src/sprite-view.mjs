@@ -1,7 +1,7 @@
 import {layer} from './pixels.mjs'
 import {skyline} from './skyline.mjs'
 import {platform} from './platform.mjs'
-import {neighbours,timing} from './sprites.mjs'
+import {neighbours,timing,footLine} from './sprites.mjs'
 
 // Canvas is a view of the indexed document. Never reconstruct source data
 // with getImageData, which can lose hidden RGB values in translucent colours.
@@ -30,11 +30,7 @@ export function animation(project) {
   const frames=project.frames.map(f=>cell(project,f.pixels))
   const clock=timing(project)
   // One baseline across the whole cycle avoids jitter between poses.
-  let baseline=0
-  for(const frame of project.frames) {
-    const bottom=frame.pixels.findLastIndex(index=>project.recipe.palette[index][3]>0)
-    baseline=Math.max(baseline,Math.floor(bottom/size)+1)
-  }
+  const baseline=footLine(project)
   function paint(g,x,y,index,dir=1) {
     g.save()
     g.translate(Math.round(x),Math.round(y))
@@ -44,14 +40,14 @@ export function animation(project) {
     g.restore()
   }
   return {
-    frames,clock,paint,
+    frames,clock,paint,project,baseline,
     courier(g,x,y,t,dir) {paint(g,x,y,clock.at(t*1000/60),dir)}
   }
 }
 
 // Render the same rooftop once for the preview, without the default actor.
 let backdrop
-export function preview(canvas,clip,index,scene) {
+export function preview(canvas,clip,index,scene,guide) {
   const g=canvas.getContext('2d')
   g.imageSmoothingEnabled=false
   g.clearRect(0,0,128,62)
@@ -60,6 +56,13 @@ export function preview(canvas,clip,index,scene) {
     g.drawImage(backdrop,0,155,128,62,0,0,128,62)
   }
   clip.paint(g,scene?58:64,scene?50:47,index)
+  if(guide) {
+    const x=scene?58:64,y=scene?50:47
+    g.strokeStyle="#68efff"
+    g.strokeRect(x-4.5,y-24.5,9,24)
+    g.fillStyle="#c2fa79"
+    g.fillRect(x-22,y,44,1)
+  }
 }
 
 export function paintBoard(canvas,project,index,clip,draft,opacity) {

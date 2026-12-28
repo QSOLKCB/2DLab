@@ -40,6 +40,38 @@
   </div>
 </header>
 <main class="wrap" id="games">
+  <dialog id="relay" aria-labelledby="relayTitle">
+    <div class="relayBar">
+      <h2 id="relayTitle">Skyline Relay · Jump inspection</h2>
+      <button id="relayClose">Back to paused game</button>
+    </div>
+    <div class="relayBar">
+      <select id="relayMode" aria-label="Attempt">
+        <option value="live">My last inputs</option>
+        <option value="late">Last grace tick</option>
+        <option value="early">Earliest buffer</option>
+        <option value="holds">40 vs 160 ms holds</option>
+      </select>
+      <select id="relayShift" aria-label="Press pair around boundary">
+        <option value="-1">Before / on limit</option>
+        <option value="0">On / after limit</option>
+      </select>
+      <label>Guides <input id="relayGuides" type="checkbox" checked></label>
+      <button id="relaySave">Save report</button>
+    </div>
+    <p id="relayNote"></p>
+    <div class="relayBar">
+      <button id="relayHome">Start</button>
+      <button id="relayPrev" aria-label="Previous tick">−1</button>
+      <button id="relayNext" aria-label="Next tick">+1</button>
+      <button id="relayPlay">Play ¼×</button>
+      <button id="relayDiff">First change</button>
+      <output id="relayTick" for="relayTime"></output>
+    </div>
+    <input type="range" min="0" id="relayTime" aria-label="Inspection tick">
+    <div id="relayPair"></div>
+    <p>Jump is checked before contact. Mint marks roofs and velocity, cyan the body. Only the feet land. Positions in px, velocity in px/tick, Δv in px/tick². Down is positive.</p>
+  </dialog>
   <nav id="labs" aria-label="Experiments"></nav>
   <section id="title">
     <span id="number"></span>
@@ -78,6 +110,7 @@
         <div id="touch"></div>
       </div>
       <div id="bindings"></div>
+      <button id="inspectJump" hidden>Inspect jump · Frame Perfect</button>
       <p id="goal"></p>
     </section>
     <aside>
@@ -191,6 +224,7 @@
           <div class="spacer"></div>
           <button id="trySprite" data-icon="game">Play in Skyline</button>
         </div>
+        <div id="celTime"></div><label id="footLabel">Foot line & body <input type="checkbox" id="footGuide"></label>
       </section>
       <section class="panel palette-panel">
         <div class="bar">
