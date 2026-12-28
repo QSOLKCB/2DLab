@@ -146,6 +146,14 @@ You can also start with a blank grid, the Starwake Scout, seven seeded generator
 
 ## 2DL-001 · First light
 
+### Why did that jump miss?
+
+In Skyline Relay select **Inspect jump**. Before playing, compare the last eligible grace tick with a press one tick later. Choose **Earliest buffer** and **Before / on limit** for a jump just before landing. Change Coyote time or Jump buffer in Lab controls to repeat with zero or longer windows.
+
+During play the inspector pauses the game and opens your recent inputs. B shifts the last jump one tick later. Scrub with the slider or arrow keys on it, step ±1, replay from Start at quarter speed or go to First change. ↑ means a jump press, arrows show movement and · means neutral. Counters read before → after / configured ticks. The label above each run can show a later outcome of the press. The two views share one simulation tick. **Save report** downloads local diagnostic JSON. Closing keeps the game paused. Restart clears history.
+
+See the [engineering report](docs/r001/README.md), [Sprite Workshop](docs/WORKSHOP.md#compare-timing-in-skyline) and [SDK](docs/SDK.md#frame-perfect-additions-in-sdk-v1).
+
 How late can you jump after leaving a roof? Can two characters overlap on screen and still be too far apart to fight? Try a scene, pause on a frame and change one control. Each scene is a short experiment with a goal, a live readout and optional guides.
 
 | Scene | How to play | Experiment |

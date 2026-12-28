@@ -94,6 +94,23 @@ def inspect(browser, url, touch):
     assert live["mode"] == "live" and live["firstTick"] == 1
     assert [r["state"]["x"] for r in live["runs"][0]] == [58]*3
     page.keyboard.press("Escape")
+    # Roll both recording blocks, then jump at the very end with a zero window.
+    page.locator("#grace").evaluate("""e=>{
+      e.value=0
+      e.dispatchEvent(new Event('input'))
+      const step=document.querySelector('#step')
+      for(let i=0;i<237;i++) step.click()
+    }""")
+    page.keyboard.press("Space")
+    click("#step")
+    click("#inspectJump")
+    rolled = report()
+    assert rolled["start"]["tick"] == 120 and rolled["firstTick"] == 241
+    assert rolled["runs"][0][-2]["input"]["grace"] == 0
+    assert rolled["runs"][0][-2]["accepted"] == "ground"
+    assert rolled["runs"][1][-1]["accepted"] == "ground"
+    click("#relayClose")
+    click("#defaults")
     click("#workLink")
     click("#footGuide")
     assert "ms left" in page.text_content("#celTime")
