@@ -76,8 +76,10 @@ def check(page, files, mobile=False):
     assert canvas() == first
     page.select_option("#preset", "Held stride")
     assert stats()[1] == "210 ms"
+    assert "Ticks 0–12" in page.text_content("#spanInfo")
     page.click("#next")
     assert stats()[1] == "90 ms" and page.input_value("#time") == "210"
+    assert "Ticks 13–17" in page.text_content("#spanInfo")
     page.click("[data-demo=pattern]")
     load("route.json", route)
     flight = canvas()
