@@ -18,3 +18,4 @@ export function compile(project) {
   }}
 }
 export {timing,footLine} from '../../src/sprites.mjs'
+export {sequence} from '../../src/sequence.mjs'
