@@ -79,8 +79,9 @@ function prepare() {
 }
 function pose(clip,s,t) {
   if(clip) {
-    const p=clip.clock.inspect(t*1000/60)
-    return 'Cel '+(p.index+1)+' · '+fmt(p.elapsed)+' ms in · '+fmt(p.remaining)+' left'
+    const p=clip.sample(t,s)
+    if(p.elapsed===null) return 'Cel '+(p.index+1)+' · '+p.phase+' pose'
+    return 'Cel '+(p.index+1)+' · '+fmt(p.elapsed)+' ms in · '+fmt(p.remaining)+' left · '+p.phase
   }
   const walk=Math.abs(s.vx)>.2
   const index=courierPose(t,walk,!s.grounded)

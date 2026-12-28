@@ -205,6 +205,32 @@
         <button id="removeFrame" data-icon="delete" title="Delete frame" aria-label="Delete frame"></button>
       </div>
       <div id="film" role="group" aria-label="Frames"></div>
+      <div class="exposure">
+        <div id="holds" aria-hidden="true"></div>
+        <input type="range" min="0" id="celScrub" aria-label="Preview time in milliseconds">
+        <div class="timingRow">
+          <button id="firstCelTick">First tick</button>
+          <button id="lastCelTick">Last tick</button>
+          <span id="sampleTime"></span>
+        </div>
+        <div class="timingRow">
+          <span>Shift pose</span>
+          <button data-nudge="-1,0" aria-label="Move pose left">←</button>
+          <button data-nudge="1,0" aria-label="Move pose right">→</button>
+          <button data-nudge="0,-1" aria-label="Move pose up">↑</button>
+          <button data-nudge="0,1" aria-label="Move pose down">↓</button>
+          <button id="matchDuration">Copy hold to all</button>
+        </div>
+        <details id="statePoses">
+          <summary>Skyline poses</summary>
+          <p>Choose a cel number to hold until movement changes. Running always follows the loop. These preview settings stay in this tab and follow slot numbers.</p>
+          <div class="timingRow">
+            <label>Idle <select id="idlePose"></select></label>
+            <label>Rise <select id="risePose"></select></label>
+            <label>Fall <select id="fallPose"></select></label>
+          </div>
+        </details>
+      </div>
     </section>
     <div class="work-side">
       <section class="panel preview-panel">
@@ -252,6 +278,11 @@
             <option>Apache-2.0</option><option>CC0-1.0</option><option>CC-BY-4.0</option><option>OWNER-LOCAL-ONLY</option>
           </select>
         </div>
+        <div class="timingRow" id="packing">
+          <label>Columns <select id="sheetColumns"></select></label>
+          <label>Pad <select id="sheetPad"></select></label>
+          <span id="sheetSize"></span>
+        </div>
         <div class="bar">
           <button id="framePNG">Frame PNG</button>
           <button id="sheetPNG">Sheet PNG</button>
@@ -296,6 +327,8 @@
   <p>Choose a swatch and draw on the grid. Use B for pencil, E for eraser, F for fill and I to pick a colour. Right-drag erases. Use H or middle-drag to pan after zooming in.</p>
   <p>On the focused canvas, move with the arrow keys and press Space to use a tool. G toggles the grid. Ctrl or Cmd + Z undoes an edit. Add Shift to redo.</p>
   <p>Pick a frame to edit. D duplicates it. The duration belongs to the selected frame. Cyan shows the previous pose, pink the next. Two-frame loops show the other pose once. Guides stay out of exports.</p>
+  <p>Use the timeline slider to pause and select a pose. First tick and Last tick sample the selected hold at 60 Hz in the first loop. Foot line &amp; body shows the shared anchor. Shift pose moves one pixel without cropping.</p>
+  <p>Skyline poses holds a chosen cel during idle, rise or fall. These preview settings stay in this tab. The running loop continues on the scene clock.</p>
   <p>Select a colour, press Swap colours and choose a second swatch. Index zero always erases. Palette edits affect the entire animation.</p>
   <p>Play in Skyline uses a temporary copy of the animation. The collision rules stay the same. Return here to edit again.</p>
   <p>Open and Save project use VANILLAJS sprite.v1 JSON. Keep the editable file before closing this tab. The sheet PNG and atlas JSON share the same layout.</p>
