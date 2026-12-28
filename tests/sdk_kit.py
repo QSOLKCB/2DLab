@@ -33,6 +33,11 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
       console.log(JSON.stringify([VERSION,scenes.create('shooter').step({fire:true}).tick]))
     """)
     assert info == [version, 1]
+    assert run("-e", """
+      import {relay,sprites} from "./sdk/v1/index.mjs"
+      const row=relay.replay([{dx:0,a:true,grace:0,buffer:0}])[0]
+      console.log(JSON.stringify([row.accepted,sprites.timing(sprites.sample("courier")).inspect(0).elapsed]))
+    """) == ["ground", 0]
     assert run("examples/inspect.mjs", "atlas.json")["frames"] == 16
     assert run("examples/inspect.mjs", "route.json")["ticks"] == 600
     assert "error" in run("examples/inspect.mjs", "NOTICE", success=False)

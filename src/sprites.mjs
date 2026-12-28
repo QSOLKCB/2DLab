@@ -155,12 +155,22 @@ export function editor(initial=sampleSprite()) {
   }
 }
 
-// Fast path for already validated documents. Avoid traversing up to 65,536
-// indices on every preview tick. Tested against VANILLAJS spriteFrameAt.
+export function footLine(project) {
+  const {palette,size}=project.recipe
+  return Math.max(...project.frames.map(({pixels})=>
+    Math.floor(pixels.findLastIndex(n=>palette[n][3]>0)/size)+1))
+}
+
+// Fast path for validated documents. Avoid traversing pixels every preview tick.
 export function timing(project) {
   let total=0
   const ends=project.frames.map(frame=>total+=frame.durationMs)
-  return {total,at:ms=>ends.findIndex(end=>ms%total<end)}
+  const at=ms=>ends.findIndex(end=>ms%total<end)
+  return {total,at,inspect(ms) {
+    if(!Number.isFinite(ms)||ms<0) throw new RangeError("Invalid animation time")
+    const index=at(ms), elapsed=ms%total
+    return {index,elapsed:elapsed-(ends[index-1]??0),remaining:ends[index]-elapsed}
+  }}
 }
 
 export function neighbours(index,count) {
