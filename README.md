@@ -1,10 +1,20 @@
 # 2D Lab v2.0.0 — The Game Making Laboratory
 
-**[Open 2D Lab](https://qsolkcb.github.io/2DLab/)** · **[v2.0.0 source ZIP](https://github.com/QSOLKCB/2DLab/archive/refs/tags/v2.0.0.zip)** · [Run offline](#run-offline) · [Release notes](https://github.com/QSOLKCB/2DLab/releases/tag/v2.0.0) · [SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) · [API guide](docs/SDK.md)
+[![Release v2.0.0](https://img.shields.io/badge/release-v2.0.0-c3fa72?style=flat-square)](https://github.com/QSOLKCB/2DLab/releases/tag/v2.0.0)
+[![Laboratory checks on main](https://github.com/QSOLKCB/2DLab/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/QSOLKCB/2DLab/actions/workflows/checks.yml?query=branch%3Amain)
+[![Offline ZIP · 795 KiB](https://img.shields.io/badge/offline_ZIP-795_KiB-87def9?style=flat-square)](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/2DLab-candidate.zip)
+[![JavaScript SDK 1.0.0](https://img.shields.io/badge/SDK-1.0.0-bcabff?style=flat-square)](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/2DLab-SDK-1.0.0.zip)
+[![Apache 2.0 licence](https://img.shields.io/badge/licence-Apache_2.0-d1d5db?style=flat-square)](LICENSE)
 
-**2D Lab** is QSOL-IMC’s browser-based laboratory for making 2D and 2.5D games. Play a scene, pause on a frame and change a rule. Use the JavaScript SDK to bring a sprite, map or simulation into your own game.
+**[Open 2D Lab](https://qsolkcb.github.io/2DLab/)** · **[Offline ZIP](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/2DLab-candidate.zip)** · [Standalone HTML](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/2DLab.html) · [All downloads](#release-downloads) · [Release notes](https://github.com/QSOLKCB/2DLab/releases/tag/v2.0.0) · [Roadmap](ROADMAP.md)
 
-![The six scenes at their starting positions, from the rooftops of Skyline Relay to the orbital convoy in Starwake](docs/scenes.webp)
+**2D Lab** is QSOL-IMC’s browser-based laboratory for making 2D and 2.5D games. Play a scene, pause on a frame and change a rule. Use the [JavaScript SDK](docs/SDK.md) to bring a sprite, map or simulation into your own game.
+
+![Six scenes in play, left to right. Skyline Relay rooftop jump, Tidewatch scouts, Ashfall Pass route, Dock Nine hitboxes, Sunset Circuit punch and Starwake projectile patterns.](docs/scenes.webp)
+
+| [Animation Director](https://qsolkcb.github.io/2DLab/#workshop) | [Prism Hollow · Radiance](https://qsolkcb.github.io/2DLab/#lighting) | [Ember Harbour · Storm](https://qsolkcb.github.io/2DLab/#graphics) |
+| --- | --- | --- |
+| ![Two-link arm reaching between four marked poses above the rooftops](docs/animation-director.webp) | ![Split view of crystal lighting and glow on the robot in Prism Hollow](docs/prism-hollow.webp) | ![Clear and stormy views of the same pier at frame 124 with rain and crate debris](docs/ember-harbour.webp) |
 
 ## Explore v2.0.0
 
@@ -18,7 +28,7 @@
 
 **Try a first edit.** Open the [Sprite Workshop](https://qsolkcb.github.io/2DLab/#workshop), change the Relay Courier’s scarf and choose **Play in Skyline**. Your edit appears on the rooftops. Save the project before closing the tab.
 
-[Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE) · [Credits](NOTICE)
+[SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) · [API guide](docs/SDK.md) · [Software index and source pins](docs/INDEX.md) · [Apache 2.0](LICENSE) · [Credits](NOTICE)
 
 ## What’s new in v2.0.0
 
@@ -35,36 +45,52 @@
 
 **Upgrading from v1.0.0?** The application is now v2.0.0. The [SDK](docs/SDK.md) remains at **1.0.0** with the same `sdk/v1/index.mjs` entry point. Sprite v1 and Terrain v1 still support exchange with VANILLAJS Sprite Foundry and Level-Edit. Save Director motion and layered worlds separately to keep them editable.
 
+## Release downloads
+
+Choose the **offline ZIP** for the complete lab or **2DLab.html** to play and edit in one file. Both open directly in a modern browser with ES modules and import maps. No server or installation is required.
+
+| v2.0.0 file | Bytes | What you get |
+| --- | ---: | --- |
+| [2DLab-candidate.zip](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/2DLab-candidate.zip) | 813,962 | Offline launcher, lab, SDK, examples, project inspector and internal checksums |
+| [2DLab.html](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/2DLab.html) | 1,036,984 | Standalone lab with embedded code, artwork, styles, licence and notices |
+| [2DLab-SDK-1.0.0.zip](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/2DLab-SDK-1.0.0.zip) | 278,654 | JavaScript module, Bun CLI, example sources and API guide |
+| [2DLab-SDK-Examples.html](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/2DLab-SDK-Examples.html) | 449,776 | Four runnable examples and a project inspector that works offline |
+| [qualification.json](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/qualification.json) | 1,914 | Tagged build revision, tool versions, checks and artifact digests |
+| [2DLab-candidate.zip.sha256](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/2DLab-candidate.zip.sha256) | 86 | Checksum for the offline ZIP alone |
+| [SHA256SUMS](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/SHA256SUMS) | 517 | Checksums for all six files above |
+
+The published ZIP retains the [tagged build](https://github.com/QSOLKCB/2DLab/actions/runs/52487007990) filename `2DLab-candidate.zip` so the original checksum and verification tools work unchanged. GitHub’s automatic source archives are separate.
+
 ## Run offline
 
-Download and extract the [v2.0.0 source ZIP](https://github.com/QSOLKCB/2DLab/archive/refs/tags/v2.0.0.zip). GitHub’s source archive contains the build tools. To create a portable HTML file, open a terminal in the extracted folder containing `tools/`.
+1. Download the ZIP and its `.sha256` file into the same folder. On Linux, run `sha256sum --check 2DLab-candidate.zip.sha256` there and look for `OK`.
+2. Extract the ZIP **into a new folder**. It contains its own `SHA256SUMS` for the unpacked files.
+3. Open **`START-HERE.html`** and choose the lab or the SDK examples. Projects stay local. Shared links open the hosted edition.
 
-### Standalone lab
+If you downloaded all seven release files, run `sha256sum --check SHA256SUMS` in the download folder. Expect six `OK` results.
 
-Run the following with [uv](https://docs.astral.sh/uv/) or use `python3 tools/standalone.py` with Python 3. The builder uses only the Python standard library.
+### Build from source
+
+To rebuild locally, extract the [v2.0.0 source ZIP](https://github.com/QSOLKCB/2DLab/archive/refs/tags/v2.0.0.zip) and run these commands from the folder containing `tools/`. The standalone builder uses the Python standard library. The complete package also requires Bun.
 
 ```sh
+# Standalone lab
 uv run --no-project python tools/standalone.py
-```
 
-Open **`build/2DLab.html`** directly in a modern browser with ES module and import map support. The file embeds the code, styles, artwork, licence and notices. You can copy it to another machine and use it without a server. Shared links open the hosted edition.
-
-### Complete offline package with SDK
-
-With Bun and Python available, build the package twice and verify its checksums, including the nested SDK archive.
-
-```sh
+# Build the complete package twice and verify both ZIP layers
 uv run --no-project python tools/candidate.py
 uv run --no-project python tools/verify_candidate.py build/2DLab-candidate.zip
 ```
 
-Extract **`build/2DLab-candidate.zip`** and open **`START-HERE.html`**. Choose the lab or open `2DLab-SDK-Examples.html` for four examples and the project inspector. Extract `2DLab-SDK-1.0.0.zip` for the portable JavaScript module, CLI and API guide.
+Open `build/2DLab.html` directly or extract `build/2DLab-candidate.zip` and use the launcher.
 
 ## 2DL-R018 · The Second Qualification
 
-Run `uv run --offline --no-project python tools/qualify.py` with Bun in a Git checkout to test, build twice and check the offline package. The **2DLab-offline** Actions artifact includes the candidate, checksum and `qualification.json`. The report distinguishes requested checks from browser runs you skipped.
+**Try the handoff.** In Graphics Workshop, choose **Effects → Storm** and save the mix. Load it in the SDK’s Project inspector and seek to pulse 6,200. At frame 124 you should see 168 drops and 16 crate fragments. The [four-project walkthrough](docs/r018/README.md#follow-four-projects-through-the-offline-package) adds a motion, an island and a convoy to that timeline.
 
-Extract a trusted candidate and open **START-HERE.html**. Save a storm in Graphics Workshop and inspect it in the bundled SDK at pulse 6200. The [qualification report](docs/r018/README.md) shows the four-project comparison, browser commands, benchmarks and remaining release checks.
+The [release report](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/qualification.json) records the six checks run on [`c684563`](https://github.com/QSOLKCB/2DLab/commit/c68456334978c852c52258d2df84bbd3499beb19). Browser runs are marked `unrun` in that job. The [R018 report](docs/r018/README.md) records separate browser tests and local benchmarks. Use the published checksums above for release downloads.
+
+Run `uv run --offline --no-project python tools/qualify.py` with Bun in a Git checkout to repeat the core checks and build the offline package.
 
 ## 2DL-R017 · The SDK Evolution
 
@@ -169,7 +195,7 @@ const flight = patterns.compile(patterns.starter('Helix'))
 console.log(game.stats(), flight.stats.closest)
 ```
 
-To use the SDK in your own game, extract `2DLab-SDK-1.0.0.zip` from the portable bundle and copy `sdk/v1/index.mjs` with `LICENSE` and `NOTICE`. The kit bundles the SDK into one ES module and includes the example sources, documentation and checksums. The same path in a source checkout imports other lab modules.
+To use the SDK in your own game, extract [2DLab-SDK-1.0.0.zip](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/2DLab-SDK-1.0.0.zip) from the release or the portable bundle and copy `sdk/v1/index.mjs` with `LICENSE` and `NOTICE`. The kit bundles the SDK into one ES module and includes the example sources, documentation and checksums. The same path in a source checkout imports other lab modules.
 
 To build and test the kit from source, use Bun 1.3.6 and Python’s standard library.
 
@@ -284,7 +310,7 @@ uv run --no-project python -m http.server 8000 --bind 127.0.0.1
 
 ## Verify and extend
 
-The [v2.0.0 qualification report](docs/r018/README.md) records 218 passing Bun tests, 1,000 seeded matches each in Base Command and Tactical Command, and 1,647 simulation steps checked against the extracted SDK. The [CI-built package](https://github.com/QSOLKCB/2DLab/actions/runs/52486446713) passed the four-project handoff in headless Chromium, Firefox and WebKit on desktop and emulated touch. The report lists remaining physical-device checks and a timeout during rapid Sprite Foundry downloads.
+The [R018 qualification report](docs/r018/README.md) records 218 passing Bun tests, 1,000 seeded matches each in Base Command and Tactical Command, and 1,647 simulation steps checked against the extracted SDK. The [earlier CI build of the same offline ZIP](https://github.com/QSOLKCB/2DLab/actions/runs/52486446713) passed the four-project handoff in headless Chromium, Firefox and WebKit on desktop and emulated touch. The report lists remaining physical-device checks and a timeout during rapid Sprite Foundry downloads.
 
 ```sh
 bun test
