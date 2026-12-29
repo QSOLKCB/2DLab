@@ -1,3 +1,4 @@
+import {renderBench,rendererDefaults,rendererPanel,surfaces} from './render-bench.mjs'
 import {defaults as dockDefaults,experiment,setup,instruments} from './harbour-physics.mjs'
 import {defaults as particleDefaults} from './particles.mjs'
 import {particleBudget} from './particle-budget.mjs'
@@ -11,11 +12,12 @@ import {
   W,H,period,mod,offset,defaults as graphicsDefaults,tileBytes,tilePhase,waterShift,deckWidth,tile,deck,sea
 } from './graphics.mjs'
 
-const defaults={...graphicsDefaults,...particleDefaults,...dockDefaults}
+const defaults={...graphicsDefaults,...particleDefaults,...dockDefaults,...rendererDefaults}
 const $=id=>document.getElementById(id)
 const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on))
 const experiments={
   physics:experiment,
+  renderer:rendererPanel,
   motion:{
     title:'Layer speeds',scope:'Layer offsets',
     tip:'Pause and step one frame. Subpixel motion is easiest to see on the hills with pixel snapping off.',
@@ -38,7 +40,7 @@ const experiments={
     title:'Pier construction',scope:'Tile atlas',
     tip:'Turn on tile IDs to find repeated boards. The four glint tiles change every eight frames. Compare the same frame in both modes.',
     controls:[
-      ['surface','Pier source',{tiles:'Tilemap',flat:'Full bitmap'}],
+      ['surface','Pier source',surfaces],
       ['waves','Animated water tiles'],['grid','Show tile IDs']
     ]
   },
@@ -84,14 +86,23 @@ export function graphicsWorkshop(sources) {
   const status=text=>{$('gfxStatus').textContent=text}
 
   const budget=particleBudget($('particleBench'))
+  const renderer=renderBench()
+  function clearReports() {
+    budget.clear()
+    renderer.clear()
+  }
+  $('renderCheck').onclick=()=>{
+    pause(true)
+    renderer.measure(scene,frame,settings)
+  }
   $('measureBudget').onclick=()=>{
     pause(true)
     budget.measure(scene,frame,ref,settings)
   }
 
   function load({sprite=sampleSprite(),map=starter()}) {
-    budget.clear()
-    scene=harbour(sprite,map)
+    clearReports()
+    scene=harbour(sprite,map,scene?.pier,()=>{clearReports();dirty=true})
     pixel=null
     $('actorSource').querySelector('span').textContent=sprite.name
     $('coastSource').querySelector('span').textContent=map.name
@@ -103,7 +114,7 @@ export function graphicsWorkshop(sources) {
   }
   $('portDefault').onclick=()=>{load({});status('Restored Relay Courier and Beacon Narrows.')}
   function pause(on) {
-    if(!on) budget.clear()
+    if(!on) clearReports()
     clock.setPaused(on)
     last=performance.now()
     icon($('gfxPlay'),on?'play':'pause')
@@ -111,7 +122,7 @@ export function graphicsWorkshop(sources) {
   }
   function seek(n) {
     pause(true)
-    budget.clear()
+    clearReports()
     frame=mod(n,period)
     dirty=true
   }
@@ -152,7 +163,7 @@ export function graphicsWorkshop(sources) {
     dirty=true
   }
   $('pinA').onclick=()=>{
-    budget.clear()
+    clearReports()
     ref={...settings}
     compare(true)
     status('Pinned A on the left. Edit B on the right and drag the divider to compare.')
@@ -173,7 +184,8 @@ export function graphicsWorkshop(sources) {
   }
 
   function dependencies() {
-    for(const [key,disabled] of [['cycle',settings.encoding==='rgba'],['dither',settings.bits===8],
+    for(const [key,disabled] of [['batch',settings.surface!=='webgl'],['tint',settings.surface==='flat'],
+      ['cycle',settings.encoding==='rgba'],['dither',settings.bits===8],
       ['amplitude',!settings.reflect],['wavelength',!settings.reflect]]) {
       const input=$('fx-'+key)
       if(input) {
@@ -183,7 +195,8 @@ export function graphicsWorkshop(sources) {
     }
   }
   function panel(name) {
-    budget.clear()
+    clearReports()
+    $('renderBench').hidden=name!=='renderer'
     $('rigBench').hidden=name!=='physics'
     $('particleBench').hidden=name!=='particles'
     lens=name
@@ -226,7 +239,7 @@ export function graphicsWorkshop(sources) {
       }
       update()
       input.oninput=()=>{
-        budget.clear()
+        clearReports()
         settings[key]=menu?input.value:input.type==='range'?input.valueAsNumber:input.checked
         if(key==='rig'&&settings.rig!=='off'&&!split) seek(0)
         update()
@@ -285,6 +298,8 @@ export function graphicsWorkshop(sources) {
       }
       const b=tileBytes()
       readout='Atlas + IDs '+bytes(b.atlas+b.indices)+' · Flat '+bytes(b.flat)
+    } else if(lens==='renderer') {
+      readout=renderer.scope(c,text,scene.pier,split?ref:null,settings)
     } else if(lens==='physics') {
       readout=instruments(c,text,o,frame,scene.dock,split?ref:null)
     } else if(lens==='particles') {
@@ -379,7 +394,7 @@ export function graphicsWorkshop(sources) {
       active=true
       draw()
     },
-    leave(){budget.clear();active=false;pause(true);$('graphicsHelp').close()},
+    leave(){clearReports();active=false;pause(true);$('graphicsHelp').close()},
     key,advance
   }
 }
