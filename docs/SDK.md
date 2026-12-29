@@ -155,6 +155,23 @@ console.log(patterns.compile(p).stats.first) // 285
 - `lighting.surface(size,rgba)` copies a square RGBA8 buffer (1–512 px) and estimates normals. `shade(frame,{x,y,scale}?,settings?)` returns fresh RGBA pixels. Override `lighting.defaults` fields such as lamp position x/y, depth, power, normals, palette, stops, mix, rim and intensity. Placement is top-left in scene pixels. The browser's painted background is a separate pass.
 - `lighting.workshopFrames(sprite)` prepares all cels. `loopTicks(source)` aligns the clip and scene loop. `pose(source,tick,lift)` selects a workshop view. `contacts(view,settings)` returns shadow ellipses on the workshop floor at y = 230. Match the settings' lift to the pose.
 
+#### Rendering Engine
+
+```js
+import {renderer,graphics} from './sdk/v1/index.mjs'
+const ids=graphics.pierMap()
+const frame=renderer.plan(ids,64,16,16,64)
+console.log(frame.width,frame.height,frame.batches.length) // 1024 96 6
+```
+
+The SDK supplies portable calculations. The caller owns graphics contexts, shaders, drawing and time.
+
+- `renderer.plan(ids,columns,tile,atlasCount,batchSize)` packs a full row-major grid of 1–65,536 Uint8Array entries. Columns must divide the count. Tile side is 1–256 pixels, the horizontal atlas holds 1–256 tiles and each ID is zero-based below atlasCount. Batch size is 1–65,536. All counts are positive integers. Grid and atlas extents must fit 65,535 pixels per axis.
+- The fresh result contains width, height and tile in pixels, `instances` as a Uint16Array of triples (destination x, destination y, source x) from the top left, plus ordered `batches` of {offset,count}. Offset is in **bytes** from the first instance and count is the number of quads. A partial last batch is valid. The workshop uses a 6-byte stride, divisor one and four vertices per instance.
+- `renderer.shade(data,palette)` returns fresh Uint8ClampedArray RGBA bytes. `renderer.palettes` lists original, cool (swap red and blue), violet (swap green and blue), and mono (maximum RGB in each channel). Alpha is unchanged.
+- `renderer.compare(a,b,width)` checks two equal-length RGBA8 images in row order, including transparent pixels. Width is a positive integer in pixels dividing the pixel count. Returns {pixels,changed,maxDelta,first}. Changed counts unequal pixels and maxDelta is the largest absolute channel difference (0–255). First is null or {x,y,a,b} with zero-based coordinates and copied four-byte arrays.
+- Both pixel functions accept Uint8Array or Uint8ClampedArray containing 1–4,194,304 complete RGBA pixels. All three APIs leave inputs untouched. Unexpected array types throw TypeError. Invalid dimensions, lengths, IDs or palette names throw RangeError.
+
 #### Pixel Lighting Engine
 
 `lighting.radiance` is a pure, optional namespace. The original `lighting.shade` and `lighting.defaults` are unchanged. For example, given the view from `lighting.pose(source,tick,0)`, use `lighting.radiance.render(view,{swing:96},undefined,tick)` to light the albedo. To layer over an existing shade, pass that RGBA buffer as the third argument.
