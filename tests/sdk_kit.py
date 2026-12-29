@@ -35,6 +35,11 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     assert run("-e", surface) == json.loads(subprocess.check_output(["bun", "-e", surface], cwd=ROOT))
 
     # The ZIP contains no src/ or vendor/. A missing dependency breaks this client.
+    assert run("-e", """
+      import {graphics,renderer} from './sdk/v1/index.mjs'
+      const data=renderer.plan(graphics.pierMap(),64,16,16,64)
+      console.log(JSON.stringify([data.instances.byteLength,data.batches.at(-1)]))
+    """) == [2304, {"offset": 1920, "count": 64}]
     island = run("-e", """
       import {world} from './sdk/v1/index.mjs'
       console.log(JSON.stringify(world.generate({seed:42,sea:48,forest:40})))
@@ -139,7 +144,7 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     assert run("examples/inspect.mjs", "route.json")["ticks"] == 600
     assert "error" in run("examples/inspect.mjs", "NOTICE", success=False)
     examples = re.findall(r"```js\n(.*?)```", kit.read("docs/SDK.md").decode(), re.S)
-    assert len(examples) == 7
+    assert len(examples) == 8
     for source in examples:
         subprocess.run(["bun", "-e", source], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
     print(f"Verified {len(names)} kit files, headless consumer and local inspector.")

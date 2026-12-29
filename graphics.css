@@ -116,8 +116,9 @@
   :is(#graphics,#lighting,#patterns,#turntable) .work-title h1 {font-size:21px}
 }
 
-#graphics .experiments {grid-template-columns:repeat(7,minmax(0,1fr))}
-#rigInfo,#particleBench output {display:block;padding:0 16px 14px;font:12px/1.65 var(--mono);white-space:pre-wrap;color:#d8d7e5}
+#graphics .experiments {grid-template-columns:repeat(8,minmax(0,1fr))}
+@media(min-width:661px) and (max-width:1000px) {#graphics .experiments {grid-template-columns:repeat(4,minmax(0,1fr))}}
+#renderBench output,#rigInfo,#particleBench output {display:block;padding:0 16px 14px;font:12px/1.65 var(--mono);white-space:pre-wrap;color:#d8d7e5}
 @media(max-width:540px) {
   #graphics .experiments {grid-template-columns:repeat(4,minmax(0,1fr))}
 }

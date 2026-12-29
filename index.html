@@ -572,6 +572,7 @@
     <button data-lens="raster" data-icon="rows" aria-pressed="false">Scanlines</button>
     <button data-lens="particles" data-icon="barrage" aria-pressed="false">Particles</button>
     <button data-lens="physics" data-icon="bounds" aria-pressed="false">Physics</button>
+    <button data-lens="renderer" data-icon="layers" aria-pressed="false">Renderer</button>
   </div>
   <div class="gfx-layout">
     <div class="gfx-left">
@@ -595,6 +596,14 @@
             <option value="1">1×</option><option value="2">2×</option>
           </select>
         </div>
+      </section>
+      <section class="panel" id="renderBench" aria-label="Rendering comparison" hidden>
+        <div class="bar">
+          <button id="renderCheck" data-icon="preview" disabled>Check B</button>
+          <div class="spacer"></div>
+          <button id="renderSave" data-icon="save" disabled>Save JSON</button>
+        </div>
+        <output role="status"></output>
       </section>
       <section class="panel" id="rigBench" aria-label="Rigid body inspection" hidden>
         <div class="bar">
@@ -648,6 +657,7 @@
   <div class="bar"><h2 data-icon="anchor">Harbour guide</h2><div class="spacer"></div>
     <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
   </div>
+  <p>Renderer batches the pier tiles with WebGL 2 when available. Check B pauses and compares Canvas and WebGL using the same B settings, including a full-frame readback. Draw counts cover tile assembly only. The rest of the harbour stays on Canvas.</p>
   <p>Physics adds spools to the existing scene. First impact finds a pair collision for Impact or Pendulum, or a wall strike at 15 px/s or more for Slide or Drop, within 600 ticks. Cyan bars show kinetic energy including spin. Amber shows potential energy above the deck. Mass is in kg, velocity in px/s and impulses in kg·px/s. Save JSON captures the initial worlds and current states.</p>
   <p>In Particles, pin the scene with the effect off, then select Water spray. Lower the particle limit to count dropped requests. Measure A/B pauses and times both full views at this frame. Save JSON includes the settings and timings.</p>
   <p>Pause with Space, then use the arrows or scrubber to step through the harbour. Switch experiments at the same frame. Reset restores the selected controls.</p>

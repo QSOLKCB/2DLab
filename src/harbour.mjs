@@ -1,3 +1,4 @@
+import {pierRenderer} from './pier-renderer.mjs'
 import {dockLayer} from './harbour-physics.mjs'
 import {particleLayer} from './particle-view.mjs'
 import {box,line,oval,glow,layer,random,ink} from './pixels.mjs'
@@ -105,10 +106,11 @@ function scroll(g,image,x,y) {
   if(x+W>=strip) g.drawImage(image,strip-x,y)
 }
 
-export function harbour(sprite,map) {
+export function harbour(sprite,map,previousPier,invalidate) {
   const paintParticles=particleLayer(),dock=dockLayer()
   const art=scenery(map),ocean=layer(W,H-sea,water)
   const bank=layer(tile*tileCount,tile,atlas),ids=pierMap()
+  const pier=previousPier??pierRenderer(bank,ids,invalidate)
   const sheets=Array.from({length:4},(_,p)=>layer(strip,rows*tile,g=>drawTiles(g,bank,ids,p)))
   const scratch=surface(strip,rows*tile),ground=surface(W,rows*tile)
   const raster=layer(24,32,g=>{g.translate(12,16);buoy(g)})
@@ -142,11 +144,11 @@ export function harbour(sprite,map) {
 
   function drawPier(g,frame,o) {
     const phase=tilePhase(frame,o.waves)
-    let image=sheets[phase]
-    if(o.surface==='tiles') {
+    let image=o.surface==='flat'?sheets[phase]:pier.render(o,phase)
+    if(!image) {
       const a=scratch.getContext('2d')
       a.clearRect(0,0,strip,rows*tile)
-      drawTiles(a,bank,ids,phase)
+      drawTiles(a,pier.atlas(o.tint??'original'),ids,phase)
       image=scratch
     }
     const p=ground.getContext('2d')
@@ -228,5 +230,5 @@ export function harbour(sprite,map) {
     }
     return particles
   }
-  return {render,character,paintBuoy,bank,ids,source,dock}
+  return {render,character,paintBuoy,bank,ids,source,dock,pier}
 }

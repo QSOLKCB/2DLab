@@ -10,7 +10,7 @@ Open [Ember Harbour](https://qsolkcb.github.io/2DLab/#graphics) in the lab or ch
 4. Play, step or reverse the sequence. Both sides advance together. **Compare** hides or restores the split. **Pin A** replaces the reference with the current controls.
 5. **Save PNG** exports the visible 512 × 288 pixels. The divider and A/B labels stay out of the file.
 
-The seven experiment tabs apply to one scene. Switching tabs keeps all edits. **Reset** restores the active tab’s controls. The player starts at half speed, or paused if the browser requests reduced motion. Playback pauses when you leave the workshop or switch away from the window.
+The eight experiment tabs apply to one scene. Switching tabs keeps all edits. **Reset** restores the active tab’s controls. The player starts at half speed, or paused if the browser requests reduced motion. Playback pauses when you leave the workshop or switch away from the window.
 
 | Control | Action |
 | --- | --- |
@@ -22,7 +22,7 @@ The seven experiment tabs apply to one scene. Switching tabs keeps all edits. **
 
 The clock uses 60 simulation ticks per second at 1×. The camera advances one world pixel per tick. The timeline repeats from the beginning after frame 4,095. Imported animation periods can differ from the timeline length.
 
-## Seven experiments
+## Eight experiments
 
 ### Parallax
 
@@ -36,7 +36,7 @@ For the eight 32 × 32 starter frames, the indexed source uses 8,192 one-byte in
 
 ### Tilemaps
 
-The pier uses 64 columns and six rows of 16 × 16 tiles. Turn on **Show tile IDs** to inspect hexadecimal indices 0 through F. The first four tiles animate water glints every eight frames. Switch to **Full bitmap** at the same frame to see a preassembled copy of that phase.
+The pier uses 64 columns and six rows of 16 × 16 tiles. Turn on **Show tile IDs** to inspect hexadecimal indices 0 through F. The first four tiles animate water glints every eight frames. Switch to **Full bitmap** at the same frame to see a preassembled copy of that phase in the original palette.
 
 The atlas uses 16,384 RGBA bytes and the map uses 384 index bytes. One 1,024 × 96 flat image uses 393,216 RGBA bytes. The renderer caches four flat phases for comparison. All byte counts describe raw source representations. They exclude browser memory overhead, working canvases, caches, encoded PNGs and JSON metadata.
 
@@ -72,6 +72,18 @@ Choose **Impact** and press **First impact** to pause B at tick 28 with the defa
 Cyan arrows show velocity and gold marks show contact. The bars share a scale across A and B for the current frame. Cyan K includes translation and rotation, orange U is gravitational energy above the deck, both in kg·px²/s². Momentum and impulses use kg·px/s. The readout shows B’s largest normal impulse and its signed tangent component for one substep. The spools move in a fixed screen rectangle and interact only with one another and its boundaries. Turn **Dock test** off to remove them.
 
 **Save JSON** downloads the frame, tick rate and each active side’s initial world and snapshot. A is null outside comparison or when disabled. To reproduce B from parsed data, use `physics.create(data.B.world).seek(data.frame)` with the [SDK](SDK.md#simulate-solid-discs). This diagnostic file has no workshop importer.
+
+### Renderer
+
+1. Pause near frame 124. With **Pier source** set to **Tilemap**, choose **Pin A**. Set B to **WebGL 2**. Both tabs, Tilemaps and Renderer, share the source setting.
+2. Change **Tiles per draw** from 1 to 16, 64 or 384. The scope shows 384, 24, 6 or 1 instanced draw calls for the complete pier strip. The Canvas tilemap always draws 384 cells. **Full bitmap** reuses a cached image in its original colours, so its tile assembly count is zero. These counts exclude scrolling and all other scene work.
+3. Try **Lagoon** (swap red and blue), **Orchid** (swap green and blue) or **Silver** (maximum RGB channel as grey). Both tile backends preserve alpha. Drag the divider to compare palettes. Existing tile IDs, perspective, physics and particles still use the same frame.
+4. Select **Check B** with WebGL active. It pauses the timeline and draws two independent copies of B with matching settings, one Canvas tilemap and one WebGL pier. A can stay pinned to any other settings. Each pair reads the entire 512 × 288 RGBA frame. After four warmups the panel reports the pair with the most differing pixels among 24 samples, plus median, p95 and worst times per backend. A first mismatch includes its zero-based location.
+5. **Save JSON** records the settings, source names, timings, viewport and differences. Recreate any custom source edits separately. The report is diagnostic and has no importer. Changing frame, controls, pinned settings, source or tab invalidates the check. **Save PNG** still saves the current wipe without the handles.
+
+The WebGL context is created only on demand. Unavailable WebGL, shader setup failure or context loss selects Canvas and disables the check. The Renderer panel identifies a fallback. Context restoration rebuilds the graphics resources. **Reset** returns to the Canvas tilemap and original palette.
+
+The times include scene drawing and synchronous pixel readback. They include transfer costs between the WebGL pier and the Canvas compositor. They exclude display presentation. Fewer API calls alone cannot predict a faster frame. See the [measurements](r013/README.md) and [headless batch API](SDK.md#rendering-engine).
 
 ## Use your own edits
 
