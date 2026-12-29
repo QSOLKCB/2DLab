@@ -73,7 +73,7 @@ def main():
             run(sys.executable, path)
         report["artifacts"] = artifacts()
         for engine in dict.fromkeys(args.engine):
-            report["browsers"][engine] = "failed"
+            report["browsers"][engine] = "running"
             run(sys.executable, "tests/qualification_browser.py", "--engine", engine)
             run(sys.executable, "tests/sdk_browser.py", ENGINE=engine)
             run(sys.executable, "tests/integration_browser.py", ENGINE=engine)
@@ -81,6 +81,9 @@ def main():
         if artifacts() != report["artifacts"]:
             raise ValueError("Candidate changed during qualification")
     except BaseException as error:
+        for engine, status in report["browsers"].items():
+            if status == "running":
+                report["browsers"][engine] = "failed"
         report.update(status="failed", error=str(error))
         raise
     else:
