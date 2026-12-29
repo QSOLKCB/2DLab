@@ -1,15 +1,21 @@
 import {
-  VERSION,MAX_ZIP_BYTES,MAX_JSON_BYTES,readProject,sprites,patterns,turntable
+  VERSION,MAX_ZIP_BYTES,MAX_JSON_BYTES,readProject,scenes,replay,sprites,patterns,turntable
 } from '../../sdk/v1/index.mjs'
 import {drawFacing,fromModel,fromZip} from './facing.mjs'
 import {prepareAnimation,drawAnimation} from './animation.mjs'
 import {drawReplay,colours} from './replay.mjs'
+import {example,trace,drawTrace} from './trace.mjs'
 import {sky} from './sky.mjs'
 
 const $=id=>document.getElementById(id)
 const ctx=$('screen').getContext('2d'),back=sky()
 const tabs=document.querySelectorAll('[data-demo]')
+let original
+const sceneNames=scenes.ids.map(id=>replay.describe(id).title)
 const demos={
+  trace:{title:'Scene replay',file:'trace',choices:sceneNames,fn:trace,
+    imports:'scenes, replay',unit:' samples',type:'replay JSON',
+    tip:'Mute a sample to compare paths. The dot tracks the player or first scout.'},
   facing:{title:'Turntable atlas',file:'facing',choices:turntable.names,fn:drawFacing,
     imports:'readTurntableZip, directionFrame, drawFrame',unit:'°',type:'ZIP',
     tip:'Drag to turn. Open a Turntable ZIP to try your own model and pivot.'},
@@ -39,17 +45,20 @@ function setup(next) {
   release(asset)
   asset=next
   const facing=mode==='facing',sprite=mode==='sprite'
+  original=null
+  const recording=mode==='trace'
+  $('branch').hidden=!recording
   $('layers').hidden=!facing
   $('spanInfo').hidden=!sprite
   $('layer').replaceChildren(...Object.keys(next.sheets??{}).map(id=>new Option(id==='normal'?'Normals':id==='colour'?'Colour':'Depth',id)))
-  total=facing?360:sprite?asset.duration:patterns.duration+1
+  total=recording?asset.run.length+1:facing?360:sprite?asset.duration:patterns.duration+1
   rate=facing?20:sprite?1000:patterns.hz
-  time=facing?45:sprite?0:164
+  time=recording?Math.max(0,asset.project.inputs.findIndex(v=>v.a||v.b||v.fire||v.order)+1):facing?45:sprite?0:164
   $('time').max=facing?359.75:total-1
   $('time').step=facing ? .25 : 1
   fields.length=0
   $('stats').replaceChildren()
-  const names=facing?['Facing','Directions','Pivot','Sheet']:sprite?['Cel','Hold','Loop','Sheet']:
+  const names=recording?['Scene','Sample','Sim tick','Outcome']:facing?['Facing','Directions','Pivot','Sheet']:sprite?['Cel','Hold','Loop','Sheet']:
     ['Live shots','Peak shots','Closest','First hit']
   for(const name of names) {
     const dt=document.createElement('dt'),dd=document.createElement('dd')
@@ -58,12 +67,13 @@ function setup(next) {
     $('stats').append(dt,dd)
   }
   status(demos[mode].tip)
-  play(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  play(!recording&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
   draw()
 }
 function choose() {
   revision++
   const name=$('preset').value
+  if(mode==='trace') setup(trace(example(scenes.ids[sceneNames.indexOf(name)])))
   if(mode==='facing') setup(fromModel(name))
   if(mode==='sprite') {
     let sprite=sprites.sample(name==='Starwake Scout'?'ship':'courier')
@@ -97,7 +107,14 @@ function draw() {
   const t=Math.floor(time),guide=$('guide').checked
   const {atlas}=asset
   ctx.drawImage(back,0,0)
-  if(mode==='pattern') {
+  if(mode==='trace') {
+    const state=drawTrace(ctx,asset,t,guide,original)
+    const input=asset.project.inputs[t-1]
+    $('mute').textContent=original?'Undo mute':'Mute sample'
+    $('mute').disabled=!original&&(!input||!Object.values(input).some(Boolean))
+    $('command').textContent=input?JSON.stringify(input):'Initial state'
+    values(asset.project.scene,t+' / '+asset.run.length,state.tick,state.result||'—')
+  } else if(mode==='pattern') {
     ctx.fillStyle='#070b25aa'
     ctx.fillRect(0,0,512,288)
     if(guide) {
@@ -195,6 +212,10 @@ $('screen').onkeydown=e=>{
 }
 function scrub(e) {
   const r=$('screen').getBoundingClientRect()
+  if(mode==='trace') {
+    const x=(e.clientX-r.left)*512/r.width
+    return seek(Math.round(Math.max(0,Math.min(1,(x-68)/428))*asset.run.length))
+  }
   seek(Math.min(+$('time').max,Math.max(0,(e.clientX-r.left)*total/r.width)))
 }
 $('screen').onpointerdown=e=>{
@@ -205,6 +226,28 @@ $('screen').onpointerdown=e=>{
 }
 $('screen').onpointermove=e=>{if(e.pointerId===pointer) scrub(e)}
 $('screen').onlostpointercapture=()=>pointer=null
+$('mute').onclick=()=>{
+  play(false)
+  const t=Math.floor(time)
+  if(original) {
+    asset=original
+    original=null
+    status('Restored the original replay.')
+  } else {
+    original=asset
+    asset.run.seek(t-1)
+    asset=trace(asset.run.branch([{},...asset.project.inputs.slice(t)]))
+    status('Muted sample '+t+'. Amber shows the original path. Save keeps the edited inputs.')
+  }
+  draw()
+}
+$('save').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([replay.serialize(asset.project)],{type:'application/json'}))
+  link.download=asset.project.scene+'.replay.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
 $('open').onclick=()=>{play(false);$('file').click()}
 $('file').onchange=async e=>{
   const file=e.target.files[0],id=++revision
@@ -218,8 +261,8 @@ $('file').onchange=async e=>{
     if(mode==='facing') next=await fromZip(raw)
     else {
       const {kind,data}=readProject(raw)
-      if(kind!==mode) throw Error('Choose a '+mode+' project.')
-      next=mode==='sprite'?prepareAnimation(data):patterns.compile(data)
+      if(kind!==(mode==='trace'?'replay':mode)) throw Error('Choose a '+mode+' project.')
+      next=mode==='trace'?trace(data):mode==='sprite'?prepareAnimation(data):patterns.compile(data)
     }
     if(id!==revision) {release(next);return}
     setup(next)

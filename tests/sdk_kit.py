@@ -23,7 +23,40 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
         assert result.returncode == (0 if success else 1), result.stderr
         return json.loads(result.stdout if success else result.stderr)
 
+    # Run in separate processes so the extracted client cannot resolve checkout imports.
+    surface = """
+      import * as sdk from './sdk/v1/index.mjs'
+      function describe(module, root=true) {
+        return Object.fromEntries(Object.entries(module).map(([key,v])=>[
+          key,root&&typeof v==="object"?describe(v,false):typeof v]))
+      }
+      console.log(JSON.stringify(describe(sdk)))
+    """
+    assert run("-e", surface) == json.loads(subprocess.check_output(["bun", "-e", surface], cwd=ROOT))
+
     # The ZIP contains no src/ or vendor/. A missing dependency breaks this client.
+    Path(tmp, "field.json").write_text(json.dumps({
+        "format": "qsol.2dlab.field.v2", "raids": True,
+        "orders": [{"tick": 1, "ids": [0, 1, 2, 3, 4], "to": 178, "shape": "line"}]}))
+    convoy = run("examples/inspect.mjs", "field.json")
+    assert convoy["flow"]["stock"] == 10 and convoy["individual"]["stock"] == 9
+    assert run("-e", """
+      import {replay,readProject,scenes} from "./sdk/v1/index.mjs"
+      import {example,trace} from "./examples/sdk/trace.mjs"
+      const raw=replay.serialize(example("platformer"))
+      await Bun.write("run.json",raw)
+      const out=scenes.ids.map(id=>{
+        const p=readProject(replay.serialize(example(id))).data
+        const {run}=trace(p),end=run.seek(run.length)
+        run.seek(0)
+        return Bun.deepEquals(replay.player(run.branch(p.inputs)).seek(run.length),end)
+      })
+      console.log(JSON.stringify(out))
+    """) == [True] * 6
+    result = run("examples/inspect.mjs", "run.json")
+    assert result["ticks"] == 447 and result["result"] == "Relay reached"
+    Path(tmp, "broken.json").write_text('{"format":"qsol.2dlab.replay.v1"}')
+    assert "error" in run("examples/inspect.mjs", "broken.json", success=False)
     assert run("-e", """
       import {intelligence} from "./sdk/v1/index.mjs"
       const p=intelligence.assignSlots([[1],[]],[0,1],[1,0])
@@ -83,7 +116,7 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     assert run("examples/inspect.mjs", "route.json")["ticks"] == 600
     assert "error" in run("examples/inspect.mjs", "NOTICE", success=False)
     examples = re.findall(r"```js\n(.*?)```", kit.read("docs/SDK.md").decode(), re.S)
-    assert len(examples) == 4
+    assert len(examples) == 5
     for source in examples:
         subprocess.run(["bun", "-e", source], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
     print(f"Verified {len(names)} kit files, headless consumer and local inspector.")

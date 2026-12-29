@@ -4,11 +4,12 @@ Use **`sdk/v1/index.mjs`** to run simulations, load workshop exports or draw spr
 
 ## Start offline
 
-In the **extracted SDK kit**, open `index.html` directly. All three examples, artwork, licence and API guide are embedded. Try the following experiments.
+In the **extracted SDK kit**, open `index.html` directly. All four examples, artwork, licence and API guide are embedded. Try the following experiments.
 
 1. Open a Turntable ZIP. Drag the ship to turn it, then switch from colour to normals. The green dot stays on the same pivot. See [facing.mjs](../examples/sdk/facing.mjs).
 2. Select **Sprite animation** and try **Held stride**. Step across two cels with different holds or open a Sprite Workshop project. See [animation.mjs](../examples/sdk/animation.mjs).
 3. Select **Dodge replay**, choose Helix and scrub the flight. Open a saved Pattern Workshop route to compare peak density and first contact. See [replay.mjs](../examples/sdk/replay.mjs).
+4. Choose **Scene replay**. Mute sample 14 in Skyline Relay, seek to the end and compare the blue path with the amber original. Undo or save the branch. See [trace.mjs](../examples/sdk/trace.mjs).
 
 Focus the canvas to step with the arrow keys or toggle playback with Space. Dropping the network connection does not affect any example. Selected files stay in memory in the current tab.
 
@@ -55,6 +56,8 @@ Selectors return existing frame records. Treat metadata as read-only after valid
 | `qsol.vanillajs.sprite-atlas.v1` | sprite-atlas | Grid, source rectangles, durations, masks and checked opaque bounds |
 | `qsol.2dlab.terrain.v1` | terrain | Terrain rows and markers, up to 100,000 bytes |
 | `le/1`, `plan/1` | terrain | Level-Edit level or plan compiled to native terrain, up to 100,000 bytes |
+| `qsol.2dlab.replay.v1` | replay | Scene ID, complete settings and 0–2,400 sampled inputs |
+| `qsol.2dlab.field.v1`, `qsol.2dlab.field.v2` | field | Validated Field Command log with raid flag and orders, up to 64 KiB |
 | `qsol.2dlab.actions.v1` | actions | Move definitions, training settings and commands, up to 128 KiB |
 | `qsol.2dlab.pattern.v1` | pattern | Four emitters and 601 route positions, up to 32 KiB |
 | `qsol.2dlab.directional-atlas.v1` | directional-atlas | Projection, filenames, shared pivot, grid and ordered angles |
@@ -173,6 +176,33 @@ console.log(VERSION, game.state.tick, game.stats()) // 1.0.0, 2, live counters
 Axes use −1, 0 or 1 with positive Y down. Pass boolean actions and send one-shot commands on the press tick. `FixedClock` takes seconds, defaults to 1/120 and exposes `advance(seconds,update,timeScale?)`, `setPaused(on)` and `reset()`. Use 1/60 for lab scenes. Advance returns steps, interpolation alpha and dropped seconds.
 
 For standalone motion use `motion.createBody2D(initial?)`, `stepBody2D(body,controls,options)` and `direction2D(heading)` (0–15). Bodies use integer subunits, **positive Y up**, and `MOTION2D_SCALE` = 256 per game unit. Choose a profile from `MOTION2D_PROFILES` (rts, shmup, platform, car). Step returns a new body. Supply x/y axes, jump, or steer/throttle as appropriate.
+
+## Scene replay
+
+Use `replay` for the six scene IDs. The recording contains input samples and settings. Rendering, timing and file access belong to the client. An initial idle sample counts toward the recording length even though the simulation waits for input. Once a result is reached, later samples still count and the state stays at the result.
+
+```js
+import {replay, readProject} from './sdk/v1/index.mjs'
+
+const recording = replay.record('platformer', [{}, {dx:1}, {dx:1,a:true}])
+const text = replay.serialize(recording)
+const run = replay.player(readProject(text).data)
+run.seek(2)
+const alternate = replay.player(run.branch([{dx:1}]))
+console.log(run.step().state.y, alternate.step().state.y)
+```
+
+- `replay.describe(scene)` returns a fresh object with scene ID, title, accepted control names and setting descriptors. Each setting has a key, label and default. Integer settings include inclusive min, max and unit. The others are booleans.
+- `replay.record(scene, inputs, settings?)` copies inputs and fills omitted settings using the same defaults as `scenes.create`. One sample per 1/60 second, up to 2,400 samples (40 seconds). The constants are `replay.hz`, `replay.limit` and `replay.format`. Keep settings fixed during a recording.
+- `replay.validate(project)` returns a checked copy. The four required fields are `format`, `scene`, complete `settings` and `inputs`. Use JSON-compatible plain objects. All samples are checked, even after a result. `replay.serialize(project)` validates and returns compact JSON. Use `readProject` for untrusted files. Unknown keys, wrong types, missing settings, invalid orders and out-of-range values throw synchronously.
+- `replay.player(project)` validates and privately copies the project. Its `length` counts samples. `position` starts at zero. `seek(n)` consumes exactly the first n samples from the beginning, using private checkpoints. Integer n must be in [0, length] or the call throws RangeError without moving. `step()` advances by one and holds at the end. Both return detached `{position,state,stats}`. Use `state.tick` for elapsed simulation ticks. Playback requires structuredClone.
+- `branch(extra)` returns a new project with the consumed prefix and an array of replacement samples. The old suffix is discarded on the new branch only. The combined length must fit the recording limit. Save that project to keep the edit. Checkpoints and transient simulation state never enter the file.
+
+Use only the per-scene inputs listed above. All are optional. Fighter omits dy. Shooter also accepts a as a fire alias. Direct orders take priority over commit buttons. For RTS or tactics use `order:{tile:0}` through tile 129 inclusive. RTS also accepts `order:{all:true}` or `order:{box:[left,top,right,bottom]}` with ordered integer bounds in 0–480 by 0–270 scene pixels. Supply one order form at a time. An obstacle or unreachable destination remains a valid attempt. Keep the matching engine revision for exact playback.
+
+### Field Command logs
+
+`replayField(input, mode='flow', to=360)` accepts the same text or bytes as `readProject`, restricted to Field v1 or v2 JSON, up to 64 KiB and 512 orders. Use `flow` or `individual` and an integer tick 0–360 at **4 Hz**. The run starts at zero and stops at the requested tick or match result. Returns `{mode,tick,stock,result,positions,stats}`. Stock counts delivered ore, result is empty while live, and positions are friendly tile indices in ID order (null for casualties). Stats count friendly searches, visited cells and blocked movement attempts. Invalid logs, modes and ticks throw. Field orders keep their original timing and formation semantics.
 
 ## Tools and versioning
 

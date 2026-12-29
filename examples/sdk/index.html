@@ -21,6 +21,7 @@
       <button data-demo="facing"><b>01</b> Directional atlas</button>
       <button data-demo="sprite"><b>02</b> Sprite animation</button>
       <button data-demo="pattern"><b>03</b> Dodge replay</button>
+      <button data-demo="trace"><b>04</b> Scene replay</button>
     </nav>
     <div class="layout">
       <section class="panel stage" aria-label="Game preview">
@@ -40,6 +41,10 @@
         <label>Guides<input type="checkbox" id="guide" checked></label>
         <dl id="stats"></dl>
         <p id="spanInfo" hidden></p>
+        <div id="branch" hidden>
+          <p id="command"></p>
+          <button id="mute">Mute sample</button><button id="save">Save replay</button>
+        </div>
         <button id="open"></button>
         <input type="file" id="file" hidden>
         <p id="status" role="status"></p>
