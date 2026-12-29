@@ -161,6 +161,12 @@ function outline(g,rect,type,selected,ghost=false) {
   g.restore()
 }
 
+export function stageMove(p,a,scale) {
+  const m=p.moves[a.id],f=m?.frames[a.frame-1]
+  return f?{start:1,frame:f.live?1:a.frame<firstActive(m)?0:5,
+    reach:(f.hit[0]+f.hit[2])*scale,handY:Math.round(f.hit[1]+f.hit[3]/2)}:null
+}
+
 export function actionStage(canvas) {
   const background=layer(width,height,skyline)
   const g=canvas.getContext('2d')
@@ -176,8 +182,7 @@ export function actionStage(canvas) {
       const m=p.moves[a.id],f=m?.frames[a.frame-1]
       const dir=a.dir*cam.sign,k=cam.scale
       const x=cam.x(a.x),y=cam.y(a.y)
-      const move=f?{start:1,frame:f.live?1:a.frame<firstActive(m)?0:5,
-        reach:(f.hit[0]+f.hit[2])*k,handY:Math.round(f.hit[1]+f.hit[3]/2)}:null
+      const move=stageMove(p,a,k)
       if(state.held===i&&!contact) {
         const target=pair[1-i]
         move.reach=((target.x-a.x)*a.dir+5)*k

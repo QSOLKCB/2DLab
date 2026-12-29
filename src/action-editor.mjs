@@ -1,3 +1,4 @@
+import {contactView} from './contact-view.mjs'
 import {FixedClock} from '../vendor/time.mjs'
 import {icon} from './icons.mjs'
 import {
@@ -46,6 +47,13 @@ export function actionEditor() {
     last=performance.now()
     icon($('actionPlay'),on?'play':'pause')
     $('actionPlay').setAttribute('aria-label',on?'Play':'Pause')
+  }
+  let inspect
+  $('inspectContacts').onclick=()=>{
+    cancelDrag()
+    pause()
+    inspect??=contactView()
+    inspect({p:project(),id,frame,tick,testing,mirror,baseline})
   }
   function preview(p) {
     const pair=fighters(p)
@@ -478,7 +486,7 @@ export function actionEditor() {
     finally {$('actionOpen').disabled=false}
   }
   function key(e) {
-    if($('actionHelp').open||e.altKey) return
+    if($('actionHelp').open||$('contactLab').open||e.altKey) return
     if(e.code==='Escape'){cancelDrag();return}
     if(e.target.matches('select:not(#inputSide),input[type=number],input[type=text]')) {
       if(e.key==='Enter') e.target.blur()
@@ -506,7 +514,7 @@ export function actionEditor() {
   window.addEventListener('beforeunload',e=>{if(doc.dirty){e.preventDefault();e.returnValue=true}})
   return {
     enter(){active=true;pause();refresh();mode(testing)},
-    leave(){active=false;suspend();$('actionHelp').close()},
+    leave(){active=false;suspend();$('contactLab').close();$('actionHelp').close()},
     key,advance
   }
 }
