@@ -76,6 +76,8 @@ The included escort produced the following outcomes with raids enabled. These co
 
 Use integer ticks 1–360 in nondecreasing order. Orders on the same tick apply in array order. IDs 0–4 are scouts and 5–6 are harvesters. Each list is nonempty and has no duplicate IDs. A destination is a reachable ground cell, mine or base. The index is `y * 23 + x` from zero at the top left. The example targets column 17, row 7 in zero-based coordinates. Up to 512 orders and 64 KiB of UTF-8 JSON are accepted. The reader rejects extra fields. Invalid files leave the active orders intact.
 
+For a headless comparison, pass the saved JSON text or bytes to [SDK replayField](SDK.md#field-command-logs). For example, `replayField(bytes,'individual',13)` returns the friendly positions after 13 ticks, together with delivered ore and navigation counters. Run `bun examples/inspect.mjs copper-strait.field.json` to inspect both planners through the end.
+
 This is a Field Command replay format. Use its `parse` function for logs. It stores intent and the raid setting. It omits derived paths, hidden positions, selection, playback speed and view preferences. For exact replay across releases, keep the corresponding lab build with the log.
 
 Orders that specify a shape save as `qsol.2dlab.field.v2`. In v2 a scout group order may add `"shape":"line"` or `"shape":"wedge"` with at least two scout IDs. All other limits stay the same. V1 exports remain unchanged for ordinary rallies. Keep an R007 or later reader for shaped logs. Reopening starts the next order selector at Rally area and preserves recorded shapes.

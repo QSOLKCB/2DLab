@@ -37,6 +37,12 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R008 · The SDK Refinery
+
+In [SDK examples](examples/sdk/), select **Scene replay**. Skyline Relay opens at sample 14. Mute it, seek to the end and compare the original amber path with the edited blue one. Undo the change or save the branch. The current checkout and its freshly built SDK kit include this fourth example. The earlier v1.0.0 release contains three.
+
+The [replay API](docs/SDK.md#scene-replay) records and branches any of the six original simulations. Open a Field Command log with `bun examples/inspect.mjs copper-strait.field.json` to compare both planners. See the [R008 report](docs/r008/README.md) for measurements, captures and compatibility checks.
+
 ## 2DL-R007 · The Intelligence Upgrade
 
 Try **Line** in [Field Command](docs/FIELD.md#formation-orders), run the example and jump to the first time the planners disagree. Compare [30 seconds of spending](docs/BASE.md#economy-forecast) before handing Aurora to a commander. In [Tactical Command](docs/TACTICAL.md#tactical-advice), preview a ranked order and inspect its score before spending AP.
@@ -71,7 +77,7 @@ Choose **Run example** and turn on **Flow arrows**. Pause at tick 14 and switch 
 
 [Try the SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) · [API guide and format reference](docs/SDK.md) · [Public module](sdk/v1/index.mjs)
 
-**SDK 1.0.0** lets a game or headless tool reuse the six simulations, sprite tools, terrain, combat, lighting, graphics, patterns and directional baker. Open a Turntable ZIP in **Directional atlas** and step through the facings. Change layers to inspect depth and normals at the same pivot. The other examples play a Sprite Workshop project and replay a saved dodge route.
+**SDK 1.0.0** lets a game or headless tool reuse the six simulations, sprite tools, terrain, combat, lighting, graphics, patterns and directional baker. Open a Turntable ZIP in **Directional atlas** and step through the facings. Change layers to inspect depth and normals at the same pivot. The other examples play a Sprite Workshop project, replay a saved dodge route and inspect scene recordings.
 
 ```js
 import {patterns, scenes} from './sdk/v1/index.mjs'
