@@ -43,11 +43,16 @@ The workshop supports one effect per side. Its CPU measurements exclude presenta
 
 History is local to the editing session. Transition masks use four neighbours. Distance labels can overlap at small scales. Zoom in or inspect one tile. Physical devices, other browser engines, GPU presentation and deployed Pages remain unverified.
 
-### Proposed sequence after The Terrain Architect
+### 2DL-R006 · The Pixel Lighting Engine
+
+[Prism Hollow](docs/LIGHTING.md#pixel-lighting-engine) now offers a movable or sweeping lamp, coloured crystal light, normal-based gloss, sprite emission, glow propagation and silhouette shadows. Compare and time both views at a single tick. Inspect or export the field, blockers and glow distance. The [portable SDK](docs/SDK.md#pixel-lighting-engine) exposes the calculations. [R006 evidence](docs/r006/README.md) includes ray checks and disabled-frame comparisons with the merged source.
+
+The optional pass samples sprite coverage on a 128 × 72 grid. Fine details can fall between samples. The scenery does not block rays. Local glow approximates scattering and can cross the silhouette. Physical devices, other browser engines, GPU presentation, heap profiling and deployed Pages remain open.
+
+### Proposed sequence after The Pixel Lighting Engine
 
 | Mission | Proposed scope |
 | --- | --- |
-| 2DL-R006 — The Pixel Lighting Engine | Dynamic 2D lighting, sprite normals, coloured shadows, light propagation, material response, emissive sprites, occlusion and performance comparisons. |
 | 2DL-R007 — The Intelligence Upgrade | Pathfinding, flow fields, tactics, formations and resource management in existing strategy simulations. |
 | 2DL-R008 — The SDK Refinery | Reusable APIs, simulation separation, deterministic replay, portable project validation, documentation, examples and compatibility testing. |
 | 2DL-R009 — The Final Qualification | Complete correctness audit, adversarial testing, performance benchmarks, offline and cross-browser verification and release preparation. |
@@ -60,6 +65,7 @@ History is local to the editing session. Transition masks use four neighbours. D
 | R003 delivered · [Neon Dojo](docs/ACTIONS.md) | Draw the swept path of a fast hitbox between two ticks as a diagnostic. | Compare edge contact, a one-pixel gap, a side switch and a throw. Pin the current rules before experimenting with swept hits. Explain any changed damage or cancel tick. |
 | R005 delivered · [Terrain Workshop](docs/TERRAIN.md#terrain-architect) | Highlight which brush stroke first cut off the exit. Preview the changed reachable area before committing. | Break the Beacon Narrows bridge at (8, 6), undo it and restore the 15-move route. Repeat in both projections and reopen through Level-Edit. |
 | R004 delivered · [Ember Harbour](docs/GRAPHICS.md#particles) | Try a seeded spray layer with a fixed particle limit, using the existing comparison wipe. | Count live and dropped particles and compare render times at the same frame. Rewind to the same spray pattern. With the effect disabled, reproduce the original pixels. |
+| R006 delivered · [Prism Hollow](docs/LIGHTING.md#pixel-lighting-engine) | Compare light fields and animated sprite occlusion. | Rewind the sweep, inspect coloured shadows and time both views. With Radiance off, match the original pixels. |
 
 ### Before sharing a revision
 

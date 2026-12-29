@@ -1,3 +1,4 @@
+import * as light from './radiance.mjs'
 import {layer,random,box,line,wire,fade,oval,glow} from './pixels.mjs'
 import {width,height,floor,contacts,pose,illuminate,applyRamp,rimLight} from './lighting.mjs'
 
@@ -191,10 +192,14 @@ export function hollow() {
   const backdrop=layer(width,height,cavern)
   const tile=layer(1,1,()=>{})
   const pen=tile.getContext('2d')
+  const field=layer(light.width,light.height,()=>{}),brush=field.getContext('2d')
+  const keys=Object.keys(light.defaults)
   return function render(g,source,tick,o,map,measure) {
+    if(o.radiance&&o.swing) o={...o,x:light.lampX(o.x,o.swing,tick)}
     const p=pose(source,tick,o.lift)
     const {size}=p.frame
-    const pixels=new Uint8ClampedArray(p.frame.rgba)
+    let lighting
+    let pixels=new Uint8ClampedArray(p.frame.rgba)
     g.imageSmoothingEnabled=false
     g.drawImage(backdrop,0,0)
     for(let i=0;i<54;i++) {
@@ -202,7 +207,7 @@ export function hollow() {
       box(g,x,y,i%4?1:2,1,i%3?'#c4feff94':'#ffdb78ba')
     }
     // Draw the emitter behind the sprite so it cannot cover the lit surface.
-    if(o.normals) lamp(g,o)
+    if(o.normals&&!o.radiance) lamp(g,o)
     // Only time the enabled passes. Exclude backdrop, uploads, guides and UI.
     function pass(key,fn) {
       if(!o[key]) return
@@ -214,6 +219,20 @@ export function hollow() {
     pass('normals',()=>illuminate(pixels,p,o))
     pass('palette',()=>applyRamp(pixels,o))
     pass('rim',()=>rimLight(pixels,p,o))
+    pass('radiance',()=>{
+      const settings={}
+      for(const key of keys) if(o[key]!==undefined) settings[key]=o[key]
+      settings.swing=0 // Every pass uses the same resolved lamp position.
+      lighting=light.render(p,settings,pixels)
+      pixels=lighting.pixels
+      brush.putImageData(new ImageData(lighting.field,light.width,light.height),0,0)
+      g.save()
+      box(g,0,0,width,height,'#08061e80')
+      g.globalCompositeOperation='screen'
+      g.drawImage(field,0,0,width,height)
+      g.restore()
+      if(o.power) lamp(g,o)
+    })
     pass('shadows',()=>{for(const s of contacts(p,o)) shadow(g,s)})
     if(tile.width!==size) tile.width=tile.height=size
     pen.putImageData(new ImageData(pixels,size,size),0,0)
@@ -225,6 +244,6 @@ export function hollow() {
       g.drawImage(map,0,0)
       g.restore()
     })
-    return {...p,pixels}
+    return {...p,pixels,...lighting}
   }
 }
