@@ -57,15 +57,26 @@ if __name__ == "__main__":
     assert (upstream / "modules/sprite2d/index.js").read_bytes() == (ROOT / "vendor/sprite2d.mjs").read_bytes()
     with serve(upstream) as source, serve(ROOT) as lab, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROME"))
-        foundry, workshop = browser.new_page(), browser.new_page()
-        foundry.goto(f"http://127.0.0.1:{source.server_port}/demos/sprite-foundry/")
-        foundry.wait_for_selector("html[data-lab-ready=sprite-foundry]")
-        workshop.goto(f"http://127.0.0.1:{lab.server_port}/#workshop")
-        workshop.wait_for_selector("#film button")
+
+        def open_pair():
+            foundry, workshop = browser.new_page(), browser.new_page()
+            foundry.goto(f"http://127.0.0.1:{source.server_port}/demos/sprite-foundry/")
+            foundry.wait_for_selector("html[data-lab-ready=sprite-foundry]")
+            workshop.goto(f"http://127.0.0.1:{lab.server_port}/#workshop")
+            workshop.wait_for_selector("#film button")
+            return foundry, workshop
+
+        foundry, workshop = open_pair()
         examples = foundry.locator("#example option").evaluate_all("opts=>opts.map(v=>v.value)")
         assert len(examples) == 7
         for name in examples:
             exchange(foundry, workshop, name)
+            if "--continuous" in sys.argv[2:]:
+                continue
+            # Isolate projects and download lifetimes between round trips.
+            foundry.close()
+            workshop.close()
+            foundry, workshop = open_pair()
         workshop.click("#turnLink")
         workshop.click("#turnSnap")
         workshop.select_option("#turnCount", "16")

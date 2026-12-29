@@ -61,11 +61,12 @@ The optional pass samples sprite coverage on a 128 × 72 grid. Fine details can 
 
 Replay v1 uses fixed settings for up to 2,400 samples. Mid-run setting changes, cross-revision migrations, physical touch, GPU and heap measurements, other browser engines and deployed Pages remain open. The current source retains the SDK v1 version constant. Use the matching build for playback.
 
-### Proposed sequence after The SDK Refinery
+### 2DL-R009 · The Final Qualification
 
-| Mission | Proposed scope |
-| --- | --- |
-| 2DL-R009 — The Final Qualification | Complete correctness audit, adversarial testing, performance benchmarks, offline and cross-browser verification and release preparation. |
+The [qualification report](docs/r009/README.md) records the automated checks for R001–R008, timing and heap observations, and an [offline candidate builder](tools/candidate.py). A control that loses pointer capture now discards its unsampled press. All six recordings matched through six simulated display rates. Chromium, Firefox and WebKit exercised the project path, the extracted candidate and SDK examples. The deployed Chromium run covered merged main before R009.
+
+These results update the browser gaps in the earlier mission notes only for the tested paths. Physical multitouch and keyboard interruption, Safari on Apple hardware, GPU presentation, allocation profiling, long-running memory behaviour and post-merge Pages verification remain open. The Sprite Foundry exchange passed in isolated sessions. A repeated download timeout in the shared-session test remains under investigation. Release approval, versioning and publication are separate decisions.
+
 
 ### Next · Improve the tools that feed the scenes
 

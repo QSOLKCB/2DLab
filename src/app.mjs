@@ -368,12 +368,11 @@ function touchKeys() {
     el.onpointerup=e=>{
       if(pending.delete(e.pointerId)) pressed.add(code)
     }
-    el.onpointercancel=e=>{
+    el.onpointercancel=el.onlostpointercapture=e=>{
       held.delete(e.pointerId)
       pending.delete(e.pointerId)
       el.classList.remove('down')
     }
-    el.onlostpointercapture=e=>{held.delete(e.pointerId);el.classList.remove('down')}
     el.onclick=e=>{if(e.detail===0) pressed.add(code)}
     $('touch').append(el)
   }
