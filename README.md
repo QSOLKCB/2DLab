@@ -142,6 +142,8 @@ Use **New** for a blank island or Level-Edit’s Cinder Exchange. **Open** reads
 
 Give the Relay Courier a new running pose. Pick a frame, press **D** to duplicate it and draw against the cyan and pink onion skins. Change the duration, swap two colours across the loop and choose **Play in Skyline** to try it on the rooftops. The movement and collision rules stay the same.
 
+**[The Animation Foundry](docs/WORKSHOP.md#animation-foundry)** adds first and last tick controls, one-pixel alignment, a shared foot line on the timeline and adjustable sheet packing. Assign optional idle, rising and falling poses in **Skyline poses** to compare them with the timed loop in **Inspect jump**.
+
 You can also start with a blank grid, the Starwake Scout, seven seeded generators or a VANILLAJS Sprite Foundry project. **Save project** downloads an editable `.sprite.json` file. Save before closing the tab. The frame and sheet PNGs and companion atlas JSON are for use in games.
 
 ## 2DL-001 · First light

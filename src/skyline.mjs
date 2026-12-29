@@ -181,7 +181,7 @@ export function skyline(g,s,o,t,drawCourier=courier) {
     if(o.guides) frame(g,x-13,y-5,26,36,sun)
   })
   if(s.grounded) oval(g,s.x,s.y+1,9,1,ink)
-  drawCourier(g,s.x,s.y,t,s.dir,Math.abs(s.vx)>.2,!s.grounded)
+  drawCourier(g,s.x,s.y,t,s.dir,Math.abs(s.vx)>.2,!s.grounded,s)
   if(o.guides) {
     frame(g,s.x-4,s.y-24,8,24,cyan)
     line(g,s.x,s.y,s.x+s.vx*9,s.y+s.vy*5,mint)

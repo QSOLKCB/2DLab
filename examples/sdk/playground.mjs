@@ -40,6 +40,7 @@ function setup(next) {
   asset=next
   const facing=mode==='facing',sprite=mode==='sprite'
   $('layers').hidden=!facing
+  $('spanInfo').hidden=!sprite
   $('layer').replaceChildren(...Object.keys(next.sheets??{}).map(id=>new Option(id==='normal'?'Normals':id==='colour'?'Colour':'Depth',id)))
   total=facing?360:sprite?asset.duration:patterns.duration+1
   rate=facing?20:sprite?1000:patterns.hz
@@ -116,7 +117,7 @@ function draw() {
       const above=192*frame.pivot.y/frame.height
       y=Math.round(Math.max(above+8,Math.min(160,above+88)))
     }
-    if(guide) {
+    if(guide&&mode==='facing') {
       ctx.strokeStyle='#b5ddff50'
       ctx.beginPath()
       ctx.ellipse(x,y,121,56,0,0,Math.PI*2)
@@ -132,7 +133,11 @@ function draw() {
       const frame=drawFacing(ctx,atlas,asset.sheets[$('layer').value],time,x,y)
       values(frame.angle+'°',atlas.frames.length,frame.pivot.x+', '+frame.pivot.y,sheet)
     } else {
-      const frame=drawAnimation(ctx,atlas,asset.sheet,t,x,y)
+      const {pivot,spans}=asset.sequence
+      y=64+Math.round(pivot.y*160/atlas.frames[0].height)
+      const frame=drawAnimation(ctx,atlas,asset.sheet,t,x,y,pivot,guide)
+      const {first,last}=spans[frame.index]
+      $('spanInfo').textContent='Ticks '+first+'–'+last+' · Pivot '+pivot.x+', '+pivot.y
       values((frame.index+1)+' / '+atlas.frames.length,frame.durationMs+' ms',total+' ms',sheet)
     }
     if(guide) {

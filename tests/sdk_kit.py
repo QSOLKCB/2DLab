@@ -34,6 +34,14 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     """)
     assert info == [version, 1]
     assert run("-e", """
+      import {sprites,animationFrame} from './sdk/v1/index.mjs'
+      const sprite=sprites.setDuration(sprites.setDuration(sprites.sample('courier'),0,217),3,41)
+      const seq=sprites.sequence(sprite)
+      const {metadata}=sprites.atlas(sprite,{columns:3,padding:2})
+      console.log(JSON.stringify(seq.spans.every(s=>[s.first,s.last].every(t=>
+        seq.sample(t).index===s.index && animationFrame(metadata,t*1000/60).index===s.index))))
+    """) is True
+    assert run("-e", """
       import {relay,sprites} from "./sdk/v1/index.mjs"
       const row=relay.replay([{dx:0,a:true,grace:0,buffer:0}])[0]
       console.log(JSON.stringify([row.accepted,sprites.timing(sprites.sample("courier")).inspect(0).elapsed]))

@@ -33,7 +33,7 @@ A drag counts as one edit. The last 32 edits can be undone, including **New** an
 | --- | --- |
 | **Save project** · `.sprite.json` | Editable `qsol.vanillajs.sprite.v1` with name, licence, recipe, RGBA palette, frame durations and indexed pixels. Use **Open** here or import in VANILLAJS Sprite Foundry. |
 | **Frame PNG** | Selected frame at source resolution with transparency. |
-| **Sheet PNG** | Frames in timeline order, up to four per row with one transparent pixel of padding around each frame. |
+| **Sheet PNG** | Frames in timeline order. Defaults to four columns with one transparent pixel of padding. Choose 1–16 columns and 0–8 px padding. |
 | **Atlas JSON** | Matching `qsol.vanillajs.sprite-atlas.v1` rectangles, durations, bounds and masks. Alpha values of 128 and above count as solid in the masks. |
 
 Use the project for editing. The PNGs and atlas omit editor guides. **Open** validates the file before replacing your work. V1 accepts 8, 16, 32 or 64 pixels per side, 1–16 frames, 40–2,000 ms per frame and 2–16 palette entries. The UTF-8 project limit is 256 KiB.
@@ -50,6 +50,15 @@ The test runs both editors on loopback. It exports all seven Sprite Foundry exam
 
 ## Compare timing in Skyline
 
-The preview shows milliseconds elapsed and left in the visible cel. **Foot line & body** overlays the common baseline and the 8 × 24 Skyline guide on the preview only. Foot y is measured in source pixels. Use the existing onion skin on the drawing grid to compare adjacent poses. Pause and select a thumbnail to start at its first millisecond.
+The preview shows milliseconds elapsed and left in the visible cel. **Foot line & body** overlays the common baseline and the 8 × 24 Skyline guide on the preview and the common foot line on the timeline. Foot y is measured in source pixels. Use the existing onion skin on the drawing grid to compare adjacent poses. Pause and select a thumbnail to start at its first millisecond.
 
 Choose **Play in Skyline**, then **Inspect jump**. The **40 vs 160 ms holds** comparison temporarily gives every cel the indicated duration. Both sides use the same movement log and show the next landing. A single-cel project cannot show a differing cel. The original holds and Sprite v1 file remain unchanged. Return to the paused game or choose **Edit sprite** after closing the comparison.
+
+## Animation Foundry
+
+1. Set the first hold to 217 ms and the fourth to 41 ms. The strip below the thumbnails shows relative duration. Drag the slider or use arrow keys for millisecond selection. **First tick** and **Last tick** pause at the selected cel's first and last 60 Hz samples in the first loop. T0 is time zero. Playback resumes from the displayed time.
+2. Turn on **Foot line & body**. Onion opacity affects the drawing grid and thumbnails. The white mark is the horizontal centre. All poses share the lowest visible row boundary. Shifting the lowest pose can move that line for the whole loop. **Shift pose** moves one source pixel per edit and refuses to crop any nonzero index, even transparent ink. **Copy hold to all** uses the selected frame's duration. Both operations support undo and redo.
+3. Expand **Skyline poses**. Set Rise to 4 and Fall to 6, then **Play in Skyline → Inspect jump** before moving. At tick 33 the accepted jump uses cel 4 while the falling runner uses cel 6. Idle applies when grounded at rest. Running uses the global loop. The independent 40 vs 160 ms comparison deliberately uses timed loops without overrides.
+4. **Save project** preserves the Sprite v1 project. Pose choices are tab-local and follow one-based slots when you reorder. New and Open clear them. Deleting the last available slot clears a choice outside the new range. Export packing controls also stay outside the project. Keep them unchanged between Sheet PNG and Atlas JSON. Columns are capped by frame count. Sheet and atlas downloads are disabled above 1024 px on either side. Use four columns or zero padding to fit. The SDK animation example accepts the editable project.
+
+[Verification and captures](r002/README.md)

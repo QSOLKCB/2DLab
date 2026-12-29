@@ -178,3 +178,17 @@ export function neighbours(index,count) {
   const prev=(index+count-1)%count
   return count===2?[prev]:[prev,(index+1)%count]
 }
+
+// Reject lossy moves, including hidden colour indices in transparent pixels.
+export function nudge(p,index,dx,dy) {
+  const size=p.recipe.size,pixels=Array(size*size).fill(0)
+  if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.abs(dx)+Math.abs(dy)!==1)
+    throw new RangeError('Move one pixel at a time')
+  p.frames[index].pixels.forEach((slot,i)=>{
+    if(!slot) return
+    const x=i%size+dx,y=Math.floor(i/size)+dy
+    if(x<0||x>=size||y<0||y>=size) throw new RangeError('Move would crop the pose')
+    pixels[y*size+x]=slot
+  })
+  return withPixels(p,index,pixels)
+}

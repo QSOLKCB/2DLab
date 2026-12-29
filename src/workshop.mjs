@@ -3,9 +3,9 @@ import {
   setSpriteDuration,setSpritePalette,buildSpriteAtlas
 } from '../vendor/sprite2d.mjs'
 import {
-  editor,newSprite,sampleSprite,schemes,hex,rgb,recolour,swap,flipPixels,withPixels
+  editor,newSprite,sampleSprite,schemes,hex,rgb,recolour,swap,nudge,flipPixels,withPixels
 } from './sprites.mjs'
-import {animation,bitmap,paintBoard,preview} from './sprite-view.mjs'
+import {animation,bitmap,paintBoard,preview,thumbnail} from './sprite-view.mjs'
 import {drawing} from './sprite-input.mjs'
 import {icon} from './icons.mjs'
 
@@ -22,7 +22,34 @@ function save(filename,blob) {
 export function workshop(tryInGame) {
   const model=editor()
   let clip,visible=false,playing=true,origin=0,shown=-1,selected=9,swapping=false
-  let importing=false
+  let importing=false,position=0
+  const phases=['idle','rise','fall']
+  const scrub=$('celScrub')
+  const opacity=()=>$('onion').checked?Number($('opacity').value)/100:0
+  function thumbnails() {
+    for(const [i,button] of Array.from($('film').children).entries())
+      thumbnail(button.firstChild,clip,i,opacity(),$('footGuide').checked)
+  }
+  function clearPoses() {
+    for(const phase of phases) $(phase+'Pose').value=''
+  }
+  function packing() {
+    return {columns:Number($('sheetColumns').value),padding:Number($('sheetPad').value)}
+  }
+  function sheetSize() {
+    const {columns,padding}=packing(),count=model.project.frames.length
+    const stride=model.project.recipe.size+2*padding
+    const width=Math.min(count,columns)*stride,height=Math.ceil(count/columns)*stride
+    const oversized=width>1024||height>1024
+    $('sheetPNG').disabled=$('atlasJSON').disabled=oversized
+    $('sheetSize').textContent=width+' × '+height+' px'+(oversized?
+      ' · Limit 1024 px per side. Use 4 columns or zero padding.':'')
+  }
+  for(const [key,min,max,value] of [['sheetColumns',1,16,4],['sheetPad',0,8,1]]) {
+    for(let i=min;i<=max;i++) $(key).append(new Option(i,i))
+    $(key).value=value
+    $(key).onchange=sheetSize
+  }
   const pen=drawing(model,{colour:()=>selected,pick,change,repaint})
   const palette=()=>model.project.recipe.palette
 
@@ -35,25 +62,31 @@ export function workshop(tryInGame) {
     }
   }
   function repaint(draft) {
-    paintBoard($('pixels'),model.project,model.frame,clip,draft,
-      $('onion').checked?Number($('opacity').value)/100:0)
+    paintBoard($('pixels'),model.project,model.frame,clip,draft,opacity())
   }
   function show(index) {
     const buttons=$('film').children
     buttons[shown]?.classList.remove('playing')
+    const bars=$('holds').children
+    bars[shown]?.classList.remove('current')
+    bars[index].classList.add('current')
     shown=index
     buttons[index].classList.toggle('playing',playing)
     $('playhead').textContent=pad(index+1)+' / '+pad(buttons.length)
     preview($('preview'),clip,index,$('backdrop').value==='skyline',$('footGuide').checked)
   }
-  function readTime(ms) {
+  function readTime(ms,tick) {
+    position=ms%clip.clock.total
+    scrub.value=Math.floor(position)
+    scrub.setAttribute('aria-valuetext',Number(position.toFixed(2))+' milliseconds')
+    scrub.style.setProperty('--fill',position/clip.clock.total*100+'%')
+    $('sampleTime').textContent=(tick===undefined?'':'Tick '+tick+' · ')+Number(position.toFixed(2))+' ms'
     const {index,elapsed,remaining}=clip.clock.inspect(ms)
     $('celTime').textContent=Math.floor(elapsed)+' ms in · '+Math.ceil(remaining)+' ms left · foot y '+clip.baseline
     return index
   }
   function startAt(index) {
-    const preceding=model.project.frames.slice(0,index)
-    const ms=preceding.reduce((n,f)=>n+f.durationMs,0)
+    const ms=clip.spans[index].start
     origin=performance.now()-ms
     readTime(ms)
     show(index)
@@ -62,8 +95,8 @@ export function workshop(tryInGame) {
     playing=on
     icon($('animate'),on?'pause':'play')
     $('animate').setAttribute('aria-label',on?'Pause animation':'Play animation')
-    if(on) startAt(shown)
-    else show(shown)
+    if(on) origin=performance.now()-position
+    show(shown)
   }
   function advance(now) {
     if(!playing || !visible) return
@@ -71,13 +104,31 @@ export function workshop(tryInGame) {
     if(index!==shown) show(index)
   }
   $('animate').onclick=()=>playback(!playing)
-  $('footGuide').onchange=()=>show(shown)
+  function seek(ms,tick) {
+    if(playing) playback(false)
+    pen.cancel()
+    const index=clip.clock.at(ms)
+    if(index!==model.frame) {
+      model.select(index)
+      timeline(false)
+      repaint()
+    }
+    show(readTime(ms,tick))
+  }
+  scrub.oninput=()=>seek(scrub.valueAsNumber)
+  for(const edge of ['first','last']) $(edge+'CelTick').onclick=()=>{
+    const tick=clip.spans[model.frame][edge]
+    seek(tick*1000/60,tick)
+  }
+  $('footGuide').onchange=()=>{show(shown);thumbnails()}
   $('backdrop').onchange=()=>show(shown)
   $('onion').onchange=()=>{
     $('opacity').disabled=!$('onion').checked
+    thumbnails()
     repaint()
   }
   $('opacity').oninput=()=>{
+    thumbnails()
     $('opacity').style.setProperty('--fill',(($('opacity').value-10)/80)*100+'%')
     repaint()
   }
@@ -87,11 +138,26 @@ export function workshop(tryInGame) {
   }
   $('paper').classList.add('grid')
 
-  function timeline() {
+  function timeline(rebuild=true) {
     const {project,frame}=model, count=project.frames.length
     const strip=$('film')
     const scroll=strip.scrollLeft
-    $('countTag').textContent=count+(count===1?' frame':' frames')+' · '+clip.clock.total+' ms'
+    if(rebuild) {
+      scrub.max=clip.clock.total-1
+      sheetSize()
+      $('holds').replaceChildren(...project.frames.map(f=>{
+        const bar=document.createElement('i')
+        bar.style.flex=f.durationMs
+        return bar
+      }))
+      for(const phase of phases) {
+        const field=$(phase+'Pose'),value=field.value
+        if(field.options.length===count+1) continue
+        field.replaceChildren(new Option('Loop',''),...clip.spans.map(s=>new Option(s.index+1,s.index)))
+        field.value=Number(value)<count?value:''
+      }
+      $('countTag').textContent=count+(count===1?' frame':' frames')+' · '+clip.clock.total+' ms'
+    }
     $('duration').value=project.frames[frame].durationMs
     $('earlier').disabled=frame===0
     $('later').disabled=frame===count-1
@@ -106,18 +172,22 @@ export function workshop(tryInGame) {
         button.onclick=()=>{
           pen.cancel()
           model.select(i)
-          timeline()
+          timeline(false)
           repaint()
         }
         strip.append(button)
       }
-      button.setAttribute('aria-label','Frame '+(i+1)+', '+f.durationMs+' milliseconds')
       button.setAttribute('aria-pressed',String(i===frame))
-      clip.frames[i].className='checker'
+      if(!rebuild) return
+      const {first,last}=clip.spans[i]
+      button.setAttribute('aria-label','Frame '+(i+1)+', '+f.durationMs+' milliseconds, ticks '+first+' to '+last)
+      const thumb=document.createElement('canvas')
+      thumb.className='checker'
       const info=document.createElement('span')
-      info.textContent=pad(i+1)+' · '+f.durationMs
-      button.replaceChildren(clip.frames[i],info)
+      info.textContent=pad(i+1)+' · '+f.durationMs+'ms\nT'+first+'–'+last
+      button.replaceChildren(thumb,info)
     })
+    if(rebuild) thumbnails()
     strip.scrollLeft=scroll
     const current=strip.children[frame].getBoundingClientRect(), view=strip.getBoundingClientRect()
     if(current.left<view.left) strip.scrollLeft+=current.left-view.left-10
@@ -216,6 +286,13 @@ export function workshop(tryInGame) {
       status(error.message,true)
     }
   }
+  for(const button of document.querySelectorAll('[data-nudge]')) button.onclick=()=>change(()=>{
+    model.commit(nudge(model.project,model.frame,...button.dataset.nudge.split(',').map(Number)))
+  })
+  $('matchDuration').onclick=()=>change(()=>{
+    const p=model.project,durationMs=p.frames[model.frame].durationMs
+    model.commit({...p,frames:p.frames.map(f=>({...f,durationMs}))})
+  })
   $('undo').onclick=()=>change(model.undo)
   $('redo').onclick=()=>change(model.redo)
   $('addFrame').onclick=()=>change(()=>model.insert(true))
@@ -244,6 +321,7 @@ export function workshop(tryInGame) {
       const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
       if(initial!==model.project || pen.active || !visible) throw new Error('Project changed. Open the file again.')
       model.open(raw)
+      clearPoses()
       refresh()
       pen.layout()
       status('Opened VANILLAJS sprite project.')
@@ -274,6 +352,7 @@ export function workshop(tryInGame) {
         symmetry:kind!=='blank' && $('symmetry').checked,license:'OWNER-LOCAL-ONLY'
       })
       model.commit(next,0)
+      clearPoses()
       selected=kind==='courier'?9:5
       pen.choose('pencil')
       $('newSprite').close()
@@ -300,11 +379,18 @@ export function workshop(tryInGame) {
   }
   $('framePNG').onclick=()=>png(clip.frames[model.frame],'-frame-'+(model.frame+1)+'.png')
   $('sheetPNG').onclick=()=>{
-    const {metadata,rgba}=buildSpriteAtlas(model.project)
+    const {metadata,rgba}=buildSpriteAtlas(model.project,packing())
     png(bitmap(metadata.width,metadata.height,rgba),'-sheet.png')
   }
-  $('atlasJSON').onclick=()=>json('-atlas.json',JSON.stringify(buildSpriteAtlas(model.project).metadata)+'\n')
-  $('trySprite').onclick=()=>tryInGame(clip,model.project.name)
+  $('atlasJSON').onclick=()=>json('-atlas.json',JSON.stringify(buildSpriteAtlas(model.project,packing()).metadata)+'\n')
+  $('trySprite').onclick=()=>{
+    const poses={}
+    for(const phase of phases) {
+      const value=$(phase+'Pose').value
+      if(value!=='') poses[phase]=Number(value)
+    }
+    tryInGame(animation(model.project,poses),model.project.name)
+  }
 
   function key(e) {
     if(document.querySelector('dialog[open]') || e.altKey) return

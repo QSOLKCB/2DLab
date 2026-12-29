@@ -202,3 +202,26 @@ dialog .bar {padding:0;border-bottom:1px solid var(--line);margin-bottom:15px}
   #workshop .tools button {width:33px}
   #opacity {width:66px}
 }
+
+/* A proportional exposure strip keeps even a long hold visible on narrow screens. */
+.exposure {padding:0 16px 12px;border-top:1px solid var(--line)}
+#holds {display:flex;gap:1px;height:9px;margin-top:14px;border-radius:3px;overflow:hidden}
+#holds i {background:#555174}
+#holds i:nth-child(even) {background:#8075b1}
+#holds i.current {background:var(--lime)}
+#celScrub {margin:2px 0 0}
+.timingRow {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px}
+.timingRow button {padding:0 8px;background:#2d2e3e}
+#sampleTime,#sheetSize {font:12px var(--mono);color:var(--lime)}
+#statePoses {border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+#statePoses p {font-size:13px;color:var(--soft);margin:5px 0}
+#statePoses summary {min-height:32px}
+#packing {margin:12px 16px 0}
+#packing label,#statePoses label {gap:5px;font-size:13px}
+#workshop .cel span {white-space:pre;font-size:10px;line-height:1.5}
+#workshop .cel canvas {width:100%;image-rendering:pixelated}
+#workshop .cel {flex-basis:81px}
+@media(max-width:540px) {
+  .exposure {padding:0 9px 10px}
+  #sampleTime {flex-basis:100%}
+}

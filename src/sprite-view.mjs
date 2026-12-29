@@ -1,7 +1,8 @@
 import {layer} from './pixels.mjs'
 import {skyline} from './skyline.mjs'
 import {platform} from './platform.mjs'
-import {neighbours,timing,footLine} from './sprites.mjs'
+import {sequence} from './sequence.mjs'
+import {neighbours} from './sprites.mjs'
 
 // Canvas is a view of the indexed document. Never reconstruct source data
 // with getImageData, which can lose hidden RGB values in translucent colours.
@@ -25,12 +26,14 @@ function cell(p,pixels,tint) {
   })
 }
 
-export function animation(project) {
+export function animation(project,poses) {
   const {size}=project.recipe
   const frames=project.frames.map(f=>cell(project,f.pixels))
-  const clock=timing(project)
+  const {clock,pivot,spans,sample}=sequence(project,poses)
   // One baseline across the whole cycle avoids jitter between poses.
-  const baseline=footLine(project)
+  const baseline=pivot.y
+  const tints=[[89,227,255],[255,121,168]],ghosts=[[],[]]
+  const ghost=(j,i)=>ghosts[i][j]??=cell(project,project.frames[j].pixels,tints[i])
   function paint(g,x,y,index,dir=1) {
     g.save()
     g.translate(Math.round(x),Math.round(y))
@@ -40,8 +43,8 @@ export function animation(project) {
     g.restore()
   }
   return {
-    frames,clock,paint,project,baseline,
-    courier(g,x,y,t,dir) {paint(g,x,y,clock.at(t*1000/60),dir)}
+    frames,clock,paint,ghost,project,baseline,spans,sample,
+    courier(g,x,y,t,dir,walk,jump,body) {paint(g,x,y,sample(t,body).index,dir)}
   }
 }
 
@@ -71,12 +74,35 @@ export function paintBoard(canvas,project,index,clip,draft,opacity) {
   const g=canvas.getContext('2d')
   g.clearRect(0,0,size,size)
   if(opacity>0) {
-    const tints=[[89,227,255],[255,121,168]]
     g.globalAlpha=opacity
     neighbours(index,project.frames.length).forEach((j,i)=>{
-      g.drawImage(cell(project,project.frames[j].pixels,tints[i]),0,0)
+      g.drawImage(clip.ghost(j,i),0,0)
     })
     g.globalAlpha=1
   }
   g.drawImage(draft?cell(project,draft):clip.frames[index],0,0)
+}
+
+// Extra margin keeps an anchor on the last row visible without shifting the art.
+export function thumbnail(canvas,clip,index,opacity,guide) {
+  const size=clip.project.recipe.size
+  canvas.width=canvas.height=size*4+8
+  const g=canvas.getContext('2d')
+  g.imageSmoothingEnabled=false
+  g.translate(4,4)
+  if(opacity) {
+    g.globalAlpha=opacity
+    neighbours(index,clip.frames.length).forEach((j,i)=>{
+      g.drawImage(clip.ghost(j,i),0,0,size*4,size*4)
+    })
+    g.globalAlpha=1
+  }
+  g.drawImage(clip.frames[index],0,0,size*4,size*4)
+  if(guide) {
+    const y=clip.baseline*4
+    g.fillStyle='#c2fa79'
+    g.fillRect(-4,y,size*4+8,Math.ceil(size/12))
+    g.fillStyle='white'
+    g.fillRect(size*2-2,y-4,4,8)
+  }
 }
