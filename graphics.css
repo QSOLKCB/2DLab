@@ -116,9 +116,12 @@
   :is(#graphics,#lighting,#patterns,#turntable) .work-title h1 {font-size:21px}
 }
 
-#graphics .experiments {grid-template-columns:repeat(8,minmax(0,1fr))}
-@media(min-width:661px) and (max-width:1000px) {#graphics .experiments {grid-template-columns:repeat(4,minmax(0,1fr))}}
-#renderBench output,#rigInfo,#particleBench output {display:block;padding:0 16px 14px;font:12px/1.65 var(--mono);white-space:pre-wrap;color:#d8d7e5}
-@media(max-width:540px) {
-  #graphics .experiments {grid-template-columns:repeat(4,minmax(0,1fr))}
+#graphics .experiments {grid-template-columns:repeat(9,minmax(0,1fr))}
+@media(min-width:661px) and (max-width:1140px) {#graphics .experiments {grid-template-columns:repeat(3,minmax(0,1fr))}}
+#mixInfo,#renderBench output,#rigInfo,#particleBench output {display:block;padding:0 16px 14px;font:12px/1.65 var(--mono);white-space:pre-wrap;color:#d8d7e5}
+@media(max-width:660px) {
+  #graphics .experiments {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+#mixBench .bar {flex-wrap:wrap;gap:6px}
+#graphics #mixBench button {padding:0 9px;background:#303041}
+#graphics #mixBench #mixStorm {background:var(--lime);color:#132206}

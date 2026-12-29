@@ -10,7 +10,7 @@ PR #23 completed the R009 automated qualification work. The [physical checks and
 | 2DL-R011 · The Animation Director | Animation graphs, transitions, skeletal animation and inverse kinematics | [Implemented for timed graphs and two-link rigs](docs/r011/README.md) in the Sprite Workshop and SDK |
 | 2DL-R012 · The World Builder | Layered terrain, procedural generation and advanced map editing | [Implemented for two layers, seeded islands and rectangular stamps](docs/r012/README.md) in the Terrain Workshop and SDK |
 | 2DL-R013 · The Rendering Engine | GPU acceleration, batching, shaders and rendering comparisons | [Implemented for the Ember Harbour pier](docs/r013/README.md) with WebGL 2 instancing and a Canvas reference |
-| 2DL-R014 · The Effects Foundry | Composable particles, weather, fluids and destruction | Proposed |
+| 2DL-R014 · The Effects Foundry | Composable particles, weather, fluids and destruction | [Implemented in Ember Harbour and the SDK](docs/r014/README.md) for two emitters, rain, snow, surface waves and a breakable crate |
 | 2DL-R015 · The Artificial Intelligence Engine | Cooperative navigation, behaviour trees and tactical planning | Proposed |
 | 2DL-R016 · The Sound Engine | Spatial audio, procedural effects and deterministic sound events | Proposed |
 | 2DL-R017 · The SDK Evolution | Unified reusable engine architecture and portable tooling | Proposed |
@@ -23,6 +23,8 @@ R011 exposes four editable poses in the workshop and up to 32 through the SDK. C
 R012 keeps editable layers in a separate world file. Terrain v1 and Level-Edit receive a merged map. Arbitrary layer stacks, larger maps, physical touch and native Safari qualification remain open.
 
 R013 can submit all 384 pier tiles in one WebGL 2 draw. The rest of the scene stays on Canvas. Physical GPU timings, display latency, native Safari, physical touch and deployed Pages checks remain open. The measured SwiftShader path was slower than Canvas with readback.
+
+R014 simulates a one-dimensional water surface. Weather and crate fragments land on a fixed plane. Volume flow, buoyancy, arbitrary fracture, physical touch, GPU timing, native Safari and deployed Pages verification remain open.
 
 ## The refinement phase · After v1.0.0
 
@@ -59,7 +61,7 @@ The editor and games retain their original collision rules. Swept contact resolu
 
 [Ember Harbour](docs/GRAPHICS.md#particles) now offers seeded spray, sparks, smoke, rain, dust, trails and explosions. Pin one view, edit the other, rewind, inspect pool occupancy and dropped requests, then measure both at one tick. The [SDK](docs/SDK.md#particle-engine--particles) provides bounded, seekable emitters. [Evidence and captures](docs/r004/README.md) include the disabled renderer comparison against the merged R003 source.
 
-The workshop supports one effect per side. Its CPU measurements exclude presentation and continuous playback costs. Physical touch and GPU measurements, heap profiling, Firefox, Safari and the deployed Pages URL still need qualification. JSON exports record measurements only. Gameplay and project formats are unchanged.
+R004 supported one effect per side. R014 adds a second emitter and separate weather. Its CPU measurements exclude presentation and continuous playback costs. Physical touch and GPU measurements, heap profiling, Firefox, Safari and the deployed Pages URL still need qualification. JSON exports record measurements only. Gameplay and project formats are unchanged.
 
 ### 2DL-R005 · The Terrain Architect
 

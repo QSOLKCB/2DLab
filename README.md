@@ -37,6 +37,12 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R014 · The Effects Foundry
+
+Open **Graphics Workshop → Effects**, select **Pin A** and try **Storm**. Step across **Break tick** to watch the crate split and the fragments send waves across Ember Harbour. Mix two timed emitters with rain or snow, compare the surface traces, then save the mix and playhead as JSON.
+
+[Workshop guide](docs/GRAPHICS.md#effects) · [SDK](docs/SDK.md#effects-foundry--effects) · [Measurements and captures](docs/r014/README.md)
+
 ## 2DL-R013 · The Rendering Engine
 
 Open **Graphics Workshop → Renderer**. Pause, pin the Canvas tilemap as A, then choose **WebGL 2** for B. Set **Tiles per draw** to 384 and select **Check B** to compare the complete frame with Canvas. Try **Lagoon** to see the shader on the pier. Canvas remains the default and fallback.
@@ -251,6 +257,7 @@ CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python te
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/director_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/world_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/renderer_browser.py
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/effects_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/architect_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/radiance_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/intelligence_browser.py

@@ -40,6 +40,14 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
       const data=renderer.plan(graphics.pierMap(),64,16,16,64)
       console.log(JSON.stringify([data.instances.byteLength,data.batches.at(-1)]))
     """) == [2304, {"offset": 1920, "count": 64}]
+    mix = run("-e", """
+      import {effects} from './sdk/v1/index.mjs'
+      const settings={...effects.defaults,weather:'rain',smash:true,ripples:true}
+      console.log(JSON.stringify({format:effects.format,frame:124,settings}))
+    """)
+    Path(tmp, "mix.json").write_text(json.dumps(mix))
+    sample = run("examples/inspect.mjs", "mix.json")
+    assert sample["kind"] == "effects" and sample["drops"] == 112 and sample["fragments"] == 16
     island = run("-e", """
       import {world} from './sdk/v1/index.mjs'
       console.log(JSON.stringify(world.generate({seed:42,sea:48,forest:40})))
@@ -144,7 +152,7 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     assert run("examples/inspect.mjs", "route.json")["ticks"] == 600
     assert "error" in run("examples/inspect.mjs", "NOTICE", success=False)
     examples = re.findall(r"```js\n(.*?)```", kit.read("docs/SDK.md").decode(), re.S)
-    assert len(examples) == 8
+    assert len(examples) == 9
     for source in examples:
         subprocess.run(["bun", "-e", source], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
     print(f"Verified {len(names)} kit files, headless consumer and local inspector.")

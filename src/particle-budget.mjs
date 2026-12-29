@@ -19,6 +19,7 @@ export function particleBudget(root) {
   function stats({settings,times,state}) {
     const sorted=times.slice().sort((a,b)=>a-b)
     return {settings,live:state?.live??0,dropped:state?.dropped??0,droppedTotal:state?.droppedTotal??0,
+      weatherCount:state?.drops?.length??0,fragments:state?.fragments?.length??0,
       median:(sorted[29]+sorted[30])/2,p95:sorted[56],worst:sorted[59],samples:times}
   }
   function measure(scene,frame,a,b) {
@@ -46,7 +47,8 @@ export function particleBudget(root) {
         threads:navigator.hardwareConcurrency,sprite:document.getElementById('actorSource').textContent.trim(),
         map:document.getElementById('coastSource').textContent.trim(),A:stats(A),B:stats(B)}
       const fmt=n=>n===0?'unresolved':n.toFixed(2)
-      const row=(label,s)=>label+' '+s.settings.effect+'   '+[s.median,s.p95,s.worst].map(fmt).join(' / ')+' ms'
+      const row=(label,s)=>label+' '+[s.settings.effect,s.settings.second,s.settings.weather]
+        .filter((v,i)=>!i||v&&v!=='off'&&v!=='clear').join('+')+'   '+[s.median,s.p95,s.worst].map(fmt).join(' / ')+' ms'
       output.textContent=['CPU median / p95 / worst · 60 pairs · 16.67 ms per tick',
         row('A',report.A),row('B',report.B)].join('\n')
       save.disabled=false
