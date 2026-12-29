@@ -119,3 +119,15 @@
   #lighting .file-buttons svg {display:none}
   #lighting .mission {font-size:10px}
 }
+
+#lighting .experiments {grid-template-columns:repeat(6,minmax(0,1fr))}
+#lightField {display:flex;align-items:center;gap:16px;padding:14px 16px;flex-wrap:wrap}
+#fieldMap {width:min(100%,256px);image-rendering:pixelated;border-radius:5px}
+#lightField .bar {padding:0;gap:12px;flex-wrap:wrap}
+#lightField select {min-width:0}
+#lightField output {display:block;font:12px/1.65 var(--mono);color:#d8d7e5;margin-top:8px}
+#timeNote {white-space:pre-line;font-variant-numeric:tabular-nums}
+@media(max-width:540px) {
+  #lighting .experiments {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #fieldMap {width:100%}
+}

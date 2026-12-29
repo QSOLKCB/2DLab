@@ -1,11 +1,14 @@
+import {defaults as fieldDefaults} from './radiance.mjs'
 import {FixedClock} from '../vendor/time.mjs'
 import {icon} from './icons.mjs'
 import {layer,glow} from './pixels.mjs'
 import {sampleSprite} from './sprites.mjs'
 import {miner} from './miner.mjs'
 import {hollow,paintedMap} from './hollow.mjs'
-import {defaults,width,height,loopTicks,mod,clamp,workshopFrames,ramps,passes} from './lighting.mjs'
+import {defaults as initial,width,height,loopTicks,mod,clamp,workshopFrames,ramps,passes as originalPasses} from './lighting.mjs'
 
+const defaults={...initial,...fieldDefaults,radiance:false}
+const passes=[...originalPasses,'radiance']
 const $=id=>document.getElementById(id)
 const pressed=(b,on)=>b.setAttribute('aria-pressed',String(on))
 const fill=input=>input.style.setProperty('--fill',100*(input.value-input.min)/(input.max-input.min)+'%')
@@ -30,6 +33,12 @@ const experiments={
     label:'Rim lighting',
     controls:[['edge','Rim colour'],['intensity','Strength',0,100,'%'],['band','Width',1,3,' px']],
     tip:'Move the lamp to the other side. The opposing light catches the outer edges and gaps between the arms and torso.'
+  },
+  radiance:{
+    label:'Pixel radiance',
+    controls:[['occlusion','Sprite occlusion'],['swing','Lamp travel',0,144,' px'],['crystal','Crystal colour'],['strength','Crystal power',0,200,'%'],
+      ['gloss','Surface gloss',0,100,'%'],['emission','Sprite emission',0,100,'%'],['threshold','Emission threshold',0,255,'']],
+    tip:'Pin A, enable Radiance and drag the lamp. Add travel and press Play for a six-second sweep. Set lamp colour and power in Normals.'
   },
   shadows:{
     label:'Contact shadows',
@@ -63,6 +72,7 @@ export function lightWorkshop(getSprite) {
   const frameLabel=()=>String(tick).padStart(3,'0')
 
   function pause(on=true) {
+    if(!on&&(report||job)) changed()
     clock.setPaused(on)
     icon($('lightPlay'),on?'play':'pause')
     $('lightPlay').setAttribute('aria-label',on?'Play lighting':'Pause lighting')
@@ -70,6 +80,7 @@ export function lightWorkshop(getSprite) {
   }
   function seek(n) {
     pause()
+    if(report||job) changed()
     tick=mod(n,cycle)
     dirty=true
   }
@@ -88,13 +99,31 @@ export function lightWorkshop(getSprite) {
   $('lightPin').onclick=()=>{
     cancel()
     ref={options:structuredClone(o),map}
+    changed()
     setCompare(true)
     status('A holds the current lighting and paint. Change B and drag the slider under the scene.')
   }
   $('lightCompare').onclick=()=>setCompare(!compare)
   $('lightSeam').oninput=()=>{dirty=true}
 
+  $('fieldMode').onchange=()=>{dirty=true}
+  $('saveField').onclick=()=>{draw();save($('fieldMap'),$('fieldMode').value)}
+  function fieldMap(view) {
+    const canvas=$('fieldMap'),mode=$('fieldMode').value
+    const ctx=canvas.getContext('2d')
+    const image=new ImageData(view.field,canvas.width,canvas.height)
+    if(mode!=='light') {
+      for(let p=0;p<view.mask.length;p++) {
+        const value=mode==='mask'?view.mask[p]*255:Math.max(0,255-view.distance[p]*18)
+        image.data.fill(value,4*p,4*p+3)
+      }
+    }
+    ctx.putImageData(image,0,0)
+    $('fieldStats').textContent='128 × 72 · '+view.blocked+' / '+view.rays+' rays blocked · '+view.emitters+' glow sources'
+  }
   function maps(view) {
+    $('lightField').hidden=selected!=='radiance'||!view.field
+    if(!$('lightField').hidden) fieldMap(view)
     const {size,rgba,pixels}=view.frame
     for(const [id,data] of [['albedoView',rgba],['normalView',pixels],['litView',view.pixels]]) {
       const canvas=$(id)
@@ -165,6 +194,7 @@ export function lightWorkshop(getSprite) {
   function controls(pass) {
     cancel()
     selected=pass
+    dirty=true
     tool='move'
     const {label,tip,controls:fields}=experiments[pass]
     $('lightTitle').querySelector('span').textContent=label
@@ -181,7 +211,7 @@ export function lightWorkshop(getSprite) {
       const input=document.createElement('input')
       input.id='lit-'+key
       input.setAttribute('aria-label',name==='Enabled'?label:name)
-      input.type=key===pass?'checkbox':min===undefined?'color':'range'
+      input.type=typeof o[key]==='boolean'?'checkbox':min===undefined?'color':'range'
       const output=document.createElement('output')
       if(input.type==='checkbox') input.checked=o[key]
       else {
@@ -332,7 +362,7 @@ export function lightWorkshop(getSprite) {
     const ms=report?.meanMs
     const high=ms?Math.max(.001,...Object.values(ms)):1
     for(const {key,bar,value} of rows) {
-      bar.style.setProperty('--fill',ms?100*ms[key]/high+'%':'0%')
+      bar.style.setProperty('--fill',ms?100*(ms[key]??0)/high+'%':'0%')
       value.textContent=!o[key]?'Off':!ms?'—':ms[key]===0?'≈0 ms':ms[key].toFixed(3)+' ms'
     }
     $('saveTiming').disabled=!report||!$('lightDevice').value.trim()
@@ -350,25 +380,48 @@ export function lightWorkshop(getSprite) {
   $('measureLight').onclick=()=>{
     cancel()
     pause()
-    const frame=tick,context=surface().getContext('2d')
+    const frame=tick,context=surface().getContext('2d'),left=surface().getContext('2d')
+    const A=[],B=[]
+    function timed(target,settings,paint,times,totals) {
+      const start=performance.now()
+      render(target,source,frame,settings,paint,totals)
+      times.push(performance.now()-start)
+    }
+    function stats(times) {
+      const sorted=times.slice().sort((a,b)=>a-b)
+      return {median:(sorted[59]+sorted[60])/2,p95:sorted[113],worst:sorted[119],times}
+    }
     const total=Object.fromEntries(passes.map(key=>[key,0]))
+    const reference={...total}
     const samples=120
     let count=0
     report=null
     job=sample
     readout()
     $('timeNote').textContent='Measuring frame '+frame+'…'
-    for(let j=0;j<8;j++) render(context,source,frame,o,map)
+    for(let j=0;j<8;j++) {
+      render(left,source,frame,ref.options,ref.map)
+      render(context,source,frame,o,map)
+    }
     function sample() {
       if(job!==sample) return
-      for(let i=0;i<8;i++) render(context,source,frame,o,map,total)
-      count+=8
+      for(let i=0;i<4;i++) {
+        if(i%2===0) timed(left,ref.options,ref.map,A,reference)
+        timed(context,o,map,B,total)
+        if(i%2!==0) timed(left,ref.options,ref.map,A,reference)
+      }
+      count+=4
       if(count<samples) return requestAnimationFrame(sample)
+      const mean=(settings,times)=>Object.fromEntries((settings.radiance?passes:originalPasses).map(k=>[k,times[k]/samples]))
       report={frame,sprite:source.name,size:source.size,width,height,samples,
-        settings:structuredClone(o),meanMs:Object.fromEntries(passes.map(k=>[k,total[k]/samples])),
-        method:'Mean elapsed JavaScript and Canvas call time per enabled pass. Excludes GPU completion and presentation.'}
+        settings:structuredClone(o),meanMs:mean(o,total),
+        reference:{settings:structuredClone(ref.options),meanMs:mean(ref.options,reference)},
+        fullMs:{A:stats(A),B:stats(B)},warmup:8,agent:navigator.userAgent,
+        viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,
+        method:'Mean pass times and paired full renders including timer overhead. Excludes GPU completion and presentation.'}
       job=null
-      $('timeNote').textContent='Frame '+frame+' · 120 samples · Mean call time. GPU completion excluded.'
+      const summary=s=>[s.median,s.p95,s.worst].map(n=>n?n.toFixed(2):'≈0').join(' / ')
+      $('timeNote').textContent='Frame '+frame+' · 120 pairs · CPU ms\nMedian / p95 / worst\nA   '+summary(report.fullMs.A)+'\nB   '+summary(report.fullMs.B)
       readout()
     }
     requestAnimationFrame(sample)

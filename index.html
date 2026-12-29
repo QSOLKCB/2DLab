@@ -768,6 +768,7 @@
     <button data-pass="palette" data-icon="palette">Ramps</button>
     <button data-pass="rim" data-icon="rim">Rim light</button>
     <button data-pass="shadows" data-icon="shadow">Shadows</button>
+    <button data-pass="radiance" data-icon="layers">Radiance</button>
   </div>
   <div class="gfx-layout">
     <div class="gfx-left">
@@ -785,6 +786,20 @@
           <input type="range" id="lightTime" min="0" max="359" value="0" aria-label="Lighting frame">
           <output id="lightFrame" for="lightTime" aria-live="off"></output>
           <button id="lightSave" data-icon="camera" aria-label="Save scene B" title="Save scene B"></button>
+        </div>
+      </section>
+      <section class="panel" id="lightField" aria-label="Light field B" hidden>
+        <canvas id="fieldMap" width="128" height="72" aria-label="Light field for edited view B"></canvas>
+        <div>
+          <div class="bar">
+            <select id="fieldMode" aria-label="Diagnostic map for B">
+              <option value="light">Light field B</option>
+              <option value="mask">Blockers B</option>
+              <option value="glow">Glow distance B</option>
+            </select>
+            <button id="saveField" data-icon="save">Save map</button>
+          </div>
+          <output id="fieldStats" aria-live="off"></output>
         </div>
       </section>
       <section class="panel material">
@@ -844,6 +859,7 @@
   </div>
   <p>Drag across Prism Hollow or focus the scene and use the arrow keys to move the lamp. Space toggles playback. Comma and period step a frame.</p>
   <p>Painted adds light at fixed scene positions. Choose Paint or Erase, then drag. Escape cancels a stroke. Normals uses each texel’s surface direction. Ramps remaps brightness to five colours. Rim light traces edges opposite the lamp. Shadows follow the feet as you adjust lift.</p>
+  <p>Radiance adds a crystal light, reflections and light from bright sprite pixels. Drag the lamp beside the sprite. Toggle occlusion to check the shadow. Inspect the light field, blockers and glow distance below the scene. Measure compares both complete views.</p>
   <p>Compare starts with the unlit sprite on the left. Pin A captures your current lighting and painted map. Use the slider below the scene to compare with B. Save pair exports both complete views at the same frame. The camera saves B alone.</p>
   <p>Use workshop sprite loads a copy of the current Sprite Workshop animation for both views. Click Albedo, Normal or Lit sprite to save one transparent cel. Paint and shadows belong to the scene. Settings and strokes last until the tab closes.</p>
   <p>Measure samples the enabled passes on a fixed frame. Times cover JavaScript and Canvas calls. GPU completion and display time are excluded. Save JSON records your device label and the measured settings.</p>
