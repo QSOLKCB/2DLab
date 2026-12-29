@@ -9,6 +9,30 @@ Open [Terrain Workshop](https://qsolkcb.github.io/2DLab/#terrain) from the heade
 3. Undo until the route returns. Replace the east-facing ramp at (12, 4) with grass. The cliff blocks the scout. Point a ramp east and paint it back.
 4. Scrub the route or advance one tile at a time. The counter shows how many walkable cells the scout can reach before the run ends. The route length counts cardinal moves. Both views use the same map and search.
 
+## World Builder
+
+Open **World Builder** below the Terrain brushes. The first visit copies the current terrain. The builder keeps its own working copy across visits. Choose **Use terrain** to take a fresh copy after editing the workshop map. This replaces the builder layers and can be undone.
+
+### Break a bridge without losing the planks
+
+1. In Beacon Narrows choose **Detail over base**, **Rectangle** and **Sea**. Tap the centre plank (8, 6). Base still has a 15-step route. Merged is blocked. Switch between isometric and top-down to inspect the crossing.
+2. Choose **Base only** to inspect or edit the lower layer. Return to **Detail over base**, choose **Reveal base** and tap the same plank. The override disappears and the route returns. **Highlight detail** marks every override, including a replacement identical to its base tile.
+3. Choose **Base only** and **Copy area**. Drag over the bridge. **Rotate stamp** turns the rectangle clockwise and changes the direction of ramps and bridges. Switch back to **Detail over base** and place the stamp by its top-left corner in map coordinates. Stamping copies tiles. Flags, gates, relays, rooms and survey rules stay with the base.
+
+For a rectangle or copy, tap one tile or drag between two opposite corners. With the map focused, use arrows to move and Space to set each corner. A stamp takes one tap or Space. Escape cancels a selection. Transparent stamp cells clear detail. The entire edit must fit inside the fixed sea border. A stamp with transparency cannot be pasted onto the base. Neither layer may bury objectives under sea or magma. Rejected edits leave history intact.
+
+### Generate an island
+
+Choose **Generate** with width 17, height 13, seed 42, sea level 48 and pines 40%. The resulting island takes 20 steps to cross. Increase sea level to raise the threshold for dry land. A path always connects the flags. **Pines %** controls inland tree cover independently of the coastline. Sizes range from 5 × 3 to 48 × 32. The seed accepts integers from 0 through 4,294,967,295.
+
+Generation replaces both layers. It puts beaches and pines on detail above a grass-and-sea base. Undo and redo cover the last 32 changes, including generation, imports and completed rectangle edits. The generator settings saved in a world describe its original generation. Editing the fields alone does not regenerate the map.
+
+### Keep both layers
+
+- **Save world** downloads `terrain.world.json` with the base, detail and recipe. **Open world** accepts this format up to 256 KiB. History, clipboard and view controls stay in the tab.
+- **Apply merged terrain** copies the combined tiles to the workshop as one undoable change, even when viewing base only. This leaves the layered working copy in the builder. **Save terrain** writes the ordinary Terrain v1 project. Use **Export Level-Edit** there for a checked route. Blocked maps can still be edited and saved.
+- Save the world separately before closing the tab. Terrain v1, Level-Edit and graphics snapshots do not contain the two original layers. Use the [SDK](SDK.md#world-builder) or `bun examples/inspect.mjs terrain.world.json` to inspect a saved world.
+
 ## Terrain Architect
 
 Choose **Review stroke** before painting to hold each edit for inspection. Choose **Sea** and tap (8, 6). The counter drops from 98 to 51 reachable tiles. One plank disappears and 46 remaining tiles become unreachable. Switch projections to inspect the same draft. **Cancel** or Escape drops the preview without changing history. **Apply** commits it as one edit. With review off, releasing a drag commits immediately.
