@@ -17,3 +17,4 @@ export function shade(frame,{x=0,y=0,scale=1}={},settings={}) {
   if(o.rim) rimLight(out,view,o)
   return out
 }
+export * as radiance from '../../src/radiance.mjs'

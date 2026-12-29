@@ -134,6 +134,16 @@ console.log(patterns.compile(p).stats.first) // 285
 - `lighting.surface(size,rgba)` copies a square RGBA8 buffer (1–512 px) and estimates normals. `shade(frame,{x,y,scale}?,settings?)` returns fresh RGBA pixels. Override `lighting.defaults` fields such as lamp position x/y, depth, power, normals, palette, stops, mix, rim and intensity. Placement is top-left in scene pixels. The browser's painted background is a separate pass.
 - `lighting.workshopFrames(sprite)` prepares all cels. `loopTicks(source)` aligns the clip and scene loop. `pose(source,tick,lift)` selects a workshop view. `contacts(view,settings)` returns shadow ellipses on the workshop floor at y = 230. Match the settings' lift to the pose.
 
+#### Pixel Lighting Engine
+
+`lighting.radiance` is a pure, optional namespace. The original `lighting.shade` and `lighting.defaults` are unchanged. For example, given the view from `lighting.pose(source,tick,0)`, use `lighting.radiance.render(view,{swing:96},undefined,tick)` to light the albedo. To layer over an existing shade, pass that RGBA buffer as the third argument.
+
+- `render(view,options={},base=view.frame.rgba,tick=0)` accepts a lighting surface in `view.frame`, integer top-left scene coordinates x and y from −8192 through 8192 and integer scale 1–512. The optional base must be a matching square Uint8ClampedArray. The output uses the original alpha. Input buffers are read-only.
+- `defaults` contains x 171 (0–511), y 76 (0–287), swing 0 (0–144 horizontal scene pixels), lamp #ffcd80, power 125 (0–200%), crystal #59caff, strength 110 (0–200%), depth 96 (24–240 scene pixels), gloss 70 and emission 75 (0–100%), threshold 200 (0–255 albedo luminance) and boolean occlusion true. Numbers must be integers. Colours are #RRGGBB. The crystal sits at (422,146). Unknown option keys, malformed colours, flags or buffers raise TypeError. Numeric range violations raise RangeError.
+- `lampX(x,swing,tick)` gives the clamped lamp coordinate at a nonnegative safe integer tick, 60 Hz. The period is 360 ticks. Resolve the lamp this way before calling the original shade pass if it should follow the sweep too.
+- The result contains fresh RGBA8 `pixels` at sprite size, plus opaque RGBA8 `field` at `width` 128 by `height` 72. Each field cell samples the centre of a 4 × 4 scene square. The row-major Uint8Arrays `mask` and `distance` hold binary coverage (alpha ≥128) and Manhattan distance in cells to the nearest active glow source (255 if none). Integer `emitters`, `rays` and `blocked` count glow source cells, direct lighting queries and rejected queries. Power zero skips the corresponding queries.
+- `visible(mask,x,y,u,v)` tests between two field cell centres. A nonzero cell blocks any positive-length crossing, including occupied endpoints. A corner touch alone passes. Use a Uint8Array of 9,216 entries and integer coordinates inside the field. Invalid dimensions or types raise TypeError and invalid coordinates raise RangeError.
+
 ## Drive a simulation
 
 ```js
