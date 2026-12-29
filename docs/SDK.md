@@ -101,6 +101,15 @@ The following namespaces are named exports from the public entry point. Use the 
 - `analyse(map)` returns `{report,path,world}`. Check `report.ok` and `report.steps`. `projection(map,isometric)` gives width, height, ordered cells, `cell(x,y)` and `pick(u,v)` in projected pixels.
 - `toLevel(map)` returns `{map,scale}`. Some closed edges require doubled routes. Divide exported step counts by scale. Conversion preserves movement, while the native format retains editable terrain detail. Oversized expansions throw.
 
+#### Terrain Architect
+
+Use a validated native map and zero-based integer tile coordinates, including the fixed sea border. All four helpers are pure. For example, given `const m = terrain.starter()`, compare `terrain.navigation(m)` with `terrain.navigation(terrain.paint(m,8,6,'#'))`. The exit distance goes from 15 to −1 and 47 cells lose access.
+
+- `edges(map,x,y)` returns integer bitmasks `links` (physical connection), `shore` (walkable tile facing sea) and `sand` (grass or pines facing sand). Bits 1, 2, 4 and 8 mean north, east, south and west. Markers do not alter physical edges.
+- `fill(map,x,y,tile)` replaces the four-connected region of the original tile with one terrain symbol. Cells protected from painting stop expansion. The result shares unchanged data with the input. A no-op returns the input. Invalid coordinates in either helper or an invalid fill symbol raise RangeError.
+- `navigation(map)` validates a 5–48 by 3–32 project and returns `{w,h,links,distance,count,steps}`. Index both typed arrays by `y*w+x`. Each Uint8 link mask matches `edges`. Each Int16 distance is the minimum number of cardinal moves from start across all relay states, or −1 if unreachable. Count is the number of distinct reached tiles and steps is the exit distance. Search stops at the exit on each branch and examines at most 6,144 states. A gate without its relay stays locked. Use `analyse(map).report.ok` to check objective validity and survey rules before export.
+- `compareReach(before,after)` takes two navigation results of equal dimensions. Different sizes raise RangeError. It returns `lost` and `gained` arrays of row-major cell indices in increasing order and boolean `cut` and `restored` for exit reachability changes.
+
 ### actions and patterns
 
 ```js

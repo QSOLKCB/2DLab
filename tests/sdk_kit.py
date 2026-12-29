@@ -25,6 +25,11 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
 
     # The ZIP contains no src/ or vendor/. A missing dependency breaks this client.
     assert run("-e", """
+      import {terrain as t} from "./sdk/v1/index.mjs"
+      const map=t.starter(),a=t.navigation(map),b=t.navigation(t.fill(map,8,6,"#"))
+      console.log(JSON.stringify([a.steps,t.edges(map,8,6).links,t.compareReach(a,b).lost.length]))
+    """) == [15, 10, 48]
+    assert run("-e", """
       import {particles} from "./sdk/v1/index.mjs"
       const spray=particles.create({effect:"spray"})
       spray.sample(4095)
