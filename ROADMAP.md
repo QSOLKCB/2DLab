@@ -15,17 +15,20 @@ A useful first review shows the last successful jump and first failed jump side 
 
 ### 2DL-R001 · Frame Perfect
 
-Implemented on this branch for Skyline Relay and Sprite Workshop. [Engineering evidence and captures](docs/r001/README.md) cover the original movement rules, short comparisons, recent input recording, manual and offline replay, contact diagnostics and animation timing. The four checks above describe the tested scope. The first Starveil baseline run exposed a same-tick repaint race in browser verification. The pixel assertion remains in place.
+Implemented for Skyline Relay and Sprite Workshop. [Engineering evidence and captures](docs/r001/README.md) cover the original movement rules, short comparisons, recent input recording, manual and offline replay, contact diagnostics and animation timing. The four checks above describe the tested scope. The first Starveil baseline run exposed a same-tick repaint race in browser verification. The pixel assertion remains in place.
 
-Outstanding qualification includes physical keyboard and multitouch interruptions, Safari and Firefox, real GPU presentation times, heap allocation profiling and a deployed Pages smoke test. The browser checks use loopback under the Pages prefix and emulated devices. Only the latest two 120-tick blocks are kept. Exported reports are diagnostic JSON with no in-app importer. Live history uses current artwork and visual options. Sweeps do not change collision resolution. Neon Dojo integration, animation transitions and general-purpose replay remain open.
+Outstanding qualification includes physical keyboard and multitouch interruptions, Safari and Firefox, real GPU presentation times, heap allocation profiling and a deployed Pages smoke test. The browser checks use loopback under the Pages prefix and emulated devices. Only the latest two 120-tick blocks are kept. Exported reports are diagnostic JSON with no in-app importer. Live history uses current artwork and visual options. Sweeps do not change collision resolution. Neon Dojo integration and general-purpose replay remain open.
 
-### Proposed sequence after Frame Perfect
+### 2DL-R002 · The Animation Foundry
 
-These proposals retain the priorities above and the existing milestones below. Each is future work.
+[Sprite Workshop](docs/WORKSHOP.md#animation-foundry) now combines neighbouring poses, the loop foot line and per-cel hold times on one timeline. Edit alignment, inspect a hold's first and last 60 Hz ticks, configure atlas packing and try optional idle, rise and fall poses in Skyline. The [SDK](docs/SDK.md#animation-foundry--spritessequence) exposes the same spans and anchor. [Verification and captures](docs/r002/README.md) cover the held stride and airborne pose, first-loop tick boundaries, Sprite v1 interchange and offline playback.
+
+Pose choices are tab-local and follow slot numbers. Animated transition blending, persisted state graphs and manual pivot fields remain outside Sprite v1. Physical devices, other browser engines, deployed Pages and GPU timing still need qualification. The remaining proposals below are future work.
+
+### Proposed sequence after The Animation Foundry
 
 | Mission | Proposed scope |
 | --- | --- |
-| 2DL-R002 — The Animation Foundry | Advanced editing, onion skins, shared pivots, state transitions, timing, atlas improvements and animation interchange. |
 | 2DL-R003 — The Collision Laboratory | Sweeps, spatial partitioning, broad and narrow phases, masks, continuous collision detection and Neon Dojo diagnostics. |
 | 2DL-R004 — The Particle Engine | Deterministic sparks, smoke, rain, spray, dust, trails and explosions in existing scenes, object pooling and measured rendering budgets. |
 | 2DL-R005 — The Terrain Architect | Tile editing, autotiling, terrain transitions, route validation, navigation diagnostics, undo history, projection consistency and Level-Edit interoperability. |
@@ -38,7 +41,7 @@ These proposals retain the priorities above and the existing milestones below. E
 
 | Where | Proposed edit | How to check it |
 | --- | --- | --- |
-| [Sprite Workshop](docs/WORKSHOP.md) and [SDK animation](examples/sdk/animation.mjs) | Overlay neighbouring poses, the shared foot line and the cel duration on the same timeline. | Edit a held stride and an airborne pose. Compare the first and last tick of each cel in the editor, Skyline and the extracted SDK. Keep Sprite v1's existing pivot convention and byte-preserving exchange. |
+| R002 delivered · [Sprite Workshop](docs/WORKSHOP.md) and [SDK animation](examples/sdk/animation.mjs) | Overlay neighbouring poses, the shared foot line and the cel duration on the same timeline. | Edit a held stride and an airborne pose. Compare the first and last tick of each cel in the editor, Skyline and the extracted SDK. Keep Sprite v1's existing pivot convention and byte-preserving exchange. |
 | [Neon Dojo](docs/ACTIONS.md) | Draw the swept path of a fast hitbox between two ticks as a diagnostic. | Compare edge contact, a one-pixel gap, a side switch and a throw. Pin the current rules before experimenting with swept hits. Explain any changed damage or cancel tick. |
 | [Terrain Workshop](docs/TERRAIN.md) | Highlight which brush stroke first cut off the exit. Preview the changed reachable area before committing. | Break the Beacon Narrows bridge at (8, 6), undo it and restore the 15-move route. Repeat in both projections and reopen through Level-Edit. |
 | [Ember Harbour](docs/GRAPHICS.md) | Try a seeded spray layer with a fixed particle limit, using the existing comparison wipe. | Count live and dropped particles and compare render times at the same frame. Rewind to the same spray pattern. With the effect disabled, reproduce the original pixels. |
