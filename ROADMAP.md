@@ -1,5 +1,23 @@
 # 2D Lab roadmap
 
+## Second development programme · After the refinement phase
+
+PR #23 completed the R009 automated qualification work. The [physical checks and release decisions](docs/r009/README.md) remain open. A possible v1.1.0 still needs separate approval. Keep the six original simulations, existing workshops and offline formats as the foundation.
+
+| Mission | Scope | Status |
+| --- | --- | --- |
+| 2DL-R010 · The Physics Engine | Rigid bodies, momentum, friction, restitution and constraints | [Implemented for solid discs and one fixed rod](docs/r010/README.md) in Ember Harbour and the SDK |
+| 2DL-R011 · The Animation Director | Animation graphs, transitions, skeletal animation and inverse kinematics | Proposed |
+| 2DL-R012 · The World Builder | Layered terrain, procedural generation and advanced map editing | Proposed |
+| 2DL-R013 · The Rendering Engine | GPU acceleration, batching, shaders and rendering comparisons | Proposed |
+| 2DL-R014 · The Effects Foundry | Composable particles, weather, fluids and destruction | Proposed |
+| 2DL-R015 · The Artificial Intelligence Engine | Cooperative navigation, behaviour trees and tactical planning | Proposed |
+| 2DL-R016 · The Sound Engine | Spatial audio, procedural effects and deterministic sound events | Proposed |
+| 2DL-R017 · The SDK Evolution | Unified reusable engine architecture and portable tooling | Proposed |
+| 2DL-R018 · The Second Qualification | Integration, compatibility, benchmarking and release preparation | Proposed |
+
+R010 keeps the physics layer off by default. Continuous collision guarantees, polygons, linked joints and exact solutions for simultaneous contacts remain outside this implementation. Physical touch, GPU and display timing checks remain open. Retain the unfinished priorities below.
+
 ## The refinement phase · After v1.0.0
 
 The first upgrade should let a player answer **“Why did that jump miss?”** from a single paused frame. Start with Skyline Relay. Reuse the same way of inspecting a tick in Neon Dojo and the workshops. The items in this section are proposals for the existing [scenes and tools](README.md).

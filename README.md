@@ -37,6 +37,12 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R010 · The Physics Engine
+
+Open **Graphics Workshop → Physics → Impact** and select **First impact**. Step back one tick to see the approach. Pin A and increase the orange spool’s mass to compare momentum transfer. Try Pendulum, Slide and Drop to inspect constraints, friction and bounce. Physics starts off and leaves the games unchanged.
+
+See the [controls](docs/GRAPHICS.md#physics), [headless SDK](docs/SDK.md#simulate-solid-discs) and [measurements and captures](docs/r010/README.md).
+
 ## 2DL-R009 · The Final Qualification
 
 The [qualification report](docs/r009/README.md) covers the six simulations, editors, strategy games, SDK, three headless browser engines and remaining physical checks. To build the current checkout’s **unpublished** offline candidate with Bun and Python, run the following from the repository root.
@@ -223,6 +229,7 @@ uv run --no-project python tools/standalone.py
 # Optional browser pass with an installed Chrome or Chromium binary
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/particle_browser.py
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/physics_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/architect_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/radiance_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/intelligence_browser.py
