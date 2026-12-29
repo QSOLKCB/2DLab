@@ -1,6 +1,6 @@
 # 2DL-R002 · The Animation Foundry
 
-Baseline main after PR #15 was `271b0f1d7bd1f051cd83b57dab7267ec71bd7c35`. Implementation through `d977d35ad064d872985e366b33b5f861e00a024b`. The [workshop guide](../WORKSHOP.md#animation-foundry) describes the controls. The [SDK guide](../SDK.md) documents the portable sampler.
+Baseline main after PR #15 was `271b0f1d7bd1f051cd83b57dab7267ec71bd7c35`. Initial implementation through `d977d35ad064d872985e366b33b5f861e00a024b`. The [workshop guide](../WORKSHOP.md#animation-foundry) describes the controls. The [SDK guide](../SDK.md) documents the portable sampler.
 
 ## Reading a stride
 
@@ -28,14 +28,15 @@ A pose shift that would drop a nonzero palette index is refused, even when the c
 - Chromium 161.0.8219.4 headless, desktop 1366 × 960 DPR 1 and emulated touch 390 × 960 DPR 2. The dedicated check edits the stride on the /2DLab/ prefix and tests undo, redo, opacity toggling, a three-column atlas with two pixels of padding, and the first and last sample of every cel. Skyline uses its inspection replay from tick 1. Time zero is covered by Workshop and SDK. A fresh network-disabled lab reopens and exports identical Sprite v1 bytes. The offline SDK example samples those bytes. The extracted module also compares every edge with the atlas selector outside the checkout.
 - The two-way VANILLAJS check used local revision ce4dbdf87586abd0bf74005e687de9568bb7d53a. Seven Foundry examples and the Turntable import passed. Sprite v1 and atlas v1 formats are unchanged.
 - The pose selectors use one-based labels and zero-based internal values. A browser fixture initially selected a label instead of its intended slot. It now selects the explicit option index, including the leading Loop option.
+- PR review identified an oversized layout. Sixteen 64 × 64 frames at 1 px padding in one column or row require 1056 px. The builder refuses anything above 1024. The workshop now explains the limit and disables both atlas downloads. Desktop and emulated touch tests check both invalid layouts and successful 1024 × 64 PNG and JSON export with zero padding.
 
 | Local build | Baseline bytes | R002 bytes |
 | --- | ---: | ---: |
-| Standalone lab | 786428 | 798080 |
+| Standalone lab | 786428 | 798394 |
 | SDK kit ZIP | 160396 | 164031 |
 | SDK examples HTML | 246477 | 252099 |
 
-For a separate rendering check, one headless Chromium run with GPU disabled on a Linux Ryzen 9 5950X host used 1366 × 960 DPR 1, offline HTML, the default 8-cel courier and paused playback. After 60 warm-up selections, 300 synchronous thumbnail clicks measured median / nearest-rank p95 / worst of 0.9 / 1.1 / 3.1 ms on main and 0.5 / 0.7 / 0.9 ms on R002. This includes selection, layout reads and drawing submissions. It excludes compositor presentation. Shared load and timer resolution limit comparisons. No GPU or simulation performance claim follows.
+For a separate rendering check, one headless Chromium run with GPU disabled on a Linux Ryzen 9 5950X host used 1366 × 960 DPR 1, offline HTML, the default 8-cel courier and paused playback. After 60 warm-up selections, 300 synchronous thumbnail clicks measured median / nearest-rank p95 / worst of 0.8 / 1.0 / 2.6 ms on main and 0.5 / 0.6 / 2.0 ms on R002. This includes selection, layout reads and drawing submissions. It excludes compositor presentation. Shared load and timer resolution limit comparisons. No GPU or simulation performance claim follows.
 
 ## Reproduce
 

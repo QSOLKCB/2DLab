@@ -39,7 +39,11 @@ export function workshop(tryInGame) {
   function sheetSize() {
     const {columns,padding}=packing(),count=model.project.frames.length
     const stride=model.project.recipe.size+2*padding
-    $('sheetSize').textContent=Math.min(count,columns)*stride+' × '+Math.ceil(count/columns)*stride+' px'
+    const width=Math.min(count,columns)*stride,height=Math.ceil(count/columns)*stride
+    const oversized=width>1024||height>1024
+    $('sheetPNG').disabled=$('atlasJSON').disabled=oversized
+    $('sheetSize').textContent=width+' × '+height+' px'+(oversized?
+      ' · Limit 1024 px per side. Use 4 columns or zero padding.':'')
   }
   for(const [key,min,max,value] of [['sheetColumns',1,16,4],['sheetPad',0,8,1]]) {
     for(let i=min;i<=max;i++) $(key).append(new Option(i,i))

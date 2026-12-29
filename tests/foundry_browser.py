@@ -95,6 +95,24 @@ def check(browser, url, touch):
     assert "Cel 6 · fall pose" in page.text_content("#relayPair article:last-child pre")
     if not touch and os.getenv("CAPTURE"):
         page.locator("#relay").screenshot(path=ROOT / "docs/r002/poses.png")
+    click("#relayClose")
+    click("#workLink")
+    click("#newProject")
+    page.select_option("#template", "blank")
+    page.select_option("#newSize", "64")
+    page.fill("#newFrames", "16")
+    click("#creation button[type=submit]")
+    page.select_option("#sheetPad", "1")
+    for columns in ["1", "16"]:
+        page.select_option("#sheetColumns", columns)
+        assert "1056" in page.text_content("#sheetSize")
+        assert "1024" in page.text_content("#sheetSize")
+        assert page.is_disabled("#sheetPNG") and page.is_disabled("#atlasJSON")
+        assert page.is_enabled("#framePNG")
+    page.select_option("#sheetPad", "0")
+    assert page.is_enabled("#sheetPNG") and page.is_enabled("#atlasJSON")
+    assert json.loads(download_bytes(page, "#atlasJSON"))["width"] == 1024
+    assert struct.unpack(">II", download_bytes(page, "#sheetPNG")[16:24]) == (1024, 64)
     page.close()
 
     file = {"name": "stride.sprite.json", "mimeType": "application/json", "buffer": edited}
