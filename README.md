@@ -136,7 +136,9 @@ Edit a sprite or paint a shore in the other workshops. Return here and choose **
 
 [Open Terrain Workshop](https://qsolkcb.github.io/2DLab/#terrain) · [Terrain tools and Level-Edit exchange](docs/TERRAIN.md)
 
-Cut a channel through Beacon Narrows or raise a cliff, then reconnect the islands with bridges and ramps. Press **V** to compare the top-down and isometric views. Replay the scout’s route one tile at a time. Try cutting the middle bridge tile and undoing the change.
+Cut a channel through Beacon Narrows or raise a cliff, then reconnect the islands with bridges and ramps. Press **V** to compare the top-down and isometric views. Replay the scout’s route one tile at a time. Turn on **Review stroke** and cut the middle bridge tile at (8, 6). Inspect the 47 lost cells, apply the stroke and undo it to restore the 15-move route.
+
+[Terrain Architect](docs/TERRAIN.md#terrain-architect) adds region fill, automatic terrain transitions, move costs, physical links and an edit history that identifies the blocking stroke. [See the comparison and exchange checks](docs/r005/README.md).
 
 Use **New** for a blank island or Level-Edit’s Cinder Exchange. **Open** reads terrain projects, `plan/1` and `le/1` files. **Save terrain** keeps the editable artwork and objectives. **Export Level-Edit** produces a checked tile map. Where a flat grid would allow a shortcut, the exporter adds connector tiles and reports the new step count.
 
@@ -195,6 +197,7 @@ uv run --no-project python tools/standalone.py
 # Optional browser pass with an installed Chrome or Chromium binary
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/particle_browser.py
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/architect_browser.py
 ```
 
 The Bun suite checks 1,000 seeded particle queues, the six winning routes, movement and combat rules, 1,000 sprite edits, 1,000 terrain edits, the graphics calculations, 1,000 action replays through JSON, 1,000 lighting combinations, 1,000 pattern replays, 1,000 directional bakes, 1,000 Field Command route comparisons and 1,000 Base Command construction and refund cycles. Tactical Command checks every open sight line against an independent intersection test. Run `bun tests/base_soak.mjs` or `bun tests/tactical_soak.mjs` separately for 1,000 seeded matches in each game. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. It compares 1,000 pairs of rendered harbour frames and both halves of the lighting export pixel by pixel. It also records keyboard and touch dodge routes and checks the reopened flight against the original frame. It unpacks Turntable exports and compares each atlas cell with its preview. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
