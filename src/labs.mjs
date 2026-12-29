@@ -71,12 +71,12 @@ export function settingsFor(lab,params=new URLSearchParams()) {
 export function initialise(lab) {
   return {...lab.create(),tick:0,started:false,event:'',result:''}
 }
-export function tick(lab,state,opt,keys={}) {
+export function tick(lab,state,opt,keys={},emit) {
   if (state.result) return
   const input={dx:0,dy:0,...keys}
   if (!state.started && !Object.values(input).some(Boolean)) return
   state.started=true
   state.tick++
   state.event=''
-  lab.update(state,input,opt)
+  lab.update(state,input,opt,undefined,emit)
 }

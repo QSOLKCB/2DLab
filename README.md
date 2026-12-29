@@ -37,6 +37,12 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R016 · The Sound Engine
+
+Open **Sound Engine** below any of the six games. Sound starts muted. In **Starwake**, hold Fire, pause, then move **Listener X** across the green source marker. Watch the left and right gains swap. Select **Enable sound** and **Replay cues** to hear the difference. Turn **Spatial** off for equal channels or select **Save WAV** to export the clip while muted.
+
+[Controls, measurements and screenshots](docs/r016/README.md) · [SDK sound API](docs/SDK.md#sound-engine--sound)
+
 ## 2DL-R015 · The Artificial Intelligence Engine
 
 In **Field Command**, choose **Line**, run the example and scrub to tick 1. Use **Plan routes** to compare independent paths with a conflict-free scout schedule. In **Tactical Command**, select **Squad planner** to preview two orders and the opponent’s likely reply. Both tools leave live play under your control.
@@ -265,6 +271,7 @@ CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python te
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/renderer_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/effects_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/ai_browser.py
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/sound_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/architect_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/radiance_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/intelligence_browser.py

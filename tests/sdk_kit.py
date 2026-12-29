@@ -46,6 +46,11 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
       const first=ai.plan(ai.battle()).lines[0].orders[0]
       console.log(JSON.stringify([routes.duration,routes.conflicts,first.to]))
     """) == [3, 1, 83]
+    assert run("-e", """
+      import {sound,replay} from './sdk/v1/index.mjs'
+      const cues=sound.events(replay.record('platformer',[{a:true}]))
+      console.log(JSON.stringify([cues[0], sound.wav(cues).length]))
+    """) == [{"at": 0, "kind": "jump", "x": 58, "y": 205}, 14444]
     mix = run("-e", """
       import {effects} from './sdk/v1/index.mjs'
       const settings={...effects.defaults,weather:'rain',smash:true,ripples:true}
@@ -158,7 +163,7 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     assert run("examples/inspect.mjs", "route.json")["ticks"] == 600
     assert "error" in run("examples/inspect.mjs", "NOTICE", success=False)
     examples = re.findall(r"```js\n(.*?)```", kit.read("docs/SDK.md").decode(), re.S)
-    assert len(examples) == 10
+    assert len(examples) == 11
     for source in examples:
         subprocess.run(["bun", "-e", source], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
     print(f"Verified {len(names)} kit files, headless consumer and local inspector.")

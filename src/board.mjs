@@ -122,13 +122,16 @@ export function command(s,order,opt) {
   s.orders++
   s.event='gem'
 }
-export function advanceBoard(s,input,opt) {
+export function advanceBoard(s,input,opt,_probe,emit) {
   const {cx=0,cy=0,a,b}=input
   if (cx || cy) {
     const next=cell(col(s.cursor)+cx,row(s.cursor)+cy)
     if (next>=0 && next<W*H && col(next)===col(s.cursor)+cx) s.cursor=next
   }
-  if (input.order || a || b) command(s,input.order??{tile:s.cursor,all:b},opt)
+  if (input.order || a || b) {
+    command(s,input.order??{tile:s.cursor,all:b},opt)
+    if(s.event) emit?.(s.event,...centre(s.cursor))
+  }
   if (!s.rts) return
   for (const u of s.units) {
     if (!u.path.length) continue

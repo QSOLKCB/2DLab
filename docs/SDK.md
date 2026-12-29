@@ -189,6 +189,23 @@ The SDK supplies portable calculations. The caller owns graphics contexts, shade
 
 The result is `null` if a complete assignment is impossible. Otherwise `slots[i]` indexes the goal for agent i, `cost` counts total steps and ties favour the lexicographically first slot vector. For example, `assignSlots([[1],[]],[0,1],[1,0])` returns slots [1,0] at cost zero. Each `distances[j]` is a fresh Int16Array of steps to goal j from each cell (−1 unreachable). Follow a decreasing value along outgoing edges. `stats` counts reverse searches and total visited cells across them. Inputs stay unchanged. Occupancy, reservations and moving obstacles are the caller’s responsibility.
 
+### Sound Engine · sound
+
+```js
+import {sound, replay} from './sdk/v1/index.mjs'
+const log = replay.record('shooter', Array.from({length:15}, () => ({fire:true})))
+const cues = sound.events(log)
+const pcm = sound.mix(cues, {listener:240, volume:0.5})
+const bytes = sound.wav(cues)
+console.log(cues.length, pcm.dropped, bytes.length)
+```
+
+- `events(project)` validates a Replay v1 record and resimulates it from the beginning. It returns fresh `{at,kind,x,y}` records in resolution order. The integer at is the zero-based input index, including idle inputs. The same tick may have several cues. No cues repeat after a terminal state. x and y are finite screen pixels from the top left of the 480 × 270 scene. A fall may lie outside the visible rectangle. The frozen `kinds` list contains jump, gem, fall, shot, hit and guard.
+- `position(x,y,options = {})` returns pan (−1 to +1) and linear left and right gains. Accepted settings are listener (horizontal pixels 0–480, default 240, fixed y = 135), volume (0–1, default 0.5) and spatial (boolean, default true). Pan clamps the horizontal offset divided by 240. Distance d in pixels scales volume by 1 / (1 + (d / 240)²). Equal-power gains multiply that result by the square roots of (1 ∓ pan) / 2. Disabling spatial sets both offsets to zero.
+- `mix(cues,options = {})` returns fresh Float32Array channels left and right and a dropped count. Pass at most 19,200 records ordered by nondecreasing at in 0–2399. The output starts at tick zero and ends after the last requested cue’s tail, including silent gaps. Empty input yields zero frames. The exported constants are sampleRate = 24,000 Hz, framesPerTick = 400 and tail = 9 ticks. Eight voices can overlap. Expired voices free their slot before new requests. Excess cues drop in input order.
+- `wav(cues,options = {})` renders the same mix into a fresh Uint8Array with a 44-byte RIFF/WAVE header and interleaved signed 16-bit little-endian stereo samples. Maximum length is 3,852,844 bytes. No Web Audio or device clock is required.
+- Replay validation errors propagate. Invalid record shapes and unknown keys throw TypeError. Invalid values, list sizes and tick order throw RangeError.
+
 ### AI planning · ai
 
 ```js

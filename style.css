@@ -268,3 +268,14 @@ footer button, footer a {font-size:13px}
   #relay pre {font-size:12px}
 }
 #inspectJump[hidden],#relay [hidden] {display:none}
+
+#soundPanel {margin-top:16px}
+#soundMode {font:12px var(--mono);color:var(--soft)}
+.soundControls,.soundActions {display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.soundControls label {flex:1 1 145px;gap:1px 8px}
+.soundControls .switch {flex:0 1 105px}
+#soundPlot {width:100%;display:block;margin:14px 0;border-radius:8px}
+#soundList {font:12px/1.6 var(--mono)}
+.soundActions {gap:7px}
+.soundActions button {padding:0 12px;background:#343346;font-size:13px}
+#soundEnable {background:var(--lime);color:#151a1c}

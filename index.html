@@ -112,6 +112,27 @@
       <div id="bindings"></div>
       <button id="inspectJump" hidden>Inspect jump · Frame Perfect</button>
       <p id="goal"></p>
+      <details class="notes" id="soundPanel">
+        <summary data-icon="sound">Sound Engine <span id="soundMode">Muted</span></summary>
+        <div class="soundControls">
+          <label for="soundVolume">Volume <output id="soundVolumeValue" for="soundVolume"></output>
+            <input id="soundVolume" type="range" min="0" max="100" value="50">
+          </label>
+          <label for="soundListener">Listener X <output id="soundListenerValue" for="soundListener"></output>
+            <input id="soundListener" type="range" min="0" max="480" value="240">
+          </label>
+          <label class="switch">Spatial <input id="soundSpatial" type="checkbox" checked></label>
+        </div>
+        <canvas id="soundPlot" width="480" height="96" aria-label="Left and right gains and recent horizontal positions"></canvas>
+        <output id="soundReadout"></output>
+        <p id="soundList"></p>
+        <div class="soundActions">
+          <button id="soundEnable">Enable sound</button>
+          <button id="soundReplay" disabled>Replay cues</button>
+          <button id="soundSave" disabled>Save WAV</button>
+        </div>
+        <p>Green marks the latest source. White marks the listener. Replay pauses play and remixes up to 32 cues from the last three seconds ending at the newest cue. WAV export works while muted.</p>
+      </details>
     </section>
     <aside>
       <div class="panel settings">
