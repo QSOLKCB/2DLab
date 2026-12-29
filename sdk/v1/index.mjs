@@ -1,6 +1,6 @@
 // Public SDK surface. No window, DOM, network, registration or running clock on import.
 export const VERSION='1.0.0'
-export {readProject,readAtlas,MAX_JSON_BYTES} from './projects.mjs'
+export {readProject,readAtlas,replayField,MAX_JSON_BYTES} from './projects.mjs'
 export {readTurntableZip,MAX_ZIP_BYTES} from './archive.mjs'
 export {directionFrame,animationFrame,drawFrame} from './atlas.mjs'
 export {FixedClock} from '../../vendor/time.mjs'
@@ -17,3 +17,4 @@ export * as relay from '../../src/relay.mjs'
 export * as collision from '../../src/collision.mjs'
 export * as particles from '../../src/particles.mjs'
 export * as intelligence from '../../src/intelligence.mjs'
+export * as replay from './replay.mjs'
