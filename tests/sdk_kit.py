@@ -24,6 +24,13 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
         return json.loads(result.stdout if success else result.stderr)
 
     # The ZIP contains no src/ or vendor/. A missing dependency breaks this client.
+    assert run("-e", """
+      import {particles} from "./sdk/v1/index.mjs"
+      const spray=particles.create({effect:"spray"})
+      spray.sample(4095)
+      const {live,droppedTotal}=spray.sample(124)
+      console.log(JSON.stringify([live,droppedTotal]))
+    """) == [128, 156]
     assert run("examples/inspect.mjs")["name"] == "Relay Courier"
     info = run("-e", """
       import {VERSION,turntable,patterns,scenes} from './sdk/v1/index.mjs'
