@@ -56,14 +56,25 @@ export function readAtlas(input) {
 export function replayField(input,mode='flow',to=convoy.limit) {
   if(!['flow','individual'].includes(mode)||!Number.isInteger(to)||to<0||to>convoy.limit)
     throw new RangeError('Expected a Field planner and tick 0–360.')
-  const {raids,orders}=convoy.parse(decode(input))
+  return fieldPlayer(convoy.parse(decode(input)),mode,false).seek(to)
+}
+
+// Keep only detached public observations. A backward seek never replays orders.
+export function fieldPlayer({raids,orders},mode,cache=true) {
   const s=convoy.create(mode,raids)
   let i=0
-  while(s.tick<to&&!s.result) {
-    const start=i
-    while(orders[i]?.tick===s.tick+1) i++
-    convoy.step(s,orders.slice(start,i))
+  function observe() {
+    const positions=s.units.filter(u=>!u.enemy).map(u=>u.hp?u.at:null)
+    return {mode,tick:s.tick,stock:s.stock,result:s.result,positions,stats:{...s.stats}}
   }
-  const positions=s.units.filter(u=>!u.enemy).map(u=>u.hp?u.at:null)
-  return {mode,tick:s.tick,stock:s.stock,result:s.result,positions,stats:s.stats}
+  const history=cache?[observe()]:null
+  return {seek(to) {
+    while(s.tick<to&&!s.result) {
+      const start=i
+      while(orders[i]?.tick===s.tick+1) i++
+      convoy.step(s,orders.slice(start,i))
+      history?.push(observe())
+    }
+    return history?history[Math.min(to,s.tick)]:observe()
+  }}
 }
