@@ -13,7 +13,7 @@ PR #23 completed the R009 automated qualification work. The [physical checks and
 | 2DL-R014 · The Effects Foundry | Composable particles, weather, fluids and destruction | [Implemented in Ember Harbour and the SDK](docs/r014/README.md) for two emitters, rain, snow, surface waves and a breakable crate |
 | 2DL-R015 · The Artificial Intelligence Engine | Cooperative navigation, behaviour trees and tactical planning | [Implemented for scout schedules and two-order tactical previews](docs/r015/README.md) in Field Command, Tactical Command and the SDK |
 | 2DL-R016 · The Sound Engine | Spatial audio, procedural effects and deterministic sound events | [Implemented across all six simulations and the SDK](docs/r016/README.md) with stereo panning, cue replay and WAV export |
-| 2DL-R017 · The SDK Evolution | Unified reusable engine architecture and portable tooling | Proposed |
+| 2DL-R017 · The SDK Evolution | Unified reusable engine architecture and portable tooling | [Implemented for all existing SDK project readers](docs/r017/README.md) with shared timeline sessions, an offline inspector and Bun reports |
 | 2DL-R018 · The Second Qualification | Integration, compatibility, benchmarking and release preparation | Proposed |
 
 R010 keeps the physics layer off by default. Continuous collision guarantees, polygons, linked joints and exact solutions for simultaneous contacts remain outside this implementation. Physical touch, GPU and display timing checks remain open. Retain the unfinished priorities below.
@@ -29,6 +29,8 @@ R014 simulates a one-dimensional water surface. Weather and crate fragments land
 R015 adds scout-only cooperative previews and a synchronous behaviour tree. Live movement and opponent policies stay unchanged. Exhaustive fallback covers two agents on up to 64 cells. Larger formations can miss valid schedules. Dynamic traffic, full-turn search, physical touch, native Safari and deployed Pages checks remain open.
 
 R016 keeps live sound optional. Spatial effects use screen coordinates and a horizontal listener control. Export uses the 60 Hz event timeline. Device output timing, physical speaker and headphone checks, native Safari, physical touch and deployed Pages verification remain open. The current scope excludes room acoustics, occlusion and surround output.
+
+R017 aligns up to four local projects without changing native simulation rates or project formats. Reports are read-only observations. Shared editing, automatic retiming and playback of combined projects remain outside scope. Physical touch, native Safari and deployed Pages checks remain open for R018.
 
 ## The refinement phase · After v1.0.0
 
