@@ -1,3 +1,4 @@
+import {plan} from '../sdk/v1/ai.mjs'
 import {FixedClock} from '../sdk/v1/index.mjs'
 import {icon} from './icons.mjs'
 import {create,copy,act,arenas,teams,rounds,goal,spec,at,canFire,paths,sight,watchers,living,
@@ -119,12 +120,46 @@ export function tacticalCommand() {
     $('Watch').disabled=!available()||!canFire(u)
     painted=0
   }
+  function forecast(list) {
+    const report=plan(s,$('Enemy').value)
+    const describeOrder=({kind,id,to})=>kind==='end'?'End turn':spec(s.units[id]).name+
+      ' '+kind+(to===undefined?'':' '+coord(to))
+    if(!report) {
+      $('Guide').textContent='No positive opening. Consider ending the turn.'
+      $('Reasons').textContent=''
+      return
+    }
+    $('Guide').textContent=report.trace.map(f=>f.test+'? '+(f.pass?'Yes':'No')).join(' · ')+
+      ' → '+report.intent+' · '+report.lines.length+' lines scored'
+    const explain=line=>'After ending turn · '+(line.reply?$('Enemy').value+' reply: '+describeOrder(line.reply):'No reply')+
+      (line.result?' · '+line.result:'')+' · Score '+line.score+' (higher is better)'
+    $('Reasons').textContent=explain(report.lines[0])+' · Select a line to preview its first order.'
+    for(const [rank,line] of report.lines.slice(0,3).entries()) {
+      const button=document.createElement('button')
+      button.textContent=line.orders.map(describeOrder).join(' → ')+' · '+line.score
+      button.setAttribute('aria-pressed','false')
+      button.onclick=()=>{
+        if(!available()) return
+        const first=line.orders[0]
+        ui.id=first.id
+        pin=first.to??-1
+        hover=-1
+        refresh()
+        list.children[rank].setAttribute('aria-pressed','true')
+        list.children[rank].focus({preventScroll:true})
+        $('Reasons').textContent=explain(line)+' · Confirm only the first order in Squad orders.'
+      }
+      list.append(button)
+    }
+  }
   function advice() {
     const policy=$('Advisor').value
     $('Suggestions').hidden=!policy||!available()
     if($('Suggestions').hidden) return
     const list=$('Choices')
     list.replaceChildren()
+    if(policy==='plan') return forecast(list)
+    $('Guide').textContent='Preview a ranked action, then confirm in Squad orders.'
     const ranked=recommendations(s,policy)
     $('Reasons').textContent=ranked.length?ranked.length+' positive scores · Higher is preferred.':'No positive score. Consider ending the turn.'
     for(const [rank,{action,score,factors:f}] of ranked.slice(0,3).entries()) {

@@ -1209,6 +1209,19 @@
           <button id="fcSplit" disabled>First split</button>
         </div>
         <p id="fcFormation"></p><p id="fcFreight"></p>
+        <div class="intel-head ai-head"><h2>Cooperative routes</h2>
+          <button id="fcReserve" disabled>Plan routes</button>
+        </div>
+        <p id="fcTraffic" role="status"></p>
+        <div id="fcSchedule" hidden>
+          <canvas id="fcRouteMap" width="460" height="300" role="img"></canvas>
+          <div class="intel-head">
+            <label><input type="checkbox" id="fcDirect"> Independent paths</label>
+            <output id="fcRouteStats" for="fcFuture"></output>
+          </div>
+          <input type="range" min="0" id="fcFuture" aria-label="Route preview step">
+          <p id="fcArrival"></p>
+        </div>
       </section>
       <div class="fc-caption">
         <p id="fcGoal">Deliver 10 ore in 90 seconds. Escort your harvesters to the eastern crystals before the raiders reach them.</p>
@@ -1406,11 +1419,11 @@
       <section class="panel intel">
         <div class="intel-head"><h2 data-icon="tactics">Tactical advice</h2>
           <select id="tcAdvisor" aria-label="Aurora advisor">
-            <option value="">Off</option><option>Vanguard</option><option>Warden</option>
+            <option value="">Off</option><option value="plan">Squad planner</option><option>Vanguard</option><option>Warden</option>
           </select>
         </div>
         <div id="tcSuggestions" hidden>
-          <p>Preview a ranked action, then confirm in Squad orders.</p>
+          <p id="tcGuide">Preview a ranked action, then confirm in Squad orders.</p>
           <div id="tcChoices" class="intel-actions"></div>
           <p id="tcReasons" role="status"></p>
         </div>
