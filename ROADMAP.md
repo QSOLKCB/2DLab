@@ -7,7 +7,7 @@ PR #23 completed the R009 automated qualification work. The [physical checks and
 | Mission | Scope | Status |
 | --- | --- | --- |
 | 2DL-R010 · The Physics Engine | Rigid bodies, momentum, friction, restitution and constraints | [Implemented for solid discs and one fixed rod](docs/r010/README.md) in Ember Harbour and the SDK |
-| 2DL-R011 · The Animation Director | Animation graphs, transitions, skeletal animation and inverse kinematics | Proposed |
+| 2DL-R011 · The Animation Director | Animation graphs, transitions, skeletal animation and inverse kinematics | [Implemented for timed graphs and two-link rigs](docs/r011/README.md) in the Sprite Workshop and SDK |
 | 2DL-R012 · The World Builder | Layered terrain, procedural generation and advanced map editing | Proposed |
 | 2DL-R013 · The Rendering Engine | GPU acceleration, batching, shaders and rendering comparisons | Proposed |
 | 2DL-R014 · The Effects Foundry | Composable particles, weather, fluids and destruction | Proposed |
@@ -17,6 +17,8 @@ PR #23 completed the R009 automated qualification work. The [physical checks and
 | 2DL-R018 · The Second Qualification | Integration, compatibility, benchmarking and release preparation | Proposed |
 
 R010 keeps the physics layer off by default. Continuous collision guarantees, polygons, linked joints and exact solutions for simultaneous contacts remain outside this implementation. Physical touch, GPU and display timing checks remain open. Retain the unfinished priorities below.
+
+R011 exposes four editable poses in the workshop and up to 32 through the SDK. Conditional transitions, multi-chain skeletons, mesh deformation and baking motion into cels remain open. Physical touchscreen and native Safari checks are outstanding.
 
 ## The refinement phase · After v1.0.0
 

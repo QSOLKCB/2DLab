@@ -12,6 +12,18 @@ Open **Sprite Workshop** in the lab header or use [#workshop](https://qsolkcb.gi
 
 Skyline draws the loop at 32 × 32 pixels, centred horizontally and aligned to the lowest visible row across all poses. This keeps the pivot still when the feet lift. The v1 project has no pivot field. The loop follows simulation time and facing direction. Its artwork never changes the hitbox, jump rules or movement. Shared settings links exclude the sprite.
 
+## Animate a two-link rig
+
+Choose **Director** below the Sprite Workshop preview. The arm carries the current animation at its shared foot line. It starts paused. Closing the dialog returns to editing. The graph stays in this tab across sprite changes, so you can try the same motion with a different sprite.
+
+1. Select **A**. Drag on the stage or type X and Y in pixels relative to the shoulder. Down is positive. The rings show the 14 and 110 px limits. The target marker stays where you put it even when the tip cannot reach it. **Flip elbow** switches the bend for the whole graph.
+2. Give each pose a **Next pose**, a hold of 1–600 ticks and a blend of 0–600 ticks. A blend of zero cuts. Linear changes the joint angles at constant rates. Smooth eases into and out of the transition. A self-link parks the rig while the sprite keeps animating.
+3. The green button is the pose you edit and start from. The cyan underline follows playback. The route lists reachable poses, the return point and the repeating period. Select another button to start there, even if its pose has no incoming link. Edits restart at the selected pose.
+4. Press **Play** or use ±1 to step at 60 ticks per second. The default A holds for ticks 0–17, blends for 18–53 and enters B at 54. Focus the time slider and press Home or End to inspect ticks 0 or 4095. The preview stops at the end and pauses on focus loss. The displayed reach error refers to the source pose. The sprite follows its own cel durations throughout.
+5. **Undo** and **Redo** keep 32 motion edits separate from pixel history. A completed drag is one edit. **Reset** and successful imports can be undone. **Save graph** writes a separate `.director.json` file. **Open graph** accepts up to 16 KiB with four poses, 62 and 48 px links, X from −240 to 239 and Y from −147 to 122. Imported graphs start at A. The selected preview pose, tick, guides and playback speed are temporary.
+
+Save both the graph and the sprite before leaving the tab. Graph changes do not trigger the sprite's unsaved warning. Graphs contain no artwork and have no effect on Sprite Foundry exchange, the atlas or Skyline gameplay. See the [SDK graph contract](SDK.md#direct-a-two-link-animation) for use outside the workshop.
+
 ## Drawing shortcuts
 
 | Action | Input |
