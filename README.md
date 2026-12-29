@@ -37,6 +37,12 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R015 · The Artificial Intelligence Engine
+
+In **Field Command**, choose **Line**, run the example and scrub to tick 1. Use **Plan routes** to compare independent paths with a conflict-free scout schedule. In **Tactical Command**, select **Squad planner** to preview two orders and the opponent’s likely reply. Both tools leave live play under your control.
+
+[Cooperative routes](docs/FIELD.md#cooperative-routes) · [Squad planner](docs/TACTICAL.md#squad-planner) · [SDK](docs/SDK.md#ai-planning--ai) · [Engineering report](docs/r015/README.md)
+
 ## 2DL-R014 · The Effects Foundry
 
 Open **Graphics Workshop → Effects**, select **Pin A** and try **Storm**. Step across **Break tick** to watch the crate split and the fragments send waves across Ember Harbour. Mix two timed emitters with rain or snow, compare the surface traces, then save the mix and playhead as JSON.
@@ -258,6 +264,7 @@ CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python te
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/world_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/renderer_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/effects_browser.py
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/ai_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/architect_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/radiance_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/intelligence_browser.py

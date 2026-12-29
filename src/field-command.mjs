@@ -1,3 +1,4 @@
+import {convoyView} from './convoy-view.mjs'
 import {FixedClock} from '../sdk/v1/index.mjs'
 import {icon} from './icons.mjs'
 import {create,step,parse,logFor,demo,base,camp,edges,ore,quota,hz,limit,cell,col,row} from './field.mjs'
@@ -37,6 +38,7 @@ export function fieldCommand() {
     tr.insertCell()
     tr.insertCell()
   }
+  const resetSchedule=convoyView($,state,play)
   function refresh() {
     dirty=true
     const s=state()
@@ -48,6 +50,7 @@ export function fieldCommand() {
       pressed(button,group.length>0&&group.every(id=>ids.includes(id)))
     }
     const group=s.group
+    resetSchedule(group)
     $('Split').disabled=!split
     $('Split').textContent=split?'First split · '+split.tick:'No split yet'
     const placed=group?.targets?.filter((p,i)=>{
@@ -92,6 +95,7 @@ export function fieldCommand() {
   }
   function play(on) {
     playing=on&&!state().result
+    if(playing) resetSchedule(state().group)
     clock.setPaused(!playing)
     animated=false
     last=performance.now()

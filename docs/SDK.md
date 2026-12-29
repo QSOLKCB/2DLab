@@ -189,6 +189,25 @@ The SDK supplies portable calculations. The caller owns graphics contexts, shade
 
 The result is `null` if a complete assignment is impossible. Otherwise `slots[i]` indexes the goal for agent i, `cost` counts total steps and ties favour the lexicographically first slot vector. For example, `assignSlots([[1],[]],[0,1],[1,0])` returns slots [1,0] at cost zero. Each `distances[j]` is a fresh Int16Array of steps to goal j from each cell (−1 unreachable). Follow a decreasing value along outgoing edges. `stats` counts reverse searches and total visited cells across them. Inputs stay unchanged. Occupancy, reservations and moving obstacles are the caller’s responsibility.
 
+### AI planning · ai
+
+```js
+import {ai} from './sdk/v1/index.mjs'
+const schedule = ai.convoy([[2],[2],[3,4],[],[]], [0,1], [3,4])
+const state = ai.battle(0)
+const report = ai.plan(state, 'Vanguard')
+const preview = ai.after(state, report.lines[0].orders[0])
+console.log(schedule.paths, report.intent, preview.units[0].at)
+```
+
+- `convoy(edges, starts, goals, horizon = 48)` uses the graph limits above. Each goal is already paired with the start at the same index. Horizon is an integer from 0 to 96 inclusive. Invalid inputs throw RangeError. One step is a move along one edge or a wait. The caller defines the tick rate.
+- Results contain zero-based cell lists from step zero. `paths` pad shorter routes through `duration` (the last arrival step). `arrivals` gives each final settling step. `independent` holds unpadded shortest paths. `conflicts` counts unordered pairs sharing a cell or swapping across an edge per step on those independent paths, holding each goal after arrival.
+- `first` is the first agent index in the successful cyclic priority order. A null index means the two-agent fallback succeeded. A null **result** means no schedule found within the horizon. Only the two-agent search on at most 64 cells has an exhaustive fallback. Cost and duration need not be optimal.
+- `behaviour(root, facts)` evaluates a synchronous tree of up to 128 nodes and depth 16 including the root. Each record has one key. A sequence requires all children, a selector takes the first success. Both take nonempty arrays. A test names an own boolean property in facts. An action emits a name and succeeds. Use nonempty strings for names. Invalid trees or missing test facts throw TypeError even in skipped branches. The return value contains boolean `ok`, ordered `actions` from successful branches and visited `trace` entries with test name and boolean pass. Failed sequences retract their actions.
+- `battle(board = 0)` creates a Tactical Command state on Sunset Array (0) or Night Freight (1). Other indices throw Error. Treat states as opaque and pass only states from battle or after. `after(state, order)` returns a new state. Legal orders have a kind of move, fire, watch or end. Use zero-based unit id for all except end and destination index to = 13 × row + column for move or fire. Playable rows and columns run from 1 to 11. Illegal orders throw RangeError.
+- `plan(state, enemy = 'Vanguard')` accepts Vanguard or Warden for the opposing reply, otherwise throws RangeError. Returns null at match end or without a positive opening. Otherwise returns intent, behaviour trace and up to 20 lines sorted by descending heuristic score. Each line contains one or two orders, the opponent's first reply after ending the turn (null if terminal), score and result string (empty while live). Scores measure relative board value, using 80 per point, 20 per survivor, 12 per uplink occupant, 3 per HP and 2 per watcher. Terminal scores are ±10000 or zero for a draw. Only apply the selected opening and replan. No live state changes during search.
+
+
 ## Direct a two-link animation
 
 Import `{director}` from `sdk/v1/index.mjs`. The example below moves the tip from (110,0) to (0,110), then stays there.

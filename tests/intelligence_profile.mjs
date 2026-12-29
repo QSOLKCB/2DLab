@@ -1,4 +1,5 @@
 // Supply an absolute path to an archive of the merged baseline.
+import * as planner from '../sdk/v1/ai.mjs'
 import * as field from '../src/field.mjs'
 import * as base from '../src/base-sim.mjs'
 import * as tactical from '../src/tactical.mjs'
@@ -66,3 +67,10 @@ for(const mode of ['flow','individual']) {
 const s=base.create(),t=tactical.create()
 time('three forecasts',()=>['Manual',...base.doctrines].map(p=>base.forecast(s,p)))
 time('opening advice',()=>ai.recommendations(t))
+const originalBoard=combat.create()
+time('baseline advice',()=>policy.recommendations(originalBoard))
+time('squad planner',()=>planner.plan(t))
+const scouts=field.create()
+field.step(scouts,[{...field.demo[0],shape:'line'}])
+const starts=scouts.group.ids.map(id=>scouts.units[id].at)
+time('cooperative routes',()=>planner.convoy(field.edges,starts,scouts.group.targets))

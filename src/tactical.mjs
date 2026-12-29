@@ -1,4 +1,4 @@
-import {terrain} from '../sdk/v1/index.mjs'
+import * as terrain from '../sdk/v1/terrain.mjs'
 import {graph} from './field-paths.mjs'
 
 export const width=13,cell=(x,y)=>y*width+x,col=i=>i%width,row=i=>Math.floor(i/width)
