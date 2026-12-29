@@ -1,3 +1,4 @@
+import {soundView} from './sound-view.mjs'
 import {inspect,record,resetTrace} from './relay-view.mjs'
 import {FixedClock} from '../vendor/time.mjs'
 import {labs,settingsFor,initialise,tick} from './labs.mjs'
@@ -197,7 +198,8 @@ function clear() {
   dirty=true
   for(const el of $('touch').children) el.classList.remove('down')
 }
-function pause(value) {
+function pause(value,keepTail=false) {
+  if(!keepTail) audio.stop()
   clear()
   clock.setPaused(value)
   last=performance.now()
@@ -205,6 +207,7 @@ function pause(value) {
   $('pause').setAttribute('aria-label',value?'Resume':'Pause')
 }
 function restart() {
+  audio.reset()
   resetTrace()
   s=initialise(lab)
   time=0
@@ -231,13 +234,12 @@ function update() {
     if(input.cx || input.cy) hover=-1
   }
   if(lab.id==='platformer' && (s.started||Object.values(input).some(Boolean))) record(s,input,opt,time)
-  tick(lab,s,opt,input)
+  tick(lab,s,opt,input,audio.begin(s.tick))
   pressed.clear()
   pending.clear()
   order=null
-  if(s.event) sound(s.event)
   if(s.result) {
-    pause(true)
+    pause(true,true)
     $('banner').hidden=false
     $('banner').firstElementChild.textContent=s.result
     $('pause').disabled=$('step').disabled=true
@@ -268,6 +270,7 @@ $('inspectJump').onclick=()=>{pause(true);inspect(opt,customCourier)}
 $('pause').onclick=()=>pause(!clock.paused)
 $('step').onclick=()=>{
   if(!clock.paused) pause(true)
+  else audio.stop()
   update()
   render()
 }
@@ -318,33 +321,8 @@ $('atlas').onclick=()=>{
   download(atlas,'2DLab-sprites')
 }
 
-// A short, gesture-enabled oscillator envelope per event. No music or external audio.
-let audio
-$('sound').onclick=async()=>{
-  try {
-    audio??=new AudioContext()
-    if(audio.state==='suspended' || $('sound').getAttribute('aria-pressed')==='false') {
-      await audio.resume()
-      sound('gem')
-    } else await audio.suspend()
-    const on=audio.state==='running'
-    icon($('sound'),on?'sound':'mute')
-    $('sound').setAttribute('aria-pressed',String(on))
-  } catch {message('Audio unavailable')}
-}
-function sound(event) {
-  if(audio?.state!=='running') return
-  const [from,to]={jump:[260,550],gem:[760,1300],fall:[220,60],shot:[420,90],hit:[146,35],guard:[90,230]}[event]
-  const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
-  osc.type=event==='hit'?'sawtooth':'triangle'
-  osc.frequency.setValueAtTime(from,now)
-  osc.frequency.exponentialRampToValueAtTime(to,now+.11)
-  gain.gain.setValueAtTime(.065,now)
-  gain.gain.exponentialRampToValueAtTime(.0001,now+.14)
-  osc.connect(gain).connect(audio.destination)
-  osc.start()
-  osc.stop(now+.15)
-}
+const audio=soundView(pause,message)
+$('rate').onchange=audio.stop
 
 function touchKeys() {
   const keys=board()?{}:{left:'←',right:'→'}
@@ -407,11 +385,13 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('keyup',e=>held.delete(e.code))
 window.addEventListener('blur',()=>{
+  audio.stop()
   if(editing) return
   if(s.started && !s.result) pause(true)
   else clear()
 })
 document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) audio.stop()
   if(!editing && document.hidden && !s.result) pause(true)
 })
 function point(e) {
