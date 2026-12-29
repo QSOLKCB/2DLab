@@ -1,3 +1,4 @@
+import {particleLayer} from './particle-view.mjs'
 import {box,line,oval,glow,layer,random,ink} from './pixels.mjs'
 import {bitmap} from './sprite-view.mjs'
 import {scenery,gulls,water} from './harbour-art.mjs'
@@ -104,6 +105,7 @@ function scroll(g,image,x,y) {
 }
 
 export function harbour(sprite,map) {
+  const paintParticles=particleLayer()
   const art=scenery(map),ocean=layer(W,H-sea,water)
   const bank=layer(tile*tileCount,tile,atlas),ids=pierMap()
   const sheets=Array.from({length:4},(_,p)=>layer(strip,rows*tile,g=>drawTiles(g,bank,ids,p)))
@@ -203,7 +205,12 @@ export function harbour(sprite,map) {
     oval(g,bx,by+11*o.size,Math.ceil(o.size*14),2,'#182c5399')
     paintBuoy(g,bx,by,o.size,o.beacon,frame,o)
     glow(g,bx,by-11*o.size,9,'#ffd05f90')
+    const fx=o.effect&&o.effect!=='off'
+    const runner=o.effect==='dust'||o.effect==='trail'
+    let particles=null
+    if(fx&&!runner&&o.effect!=='rain') particles=paintParticles(g,frame,o,bx,by,deck+6)
     drawPier(g,frame,o)
+    if(runner) particles=paintParticles(g,frame,o,bx,by,deck+6)
     const actor=character(frame,o)
     const side=32*o.scale
     g.imageSmoothingEnabled=o.smooth
@@ -211,11 +218,13 @@ export function harbour(sprite,map) {
     g.drawImage(actor.image,Math.round(154-side/2),deck+6-Math.round(side*source.inset/source.size),side,side)
     g.imageSmoothingEnabled=!o.snap
     scroll(g,art.near,offset(frame,o.near,o),0)
+    if(o.effect==='rain') particles=paintParticles(g,frame,o,bx,by,deck+6)
     if(o.lines) {
       g.globalAlpha=o.lines/100
       g.drawImage(crt,0,0)
       g.globalAlpha=1
     }
+    return particles
   }
   return {render,character,paintBuoy,bank,ids,source}
 }

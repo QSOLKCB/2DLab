@@ -1,3 +1,5 @@
+import {defaults as particleDefaults} from './particles.mjs'
+import {particleBudget} from './particle-budget.mjs'
 import {FixedClock} from '../vendor/time.mjs'
 import {sampleSprite} from './sprites.mjs'
 import {starter} from './terrain.mjs'
@@ -5,9 +7,10 @@ import {icon} from './icons.mjs'
 import {box,line,layer} from './pixels.mjs'
 import {harbour} from './harbour.mjs'
 import {
-  W,H,period,mod,offset,defaults,tileBytes,tilePhase,waterShift,deckWidth,tile,deck,sea
+  W,H,period,mod,offset,defaults as graphicsDefaults,tileBytes,tilePhase,waterShift,deckWidth,tile,deck,sea
 } from './graphics.mjs'
 
+const defaults={...graphicsDefaults,...particleDefaults}
 const $=id=>document.getElementById(id)
 const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on))
 const experiments={
@@ -45,6 +48,16 @@ const experiments={
       ['angle','Rotation',-90,90,1,'°'],['bob','Wave motion']
     ]
   },
+  particles:{
+    title:'Particle engine',scope:'Pool occupancy',
+    tip:'Pin A with the effect off, then add spray to B. Lower the limit to drop new particles. Rewind to repeat a burst. Wind adds ¼ px per tick per step.',
+    controls:[
+      ['effect','Effect',{off:'Off',spray:'Water spray',sparks:'Sparks',smoke:'Smoke',rain:'Rain',
+        dust:'Dust',trail:'Trail',explosion:'Explosion'}],
+      ['seed','Seed',0,9999,1,''],['limit','Particle limit',0,512,1,''],
+      ['rate','Emission rate',0,16,1,'×'],['wind','Wind',-8,8,1,'']
+    ]
+  },
   raster:{
     title:'Scanline effects',scope:'Row offsets',
     tip:'Set displacement to zero for a still mirror. Perspective narrows the source span of each lower plank row, stretching it across the screen.',
@@ -68,7 +81,14 @@ export function graphicsWorkshop(sources) {
   let last=0,dirty=true
   const status=text=>{$('gfxStatus').textContent=text}
 
+  const budget=particleBudget($('particleBench'))
+  $('measureBudget').onclick=()=>{
+    pause(true)
+    budget.measure(scene,frame,ref,settings)
+  }
+
   function load({sprite=sampleSprite(),map=starter()}) {
+    budget.clear()
     scene=harbour(sprite,map)
     pixel=null
     $('actorSource').querySelector('span').textContent=sprite.name
@@ -81,6 +101,7 @@ export function graphicsWorkshop(sources) {
   }
   $('portDefault').onclick=()=>{load({});status('Restored Relay Courier and Beacon Narrows.')}
   function pause(on) {
+    if(!on) budget.clear()
     clock.setPaused(on)
     last=performance.now()
     icon($('gfxPlay'),on?'play':'pause')
@@ -88,6 +109,7 @@ export function graphicsWorkshop(sources) {
   }
   function seek(n) {
     pause(true)
+    budget.clear()
     frame=mod(n,period)
     dirty=true
   }
@@ -103,6 +125,7 @@ export function graphicsWorkshop(sources) {
     dirty=true
   }
   $('pinA').onclick=()=>{
+    budget.clear()
     ref={...settings}
     compare(true)
     status('Pinned A on the left. Edit B on the right and drag the divider to compare.')
@@ -133,11 +156,14 @@ export function graphicsWorkshop(sources) {
     }
   }
   function panel(name) {
+    budget.clear()
+    $('particleBench').hidden=name!=='particles'
     lens=name
     const {title,tip,scope:heading,controls}=experiments[name]
     $('gfxTitle').textContent=title
     $('gfxTip').textContent=tip
     $('scopeTitle').textContent=heading
+    $('scope').setAttribute('aria-label',heading)
     $('scope').classList.toggle('inspect',name==='bitmap')
     for(const b of document.querySelectorAll('[data-lens]')) pressed(b,b.dataset.lens===name)
     const root=$('gfxControls')
@@ -172,6 +198,7 @@ export function graphicsWorkshop(sources) {
       }
       update()
       input.oninput=()=>{
+        budget.clear()
         settings[key]=menu?input.value:input.type==='range'?input.valueAsNumber:input.checked
         update()
         dependencies()
@@ -189,7 +216,7 @@ export function graphicsWorkshop(sources) {
     panel(lens)
   }
 
-  function detail() {
+  function detail(A,B) {
     const c=scope,o=settings
     c.imageSmoothingEnabled=false
     c.font='12px monospace'
@@ -229,6 +256,19 @@ export function graphicsWorkshop(sources) {
       }
       const b=tileBytes()
       readout='Atlas + IDs '+bytes(b.atlas+b.indices)+' · Flat '+bytes(b.flat)
+    } else if(lens==='particles') {
+      function row(label,s,state,y,colour) {
+        const live=state?.live??0
+        text(label+'  '+s.effect+'   '+live+' / '+s.limit+' live',8,y,colour)
+        box(c,8,y+7,304,6,'#34344a')
+        if(live) box(c,8,y+7,304*live/s.limit,6,colour)
+        text('Dropped '+(state?.dropped??0)+' now · '+(state?.droppedTotal??0)+' total',8,y+28)
+      }
+      if(split) row('A',ref,A,15,'#78e5ff')
+      else text('Compare to show pinned A',8,29)
+      row('B',o,B,65,'#c4ff78')
+      readout='B · '+(B?.live??0)+' live · '+(B?.spawned??0)+' new · '+(B?.droppedTotal??0)+' dropped'
+      $('scope').setAttribute('aria-label',split?'A '+(A?.live??0)+' live, '+(A?.droppedTotal??0)+' dropped. '+readout:readout)
     } else if(lens==='vector') {
       for(const x of [80,240]) {
         scene.paintBuoy(c,x,51,1.46*o.size,x===80?'path':'raster',frame,o)
@@ -261,13 +301,14 @@ export function graphicsWorkshop(sources) {
     dirty=true
   }
   function draw() {
-    scene.render(g,frame,settings)
+    const B=scene.render(g,frame,settings)
+    let A
     if(split) {
       const x=$('seam').valueAsNumber
-      scene.render(a,frame,ref)
+      A=scene.render(a,frame,ref)
       if(x) g.drawImage(left,0,0,x,H,0,0,x,H)
     }
-    detail()
+    detail(A,B)
     $('gfxTime').value=frame
     fill($('gfxTime'))
     $('gfxFrame').value='F '+String(frame).padStart(4,'0')
@@ -307,7 +348,7 @@ export function graphicsWorkshop(sources) {
       active=true
       draw()
     },
-    leave(){active=false;pause(true);$('graphicsHelp').close()},
+    leave(){budget.clear();active=false;pause(true);$('graphicsHelp').close()},
     key,advance
   }
 }
