@@ -1,3 +1,4 @@
+import {defaults as dockDefaults,experiment,setup,instruments} from './harbour-physics.mjs'
 import {defaults as particleDefaults} from './particles.mjs'
 import {particleBudget} from './particle-budget.mjs'
 import {FixedClock} from '../vendor/time.mjs'
@@ -10,10 +11,11 @@ import {
   W,H,period,mod,offset,defaults as graphicsDefaults,tileBytes,tilePhase,waterShift,deckWidth,tile,deck,sea
 } from './graphics.mjs'
 
-const defaults={...graphicsDefaults,...particleDefaults}
+const defaults={...graphicsDefaults,...particleDefaults,...dockDefaults}
 const $=id=>document.getElementById(id)
 const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on))
 const experiments={
+  physics:experiment,
   motion:{
     title:'Layer speeds',scope:'Layer offsets',
     tip:'Pause and step one frame. Subpixel motion is easiest to see on the hills with pixel snapping off.',
@@ -113,6 +115,31 @@ export function graphicsWorkshop(sources) {
     frame=mod(n,period)
     dirty=true
   }
+  $('rigFirst').onclick=()=>{
+    if(settings.rig==='off') return
+    pause(true)
+    const pair=['swing','transfer'].includes(settings.rig)
+    for(let t=1;t<=600;t++) {
+      const s=scene.dock.sample(settings,t)
+      if(s.contacts.some(h=>pair?h.b!==null:h.closing>=15)) {
+        seek(t)
+        status('First '+(pair?'spool':'wall')+' impact in B at frame '+t+'. Step back to inspect the approach.')
+        return
+      }
+    }
+    status('No qualifying impact in the first 600 frames of B.')
+  }
+  $('rigSave').onclick=()=>{
+    if(settings.rig==='off') return
+    pause(true)
+    const side=o=>o.rig==='off'?null:{rig:o.rig,world:setup(o),state:scene.dock.sample(o,frame)}
+    const data={frame,hz:60,A:split?side(ref):null,B:side(settings)}
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+    link.download='Harbour-physics-'+frame+'.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  }
   $('gfxPlay').onclick=()=>pause(!clock.paused)
   $('gfxStart').onclick=()=>seek(0)
   $('gfxNext').onclick=()=>seek(frame+1)
@@ -157,6 +184,7 @@ export function graphicsWorkshop(sources) {
   }
   function panel(name) {
     budget.clear()
+    $('rigBench').hidden=name!=='physics'
     $('particleBench').hidden=name!=='particles'
     lens=name
     const {title,tip,scope:heading,controls}=experiments[name]
@@ -200,6 +228,7 @@ export function graphicsWorkshop(sources) {
       input.oninput=()=>{
         budget.clear()
         settings[key]=menu?input.value:input.type==='range'?input.valueAsNumber:input.checked
+        if(key==='rig'&&settings.rig!=='off'&&!split) seek(0)
         update()
         dependencies()
         dirty=true
@@ -256,6 +285,8 @@ export function graphicsWorkshop(sources) {
       }
       const b=tileBytes()
       readout='Atlas + IDs '+bytes(b.atlas+b.indices)+' · Flat '+bytes(b.flat)
+    } else if(lens==='physics') {
+      readout=instruments(c,text,o,frame,scene.dock,split?ref:null)
     } else if(lens==='particles') {
       function row(label,s,state,y,colour) {
         const live=state?.live??0

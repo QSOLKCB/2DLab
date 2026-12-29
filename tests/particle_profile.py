@@ -54,12 +54,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Both) as server, sync_playwright() as
         const opts={...current.defaults,...defaults,effect}
         times[effect]={ms:bench(current,opts),live:current.render(124,opts)?.live??0}
       }
+      const dock=await import("/2DLab/src/harbour-physics.mjs")
+      for(const rig of ["off","transfer","swing","slide","drop"]) {
+        times["dock-"+rig]=bench(current,{...current.defaults,...defaults,...dock.defaults,rig})
+      }
       for(let i=0;i<1000;i++) {
         const t=i*443%4096, options={depth:i%101,angle:(i%181)-90,bits:1+i%8,
           dither:i%3===0,snap:i%4<2,wrap:i%7!==0,grid:i%17===0,
           amplitude:i%21,scale:1+i%6*.25,lines:i%32}
         old.render(t,{...old.defaults,...options})
-        current.render(t,{...current.defaults,...defaults,...options})
+        current.render(t,{...current.defaults,...defaults,...dock.defaults,...options})
         const a=old.pixels(),b=current.pixels()
         for(let j=0;j<a.length;j++) if(a[j]!==b[j]) throw Error('Disabled mismatch '+t+' pixel '+j)
       }

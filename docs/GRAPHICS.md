@@ -10,7 +10,7 @@ Open [Ember Harbour](https://qsolkcb.github.io/2DLab/#graphics) in the lab or ch
 4. Play, step or reverse the sequence. Both sides advance together. **Compare** hides or restores the split. **Pin A** replaces the reference with the current controls.
 5. **Save PNG** exports the visible 512 × 288 pixels. The divider and A/B labels stay out of the file.
 
-The six experiment tabs apply to one scene. Switching tabs keeps all edits. **Reset** restores the active tab’s controls. The player starts at half speed, or paused if the browser requests reduced motion. Playback pauses when you leave the workshop or switch away from the window.
+The seven experiment tabs apply to one scene. Switching tabs keeps all edits. **Reset** restores the active tab’s controls. The player starts at half speed, or paused if the browser requests reduced motion. Playback pauses when you leave the workshop or switch away from the window.
 
 | Control | Action |
 | --- | --- |
@@ -22,7 +22,7 @@ The six experiment tabs apply to one scene. Switching tabs keeps all edits. **Re
 
 The clock uses 60 simulation ticks per second at 1×. The camera advances one world pixel per tick. The timeline repeats from the beginning after frame 4,095. Imported animation periods can differ from the timeline length.
 
-## Six experiments
+## Seven experiments
 
 ### Parallax
 
@@ -59,6 +59,19 @@ Pause at frame 124 and select **Particles**. Leave **Effect** off, press **Pin A
 - **Save JSON** exports both settings, source names, counts, environment and raw samples. Save before changing frames, settings or sources. The export is a measurement record and contains no sprite or terrain project data. **Save PNG** still captures the visible wipe.
 
 See the [R004 report](r004/README.md) for captures, measurements and verification commands.
+
+### Physics
+
+Choose **Impact** and press **First impact** to pause B at tick 28 with the defaults. Step back to see both velocities before contact. Pin A and increase **Orange mass** to 3 kg. The teal spool now leaves at 324 instead of 216 px/s horizontally. Drag the divider or compare the two instrument rows. Switching tests starts at zero unless comparing. Changing physical settings recomputes the trajectory from zero at the current frame.
+
+* **Pendulum** holds the orange centre on a 100 px rod. The fixed pivot can exchange momentum with the pair.
+* **Slide** starts on the deck. Set restitution to zero and compare zero friction with 30% to see sliding turn into rolling.
+* **Drop** starts above the deck. Compare restitution at 0% and 100%. Gravity acts in all four tests. Low closing speeds below the normal component of one gravity tick suppress bounce.
+* **First impact** searches the first 600 ticks for a pair impulse in Impact or Pendulum, or a wall impulse closing at 15 px/s or faster in Slide or Drop. This skips light resting contacts.
+
+Cyan arrows show velocity and gold marks show contact. The bars share a scale across A and B for the current frame. Cyan K includes translation and rotation, orange U is gravitational energy above the deck, both in kg·px²/s². Momentum and impulses use kg·px/s. The readout shows B’s largest normal impulse and its signed tangent component for one substep. The spools move in a fixed screen rectangle and interact only with one another and its boundaries. Turn **Dock test** off to remove them.
+
+**Save JSON** downloads the frame, tick rate and each active side’s initial world and snapshot. A is null outside comparison or when disabled. To reproduce B from parsed data, use `physics.create(data.B.world).seek(data.frame)` with the [SDK](SDK.md#simulate-solid-discs). This diagnostic file has no workshop importer.
 
 ## Use your own edits
 
