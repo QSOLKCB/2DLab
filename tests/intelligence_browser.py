@@ -27,6 +27,9 @@ def exercise(browser, url, touch):
         if os.getenv("CAPTURE") and not touch and url.startswith("http"):
             page.locator(selector).screenshot(path=ROOT / "docs/r007" / (name+".png"))
 
+    def frame():
+        return page.locator("#fcMap").evaluate("c=>new Promise(r=>requestAnimationFrame(()=>r(c.toDataURL())))")
+
     def seek(t):
         page.locator('#fcTime').evaluate("""(el,t)=>{
             el.value=t
@@ -57,6 +60,11 @@ def exercise(browser, url, touch):
     load(data, "Loaded")
     seek(18)
     assert "65 planned" in page.text_content("#fcFormation")
+    before = frame()
+    page.press("#fcMap", "ArrowDown")
+    assert frame() != before
+    seek(18)
+    assert frame() == before
     assert data == download_bytes(page, "#fcSave")
 
     page.goto(url+"#base")

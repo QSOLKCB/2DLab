@@ -119,6 +119,7 @@ export function fieldCommand() {
     refresh()
   }
   function seek(to,select=false) {
+    clear()
     const raids=$('Raids').checked
     runs={individual:create('individual',raids),flow:create('flow',raids)}
     split=null
