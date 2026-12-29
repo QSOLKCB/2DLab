@@ -12,6 +12,11 @@ function arrow(g,i,j) {
   for(const s of [-1,1]) line(g,a,b,x+dy*s*5,y+dx*s*5,c,2)
 }
 function guides(g,s,ids,arrows) {
+  for(const p of s.group?.targets??[]) {
+    const [x,y]=centre(p)
+    frame(g,x-12,y-12,25,25,'#ffdf75')
+    frame(g,x-11,y-11,23,23,'#ffdf75')
+  }
   const goal=ids.map(id=>s.units[id]).find(u=>u.hp&&u.goal?.dist)?.goal
   if(arrows&&goal) {
     for(let i=0;i<edges.length;i++) {

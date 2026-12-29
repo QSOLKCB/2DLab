@@ -1,6 +1,6 @@
 import {FixedClock} from '../sdk/v1/index.mjs'
 import {icon} from './icons.mjs'
-import {create,step,parse,format,demo,base,camp,edges,ore,quota,hz,limit,cell,col,row} from './field.mjs'
+import {create,step,parse,logFor,demo,base,camp,edges,ore,quota,hz,limit,cell,col,row} from './field.mjs'
 import {centre,pick,view} from './field-art.mjs'
 import {stage} from './field-stage.mjs'
 
@@ -20,7 +20,7 @@ export function fieldCommand() {
   const canvas=$('Map')
   const paint=stage(canvas,{scout:$('Scouts').firstElementChild,hauler:$('Haulers').firstElementChild})
   const ui={positions:new Map(),fog:true,routes:true,arrows:false,ids:[],hover:-1,drag:null,target:null}
-  let runs,mode='flow',tick,orders=[],pending=false,playing=false,last,active=false,start,revision=0
+  let split,runs,mode='flow',tick,orders=[],pending=false,playing=false,last,active=false,start,revision=0
   let dirty=true,animated=false
   const state=()=>runs[mode]
   const members=role=>state().units.filter(u=>u.hp&&!u.enemy&&(!role||u.role===role)).map(u=>u.id)
@@ -47,6 +47,19 @@ export function fieldCommand() {
       button.lastElementChild.textContent=group.length
       pressed(button,group.length>0&&group.every(id=>ids.includes(id)))
     }
+    const group=s.group
+    $('Split').disabled=!split
+    $('Split').textContent=split?'First split · '+split.tick:'No split yet'
+    const placed=group?.targets?.filter((p,i)=>{
+      const u=s.units[group.ids[i]]
+      return u.hp&&u.at===p
+    }).length
+    $('Formation').textContent=group?.targets?
+      (group.shape==='line'?'Line':'Wedge')+' · '+placed+' / '+group.ids.length+' in position · '+group.cost+' planned steps':
+      group?'Rally area · '+group.ids.length+' ordered':'Choose a formation, then Run example or order a group.'
+    const trucks=s.units.filter(u=>u.role==='hauler'&&u.hp)
+    $('Freight').textContent=trucks.length+' trucks · '+trucks.filter(u=>u.cargo).length+' loaded · '+s.remaining+' west ore'+
+      (split?' · '+(split.id<5?'Scout '+(split.id+1):'Truck '+(split.id-4))+' diverged first':'')
     $('Count').textContent=ids.length+' selected'
     $('Hint').textContent=!ids.length?'Select a squad above or drag a box on the map.':
       ids.every(id=>id>=5)?'Tap gold crystals to assign a mine. Tap the cyan depot to recall loaded harvesters.':
@@ -92,6 +105,10 @@ export function fieldCommand() {
     const commands=orders.filter(o=>o.tick===tick)
     step(runs.individual,commands)
     step(runs.flow,commands)
+    if(!split) {
+      const unit=runs.flow.units.find(u=>!u.enemy&&u.at!==runs.individual.units[u.id].at)
+      if(unit) split={tick,id:unit.id}
+    }
     pending=false
     ui.target=null
   }
@@ -104,6 +121,7 @@ export function fieldCommand() {
   function seek(to,select=false) {
     const raids=$('Raids').checked
     runs={individual:create('individual',raids),flow:create('flow',raids)}
+    split=null
     tick=0
     pending=false
     ui.target=null
@@ -126,6 +144,10 @@ export function fieldCommand() {
     if(state().result) play(false)
     refresh()
   }
+  function shaped(command) {
+    const shape=$('Shape').value
+    return shape&&command.ids.filter(id=>id<5).length>1?{...command,shape}:command
+  }
   function issue(to) {
     if(state().result) return
     const ids=ui.ids.filter(id=>state().units[id].hp)
@@ -139,7 +161,7 @@ export function fieldCommand() {
     const kept=orders.filter(o=>o.tick<=tick+(pending?1:0))
     if(kept.length>=512) return status('The log holds 512 orders. Rewind or reset to continue.',true)
     revision++
-    orders=[...kept,{tick:tick+1,ids,to}]
+    orders=[...kept,shaped({tick:tick+1,ids,to})]
     pending=true
     ui.target=to
     if(!tick) play(true)
@@ -213,12 +235,13 @@ export function fieldCommand() {
   $('Individual').onclick=()=>switchTo('individual')
   $('Play').onclick=()=>play(!playing)
   $('Step').onclick=()=>{play(false);forward()}
+  $('Split').onclick=()=>{if(split) seek(split.tick)}
   $('Reset').onclick=()=>{revision++;orders=[];seek(0,true);status('')}
   $('Replay').onclick=$('Again').onclick=replay
   $('Example').onclick=()=>{
     revision++
     $('Raids').checked=true
-    orders=structuredClone(demo)
+    orders=structuredClone(demo).map(shaped)
     replay()
     status('Bridge escort · Compare both runs as the scouts cross to guard the eastern seam.')
   }
@@ -242,7 +265,7 @@ export function fieldCommand() {
     panel.classList.toggle('expanded')
   }
   $('Save').onclick=()=>{
-    const raw=JSON.stringify({format,raids:$('Raids').checked,orders})
+    const raw=JSON.stringify(logFor($('Raids').checked,orders))
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}))
     link.download='copper-strait.field.json'
@@ -259,6 +282,7 @@ export function fieldCommand() {
       const log=parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()))
       if(id!==revision) return
       orders=log.orders
+      $('Shape').value=''
       $('Raids').checked=log.raids
       seek(0,true)
       status('Loaded '+file.name+'. Press play to replay the orders.')
@@ -267,6 +291,7 @@ export function fieldCommand() {
     }
   }
   function key(e) {
+    if(e.target===$('Shape')) return
     if($('Help').open||e.ctrlKey||e.altKey||e.metaKey) return
     if(e.code==='Escape') {$('Stage').classList.remove('expanded');return}
     if(e.target.matches('input,select')&&['Space','Enter','ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(e.code)) return

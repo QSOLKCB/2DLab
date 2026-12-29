@@ -1077,6 +1077,12 @@
           <button id="fcFull" data-icon="full" title="Fullscreen" aria-label="Fullscreen"></button>
         </div>
       </section>
+      <section class="panel intel">
+        <div class="intel-head"><h2 data-icon="path">Convoy analysis</h2>
+          <button id="fcSplit" disabled>First split</button>
+        </div>
+        <p id="fcFormation"></p><p id="fcFreight"></p>
+      </section>
       <div class="fc-caption">
         <p id="fcGoal">Deliver 10 ore in 90 seconds. Escort your harvesters to the eastern crystals before the raiders reach them.</p>
         <p id="fcStatus" role="status"></p>
@@ -1089,6 +1095,9 @@
           <button id="fcScouts" title="Select scouts (1)"><canvas width="40" height="40"></canvas>Scouts <b></b></button>
           <button id="fcHaulers" title="Select harvesters (2)"><canvas width="40" height="40"></canvas>Harvesters <b></b></button>
         </div>
+        <label class="fc-shape">Next scout order<select id="fcShape">
+          <option value="">Rally area</option><option value="line">Line</option><option value="wedge">Wedge</option>
+        </select></label>
         <p id="fcHint"></p>
         <div class="fc-switches">
           <label>Enemy raids<input id="fcRaids" type="checkbox" checked></label>
@@ -1122,6 +1131,7 @@
   <p>Tap a unit, drag a box or press 1 for scouts and 2 for harvesters. Shift adds or removes a unit. A selects all. Tap ground to move scouts, or use the arrow keys and Enter. Right-click forces a ground order. Scouts fire automatically within three tiles. To guard the crossing, rally just east of the large crystal deposit.</p>
   <p>Order harvesters to gold crystals to change mines or to the cyan depot to recall them. Red walkers patrol, pursue contacts within five tiles and raid your base. Reinforcements arrive at 30 and 50 seconds. Changing Enemy raids restarts the current log.</p>
   <p>Fog dims surveyed ground and hides enemies outside current sight. Turn it off to observe the AI. Scout vision extends five tiles, depot vision four and harvester vision three.</p>
+  <p>Choose Line or Wedge before a group order or Run example. Each scout gets a distinct destination. Gold brackets mark the slots when Routes is on. First split jumps to the first tick with different friendly positions. Orders with shapes save as Field v2.</p>
   <p>Choose Individual or Flow field to switch between two simultaneous runs. Both receive the same orders. Searches and cells visited count friendly navigation work. Blocked ticks count missed movement attempts across friendly units. Arrival measures the latest scout order until every assigned scout reaches the formation. Flow arrows show descending distances for the first selected unit with a planned route.</p>
   <p>P pauses, period advances one quarter-second and R clears the run. Scrub to inspect a tick, then issue an order to replace later commands. Replay starts the current log from tick zero. Save log keeps the orders and raid setting in a local JSON file.</p>
 </dialog>
@@ -1175,6 +1185,19 @@
           <button id="bcAttack" data-icon="pivot">Attack HQ</button>
         </div>
       </section>
+      <section class="panel intel">
+        <div class="intel-head"><h2 data-icon="gem">Economy forecast</h2>
+          <button id="bcForecast">Compare 30 s</button>
+        </div>
+        <div id="bcProjection" hidden>
+          <p id="bcForecastNote"></p>
+          <table aria-label="Aurora forecast"><thead><tr><th>Aurora</th><th>Manual</th><th>Industry</th><th>Rush</th></tr></thead>
+            <tbody id="bcForecastRows"></tbody></table>
+          <div class="intel-actions">
+            <button id="bcIndustry">Run Industry</button><button id="bcRush">Run Rush</button>
+          </div>
+        </div>
+      </section>
       <div class="bc-selection">
         <div><b id="bcSelected"></b><button id="bcSell" hidden></button></div>
         <p id="bcMessage" role="status"></p>
@@ -1211,6 +1234,7 @@
   <div class="bar"><h2 data-icon="fort">Base Command guide</h2><div class="spacer"></div>
     <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
   </div>
+  <p>Compare 30 s pauses and simulates three futures from the current state. Manual keeps existing orders. Run Industry or Run Rush hands Aurora to that commander until you take command again.</p>
   <p>Destroy Ember’s red HQ within five minutes. Protect Aurora’s cyan HQ. Both sides start with 260 ore, two harvesters and one scout. The map is fully visible so you can watch the other economy grow.</p>
   <p>Choose Factory and tap a green tile. Add a reactor. Once it comes online, build a refinery beside the gold crystals. Leave a tile between buildings. A powered relay extends the build area and adds supply. Select a completed building to sell it for half or cancel a site or job for a full refund.</p>
   <p>Harvesters mine automatically. Select one and tap a gold deposit to change seams. Deliveries at a refinery earn 8 extra ore. Protect your reactors. A power deficit suspends later buildings and their queues.</p>
@@ -1252,6 +1276,18 @@
           <button id="tcSkip" class="tc-primary" hidden>Skip animation</button>
         </div>
       </section>
+      <section class="panel intel">
+        <div class="intel-head"><h2 data-icon="tactics">Tactical advice</h2>
+          <select id="tcAdvisor" aria-label="Aurora advisor">
+            <option value="">Off</option><option>Vanguard</option><option>Warden</option>
+          </select>
+        </div>
+        <div id="tcSuggestions" hidden>
+          <p>Preview a ranked action, then confirm in Squad orders.</p>
+          <div id="tcChoices" class="intel-actions"></div>
+          <p id="tcReasons" role="status"></p>
+        </div>
+      </section>
       <div class="tc-key">
         <span><i></i><span id="tcLegend">Reachable</span></span><span><i></i>Low cover</span><span><i></i>Blocks sight</span>
         <span><i></i>Uplink</span><span><i></i>Enemy watch</span>
@@ -1282,6 +1318,7 @@
   <div class="bar"><h2 data-icon="tactics">Tactical Command guide</h2><div class="spacer"></div>
     <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
   </div>
+  <p>Choose an advisor to rank Aurora’s options with the same scoring rules as Ember. Select a suggestion to inspect it. Move, Fire or Overwatch confirms the order. Scores are priorities within one doctrine.</p>
   <p>Command Aurora in cyan. Wipe out Ember or reach three uplink points. After each enemy turn, the side with more vehicles on the five violet tiles gains one point. A tie earns nothing. After eight rounds the higher score wins, with equal scores a draw.</p>
   <p>Each unit gets two action points (AP). Spend one to move or fire. Move twice, or fire once and move in either order. You can switch units freely. Tap a reachable tile or an enemy to preview an order. Tap it again or use the action button to confirm. Undo works until you end your turn.</p>
   <p>Movement follows the highlighted shortest route. Units and cargo occupy tiles. Sight lines show firing range. Blue stacks stop shots, including at corners. An amber barrier touching the target on the incoming edge absorbs two damage. Flank it for full damage. Vehicles do not block sight.</p>
