@@ -93,3 +93,11 @@ CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python te
 ```
 
 The Bun tests compare 1,000 route and field pairs, check movement reservations, visibility, ore conservation, wins and losses, and replay recorded inputs with different render cadences. The browser pass exercises selection, scrubbing, branching, file round trips, view switching and replay on the Pages path and in the portable build.
+
+## Cooperative routes
+
+Choose **Line**, run the example and scrub to tick 1. Select **Plan routes** under Convoy analysis. The preview pauses the live game at the current positions. Use the second slider to advance just the proposed schedule. A step is one scout move or wait (¼ second). Colours and numbers identify scouts. Outlined squares show assigned goals.
+
+At step 3, toggle **Independent paths**. A red exclamation mark shows where scouts would collide. The counts above the map cover the entire schedule. The readout below counts affected scouts at the selected step. Each S-number points to that scout’s arrival step. Switch back to see how the routes avoid sharing a tile or exchanging places head-on.
+
+This is a scout-only forecast on static terrain. It ignores haulers, enemies, combat and future orders. Live play continues to use the selected flow or individual policy. Moving the main timeline clears the preview. You can plan again after either side of a replay comparison diverges. The 48-step search may miss a feasible schedule.

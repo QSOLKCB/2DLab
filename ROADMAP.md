@@ -11,7 +11,7 @@ PR #23 completed the R009 automated qualification work. The [physical checks and
 | 2DL-R012 · The World Builder | Layered terrain, procedural generation and advanced map editing | [Implemented for two layers, seeded islands and rectangular stamps](docs/r012/README.md) in the Terrain Workshop and SDK |
 | 2DL-R013 · The Rendering Engine | GPU acceleration, batching, shaders and rendering comparisons | [Implemented for the Ember Harbour pier](docs/r013/README.md) with WebGL 2 instancing and a Canvas reference |
 | 2DL-R014 · The Effects Foundry | Composable particles, weather, fluids and destruction | [Implemented in Ember Harbour and the SDK](docs/r014/README.md) for two emitters, rain, snow, surface waves and a breakable crate |
-| 2DL-R015 · The Artificial Intelligence Engine | Cooperative navigation, behaviour trees and tactical planning | Proposed |
+| 2DL-R015 · The Artificial Intelligence Engine | Cooperative navigation, behaviour trees and tactical planning | [Implemented for scout schedules and two-order tactical previews](docs/r015/README.md) in Field Command, Tactical Command and the SDK |
 | 2DL-R016 · The Sound Engine | Spatial audio, procedural effects and deterministic sound events | Proposed |
 | 2DL-R017 · The SDK Evolution | Unified reusable engine architecture and portable tooling | Proposed |
 | 2DL-R018 · The Second Qualification | Integration, compatibility, benchmarking and release preparation | Proposed |
@@ -25,6 +25,8 @@ R012 keeps editable layers in a separate world file. Terrain v1 and Level-Edit r
 R013 can submit all 384 pier tiles in one WebGL 2 draw. The rest of the scene stays on Canvas. Physical GPU timings, display latency, native Safari, physical touch and deployed Pages checks remain open. The measured SwiftShader path was slower than Canvas with readback.
 
 R014 simulates a one-dimensional water surface. Weather and crate fragments land on a fixed plane. Volume flow, buoyancy, arbitrary fracture, physical touch, GPU timing, native Safari and deployed Pages verification remain open.
+
+R015 adds scout-only cooperative previews and a synchronous behaviour tree. Live movement and opponent policies stay unchanged. Exhaustive fallback covers two agents on up to 64 cells. Larger formations can miss valid schedules. Dynamic traffic, full-turn search, physical touch, native Safari and deployed Pages checks remain open.
 
 ## The refinement phase · After v1.0.0
 

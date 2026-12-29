@@ -65,3 +65,11 @@ uv run --offline --no-project python tools/standalone.py
 ```
 
 The unit suite checks all open tile pairs against a separate segment–box intersection calculation, legal movement, cover, interrupted moves, scoring and repeatable outcomes. The optional soak uses seed 2011. It varies six starting positions across both maps and both AI doctrines, then checks occupancy, AP, health, watch commitments, termination and result conditions for 1,000 games. The [browser checks](../tests/tactical_browser.py) play out a five-round win and an uplink loss, exercise undo and switch maps. Open `build/2DLab.html` and choose **Tactical** to play offline.
+
+## Squad planner
+
+Select **Squad planner** in Tactical advice. On Sunset Array against Vanguard the top opening sends Kestrel to E6 and then fires at G2. Select the line to preview E6. Confirm with **Move** to spend one AP. The planner now reconsiders the second action. **Undo** restores the previous choices.
+
+The first row shows which tests ran. A possible immediate knockout takes priority. Otherwise, having more vehicles on the uplink selects Warden’s defensive preferences. The remaining positions use Vanguard’s approach. The planner considers up to four positive opening orders and up to four continuations per opening, plus stopping after each opening. It ends the hypothetical turn and predicts the selected enemy AI’s first reply. The best three sequences appear as buttons. The line below shows the predicted reply for the selected sequence.
+
+Scores compare Aurora’s board value to Ember’s after that reply. Each side counts 80 per score point, 20 per survivor, 12 per vehicle on the uplink, 3 per HP and 2 per watcher. A win scores 10,000, a loss −10,000 and a draw zero. This short search can miss a longer combination or a threat later in the enemy turn. Nothing plays automatically.
