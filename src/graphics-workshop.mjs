@@ -1,6 +1,7 @@
 import {renderBench,rendererDefaults,rendererPanel,surfaces} from './render-bench.mjs'
 import {defaults as dockDefaults,experiment,setup,instruments} from './harbour-physics.mjs'
-import {defaults as particleDefaults} from './particles.mjs'
+import {defaults as mixDefaults,validate,format} from '../sdk/v1/effects.mjs'
+import {inspect,options,panel as mixPanel,emitters} from './effects-view.mjs'
 import {particleBudget} from './particle-budget.mjs'
 import {FixedClock} from '../vendor/time.mjs'
 import {sampleSprite} from './sprites.mjs'
@@ -12,10 +13,11 @@ import {
   W,H,period,mod,offset,defaults as graphicsDefaults,tileBytes,tilePhase,waterShift,deckWidth,tile,deck,sea
 } from './graphics.mjs'
 
-const defaults={...graphicsDefaults,...particleDefaults,...dockDefaults,...rendererDefaults}
+const defaults={...graphicsDefaults,...mixDefaults,...dockDefaults,...rendererDefaults}
 const $=id=>document.getElementById(id)
 const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on))
 const experiments={
+  effects:mixPanel,
   physics:experiment,
   renderer:rendererPanel,
   motion:{
@@ -56,8 +58,7 @@ const experiments={
     title:'Particle engine',scope:'Pool occupancy',
     tip:'Pin A with the effect off, then add spray to B. Lower the limit to drop new particles. Rewind to repeat a burst. Wind adds ¼ px per tick per step.',
     controls:[
-      ['effect','Effect',{off:'Off',spray:'Water spray',sparks:'Sparks',smoke:'Smoke',rain:'Rain',
-        dust:'Dust',trail:'Trail',explosion:'Explosion'}],
+      ['effect','Effect',emitters],
       ['seed','Seed',0,9999,1,''],['limit','Particle limit',0,512,1,''],
       ['rate','Emission rate',0,16,1,'×'],['wind','Wind',-8,8,1,'']
     ]
@@ -87,7 +88,9 @@ export function graphicsWorkshop(sources) {
 
   const budget=particleBudget($('particleBench'))
   const renderer=renderBench()
+  let revision=0
   function clearReports() {
+    revision++
     budget.clear()
     renderer.clear()
   }
@@ -125,6 +128,43 @@ export function graphicsWorkshop(sources) {
     clearReports()
     frame=mod(n,period)
     dirty=true
+  }
+  $('mixStorm').onclick=()=>{
+    Object.assign(settings,mixDefaults,{effect:'spray',second:'sparks',delay:24,weather:'rain',
+      density:6,wind:-5,ripples:true,smash:true,breakX:290})
+    seek(124)
+    panel('effects')
+    status('Storm · Rewind to tick 111 to see the intact crate.')
+  }
+  $('mixJump').onclick=()=>seek(settings.breakAt)
+  $('mixSave').onclick=()=>{
+    pause(true)
+    const data={format,frame,settings:options(settings)}
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(data)+'\n'],{type:'application/json'}))
+    link.download='Harbour.effects.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  }
+  $('mixOpen').onclick=()=>$('mixFile').click()
+  $('mixFile').onchange=async e=>{
+    const file=e.target.files[0]
+    e.target.value=''
+    if(!file) return
+    pause(true)
+    const id=++revision
+    try {
+      if(file.size>16384) throw Error()
+      const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+      const mix=validate(JSON.parse(raw))
+      if(id!==revision) return
+      Object.assign(settings,mix.settings)
+      seek(mix.frame)
+      panel('effects')
+      status('Effects loaded on B at tick '+mix.frame+'.')
+    } catch {
+      if(id===revision) status('Invalid effects mix (16 KiB maximum). Settings unchanged.')
+    }
   }
   $('rigFirst').onclick=()=>{
     if(settings.rig==='off') return
@@ -184,7 +224,9 @@ export function graphicsWorkshop(sources) {
   }
 
   function dependencies() {
-    for(const [key,disabled] of [['batch',settings.surface!=='webgl'],['tint',settings.surface==='flat'],
+    $('mixJump').disabled=!settings.smash
+    for(const [key,disabled] of [['delay',settings.second==='off'],['density',settings.weather==='clear'],
+      ['breakAt',!settings.smash],['breakX',!settings.smash],['batch',settings.surface!=='webgl'],['tint',settings.surface==='flat'],
       ['cycle',settings.encoding==='rgba'],['dither',settings.bits===8],
       ['amplitude',!settings.reflect],['wavelength',!settings.reflect]]) {
       const input=$('fx-'+key)
@@ -197,6 +239,7 @@ export function graphicsWorkshop(sources) {
   function panel(name) {
     clearReports()
     $('renderBench').hidden=name!=='renderer'
+    $('mixBench').hidden=name!=='effects'
     $('rigBench').hidden=name!=='physics'
     $('particleBench').hidden=name!=='particles'
     lens=name
@@ -254,6 +297,7 @@ export function graphicsWorkshop(sources) {
   }
   for(const b of document.querySelectorAll('[data-lens]')) b.onclick=()=>panel(b.dataset.lens)
   $('gfxReset').onclick=()=>{
+    if(lens==='effects') Object.assign(settings,mixDefaults)
     for(const [key] of experiments[lens].controls) settings[key]=defaults[key]
     panel(lens)
   }
@@ -302,7 +346,11 @@ export function graphicsWorkshop(sources) {
       readout=renderer.scope(c,text,scene.pier,split?ref:null,settings)
     } else if(lens==='physics') {
       readout=instruments(c,text,o,frame,scene.dock,split?ref:null)
+    } else if(lens==='effects') {
+      readout=inspect(c,text,A,B,split)
     } else if(lens==='particles') {
+      A=A?.primary??A
+      B=B?.primary??B
       function row(label,s,state,y,colour) {
         const live=state?.live??0
         text(label+'  '+s.effect+'   '+live+' / '+s.limit+' live',8,y,colour)

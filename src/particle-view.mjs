@@ -10,15 +10,17 @@ const sand=['#ec9853','#ffbf74','#ffd589','#ffdfaa']
 // emitter setting changes. The timeline can visit frames in either order.
 export function particleLayer() {
   const systems=new WeakMap()
-  return function paint(g,frame,o,bx,by,feet) {
-    const {effect,seed,limit,rate,wind}=o
-    let system=systems.get(o)
-    const prev=system?.settings
-    if(!prev||prev.effect!==effect||prev.seed!==seed||prev.limit!==limit||prev.rate!==rate||prev.wind!==wind) {
-      system=create({effect,seed,limit,rate,wind})
-      systems.set(o,system)
+  return function paint(g,frame,o,bx,by,feet,state,effect=o.effect) {
+    if(!state) {
+      const {seed,limit,rate,wind}=o
+      let system=systems.get(o)
+      const prev=system?.settings
+      if(!prev||prev.effect!==effect||prev.seed!==seed||prev.limit!==limit||prev.rate!==rate||prev.wind!==wind) {
+        system=create({effect,seed,limit,rate,wind})
+        systems.set(o,system)
+      }
+      state=system.sample(frame)
     }
-    const state=system.sample(frame)
     g.save()
     for(let i=0;i<state.live;i++) {
       const p=state.items[i],f=p.fade,n=p.variant&3

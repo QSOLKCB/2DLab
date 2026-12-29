@@ -58,6 +58,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Both) as server, sync_playwright() as
       for(const rig of ["off","transfer","swing","slide","drop"]) {
         times["dock-"+rig]=bench(current,{...current.defaults,...defaults,...dock.defaults,rig})
       }
+      const {defaults:mix}=await import('/2DLab/sdk/v1/effects.mjs')
+      const storm={...current.defaults,...dock.defaults,...mix,effect:'spray',second:'sparks',
+        delay:24,weather:'rain',density:6,wind:-5,ripples:true,smash:true,breakX:290}
+      times.storm=bench(current,storm)
+      times.snow=bench(current,{...storm,weather:'snow',density:8})
       for(let i=0;i<1000;i++) {
         const t=i*443%4096, options={depth:i%101,angle:(i%181)-90,bits:1+i%8,
           dither:i%3===0,snap:i%4<2,wrap:i%7!==0,grid:i%17===0,

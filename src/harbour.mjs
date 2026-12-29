@@ -1,3 +1,4 @@
+import {effectsLayer,waterPass,weatherPass} from './effects-view.mjs'
 import {pierRenderer} from './pier-renderer.mjs'
 import {dockLayer} from './harbour-physics.mjs'
 import {particleLayer} from './particle-view.mjs'
@@ -10,6 +11,7 @@ import {
 } from './graphics.mjs'
 
 const top=deck-2*tile
+const placement=effect=>effect==='rain'?'front':effect==='dust'||effect==='trail'?'runner':'water'
 function atlas(g) {
   const r=random(11)
   for(let i=0;i<tileCount;i++) {
@@ -107,7 +109,7 @@ function scroll(g,image,x,y) {
 }
 
 export function harbour(sprite,map,previousPier,invalidate) {
-  const paintParticles=particleLayer(),dock=dockLayer()
+  const paintParticles=particleLayer(),dock=dockLayer(),mix=effectsLayer()
   const art=scenery(map),ocean=layer(W,H-sea,water)
   const bank=layer(tile*tileCount,tile,atlas),ids=pierMap()
   const pier=previousPier??pierRenderer(bank,ids,invalidate)
@@ -204,16 +206,22 @@ export function harbour(sprite,map,previousPier,invalidate) {
       const x=166+Math.cos(i*3)*(.6*y+6)+waterShift(y,frame,o)
       box(g,x,sea+y,1+(i*13)%10,1,i%3?'#ffcc7785':'#fff2b8')
     }
+    const state=mix(frame,o)
+    if(state) waterPass(g,o,state)
     const bx=343,by=195+(o.bob?2*Math.sin(frame*.053):0)
     oval(g,bx,by+11*o.size,Math.ceil(o.size*14),2,'#182c5399')
     paintBuoy(g,bx,by,o.size,o.beacon,frame,o)
     glow(g,bx,by-11*o.size,9,'#ffd05f90')
-    const fx=o.effect&&o.effect!=='off'
-    const runner=o.effect==='dust'||o.effect==='trail'
     let particles=null
-    if(fx&&!runner&&o.effect!=='rain') particles=paintParticles(g,frame,o,bx,by,deck+6)
+    function paintAt(pass) {
+      if(o.effect&&o.effect!=='off'&&placement(o.effect)===pass)
+        particles=paintParticles(g,frame,o,bx,by,deck+6,state?.primary)
+      if(state?.secondary?.live&&placement(o.second)===pass)
+        paintParticles(g,frame,o,bx,by,deck+6,state.secondary,o.second)
+    }
+    paintAt('water')
     drawPier(g,frame,o)
-    if(runner) particles=paintParticles(g,frame,o,bx,by,deck+6)
+    paintAt('runner')
     const actor=character(frame,o)
     const side=32*o.scale
     g.imageSmoothingEnabled=o.smooth
@@ -222,13 +230,14 @@ export function harbour(sprite,map,previousPier,invalidate) {
     if(o.rig&&o.rig!=='off') dock.paint(g,o,frame)
     g.imageSmoothingEnabled=!o.snap
     scroll(g,art.near,offset(frame,o.near,o),0)
-    if(o.effect==='rain') particles=paintParticles(g,frame,o,bx,by,deck+6)
+    paintAt('front')
+    if(state) weatherPass(g,o,state)
     if(o.lines) {
       g.globalAlpha=o.lines/100
       g.drawImage(crt,0,0)
       g.globalAlpha=1
     }
-    return particles
+    return state??particles
   }
   return {render,character,paintBuoy,bank,ids,source,dock,pier}
 }
