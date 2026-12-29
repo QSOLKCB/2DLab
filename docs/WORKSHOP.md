@@ -42,6 +42,8 @@ Use the project for editing. The PNGs and atlas omit editor guides. **Open** val
 
 Run `bun test` for the local checks. For a two-way browser test, point the following command at a local [VANILLAJS checkout](https://github.com/QSOLKCB/VANILLAJS/tree/b0aac97725e16e6797a2ff85a87ab716f3684cbd) at `b0aac97725e16e6797a2ff85a87ab716f3684cbd`.
 
+The exchange test opens fresh tabs for each project. Append `--continuous` to exercise repeated imports and downloads in one session. See the [R009 qualification report](r009/README.md) for the observed timeout.
+
 ```sh
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/exchange.py ../VANILLAJS
 ```

@@ -37,6 +37,18 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R009 · The Final Qualification
+
+The [qualification report](docs/r009/README.md) covers the six simulations, editors, strategy games, SDK, three headless browser engines and remaining physical checks. To build the current checkout’s **unpublished** offline candidate with Bun and Python, run the following from the repository root.
+
+```sh
+bun test
+uv run --offline --no-project python tests/candidate_faults.py
+uv run --offline --no-project python tools/candidate.py
+```
+
+The builder runs the external SDK client and compares two complete builds. Extract `build/2DLab-candidate.zip` and open `START-HERE.html`. GitHub Actions includes the ZIP and its SHA-256 sidecar in the **2DLab-offline** artifact. No release version is assigned.
+
 ## 2DL-R008 · The SDK Refinery
 
 In [SDK examples](examples/sdk/), select **Scene replay**. Skyline Relay opens at sample 14. Mute it, seek to the end and compare the original amber path with the edited blue one. Undo the change or save the branch. The current checkout and its freshly built SDK kit include this fourth example. The earlier v1.0.0 release contains three.
