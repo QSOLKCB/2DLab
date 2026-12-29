@@ -26,7 +26,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Both) as server, sync_playwright() as
         const {starter,paint,analyse}=await import(root+'terrain.mjs')
         const {projection}=await import(root+'terrain-grid.mjs')
         const {landscape,overlay}=await import(root+'terrain-art.mjs')
-        const nav=root.startsWith('/base')?null:await import(root+'terrain-navigation.mjs')
+        const nav=await import(root+'terrain-navigation.mjs').catch(error=>{
+          if(!root.startsWith('/base')) throw error
+          return null
+        })
         const m=starter(),cut=paint(m,8,6,'#')
         const canvas=document.createElement('canvas')
         canvas.width=1600
@@ -59,6 +62,17 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Both) as server, sync_playwright() as
           g.translate(frame.x,frame.y)
           overlay(g,cut,view,analysis,0,true,null,note,'changes')
         })
+        if(!root.startsWith('/base')) {
+          const world=await import('/2DLab/sdk/v1/world.mjs')
+          let seed=0
+          const generate=(w,h)=>measure(()=>{
+            for(let i=0;i<10;i++){
+              const doc=world.generate({seed:seed++,sea:48,forest:40},w,h)
+              analyse(world.flatten(doc))
+            }
+          }).map(t=>t/10)
+          return {logic,render,island:generate(17,13),largest:generate(48,32)}
+        }
         return {logic,render}
       }
       return [await profile('/base/src/'),await profile('/2DLab/src/')]

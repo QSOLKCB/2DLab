@@ -37,6 +37,12 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R012 · The World Builder
+
+Open **Terrain Workshop → World Builder** and press **Generate** to build a seeded island. Paint on two layers, rotate a copied region and compare routes in both projections. **Save world** keeps the layers. **Apply merged terrain** sends the result back to the workshop for Terrain v1 or Level-Edit export.
+
+See the [editing guide](docs/TERRAIN.md#world-builder), [SDK contract](docs/SDK.md#world-builder) and [engineering report](docs/r012/README.md).
+
 ## 2DL-R011 · The Animation Director
 
 Choose **Sprite Workshop → Director**. Drag the arm’s target, connect poses A–D and step through a transition with your current sprite. Save the motion separately and inspect it with `bun examples/inspect.mjs courier.director.json` using your downloaded filename.
@@ -237,6 +243,7 @@ CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python te
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/particle_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/physics_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/director_browser.py
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/world_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/architect_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/radiance_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/intelligence_browser.py

@@ -1,3 +1,4 @@
+import {worldBuilder} from './world-builder.mjs'
 import {journal} from './terrain-journal.mjs'
 import {fill} from './terrain-navigation.mjs'
 import Level from '../vendor/level.mjs'
@@ -43,6 +44,12 @@ export function terrainWorkshop() {
     setTimeout(()=>{if($('notice').textContent===message) $('notice').textContent=''},4000)
   }
   const request=(baseToo=false)=>{dirty=true;paintBase||=baseToo}
+  const builder=worldBuilder(()=>model.project,next=>{
+    if(JSON.stringify(next)===JSON.stringify(model.project)) return
+    const sameSize=next.rows.length===model.project.rows.length&&next.rows[0].length===model.project.rows[0].length
+    change(()=>sameSize?log.commit(next,'World Builder'):log.create(next),true)
+  },download)
+  $('openWorld').onclick=()=>{cancel();play(false);builder.open()}
 
   function fit() {
     const w=canvas.clientWidth,h=canvas.clientHeight
@@ -146,7 +153,7 @@ export function terrainWorkshop() {
     const draft=map!==model.project
     for(const id of ['landReview','panMap','undoMap','redoMap']) $(id).disabled=draft||(id==='undoMap'&&!model.canUndo)||(id==='redoMap'&&!model.canRedo)
     $('saveLevel').disabled=!level||draft
-    for(const id of ['saveMap','mapName','landHistory','newMap','openMap']) $(id).disabled=draft||(id==='openMap'&&reading)
+    for(const id of ['saveMap','mapName','landHistory','newMap','openMap','openWorld']) $(id).disabled=draft||(['openMap','openWorld'].includes(id)&&reading)
   }
 
   function point(cell) {
@@ -422,7 +429,7 @@ export function terrainWorkshop() {
     e.target.value=''
     if(!file||reading) return
     const previous=model.project
-    reading=$('openMap').disabled=true
+    reading=$('openMap').disabled=$('openWorld').disabled=true
     try {
       if(file.size>100000) throw Error('Map exceeds 100,000 bytes.')
       const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
@@ -433,7 +440,7 @@ export function terrainWorkshop() {
       status(model.dirty?'Level-Edit map loaded. Save terrain to keep your new project.':'Terrain opened.')
     } catch(error) {
       warn(error instanceof SyntaxError?'Invalid JSON. Your work is unchanged.':error.message)
-    } finally {reading=false;$('openMap').disabled=map!==model.project}
+    } finally {reading=false;$('openMap').disabled=$('openWorld').disabled=map!==model.project}
   }
   const filename=()=>model.project.name.replace(/[^a-z0-9_-]+/gi,'-')
   function save(suffix,data) {
@@ -463,7 +470,7 @@ export function terrainWorkshop() {
   return {
     get project(){return model.project},
     enter(){active=true;refresh()},
-    leave(){active=false;suspend();$('terrainNew').close();$('terrainHelp').close()},
+    leave(){builder.close();active=false;suspend();$('terrainNew').close();$('terrainHelp').close()},
     key,advance
   }
 }

@@ -465,6 +465,7 @@
           <button id="landReview" aria-pressed="false">Review stroke</button>
         </div>
         <p id="brushHint"></p>
+        <button id="openWorld" data-icon="layers">World Builder</button>
       </section>
       <section class="panel levelIO">
         <div class="bar"><h2 data-icon="layers">Level-Edit</h2><div class="spacer"></div><span class="tag">le/1</span></div>
@@ -475,6 +476,58 @@
   </div>
   <div class="work-foot"><span>2D Lab · terrain.v1</span><span id="terrainStatus" role="status">Open a terrain, plan/1 or le/1 file. Save terrain to keep your artwork.</span></div>
 </main>
+<dialog id="worldBuilder" aria-labelledby="worldTitle">
+  <div class="bar">
+    <h2 id="worldTitle" data-icon="layers">World Builder</h2>
+    <span id="worldDirty" hidden>Unsaved</span><div class="spacer"></div>
+    <button id="worldClose" data-icon="close" aria-label="Close World Builder"></button>
+  </div>
+  <div class="worldGrid">
+    <section>
+      <canvas id="worldView" width="960" height="640" tabindex="0" aria-label="World map. Arrows move, Space sets each corner or stamps. Escape cancels."></canvas>
+      <div class="worldRow">
+        <button id="worldIso" aria-pressed="true">Isometric</button>
+        <button id="worldTop" aria-pressed="false">Top-down</button>
+        <label>Route <input id="worldRoute" type="checkbox" checked></label>
+        <label>Highlight detail <input id="worldTint" type="checkbox"></label>
+      </div>
+      <div id="worldReport"></div>
+      <div id="worldStatus" role="status">Drag a rectangle or use arrows and Space for each corner.</div>
+    </section>
+    <section>
+      <h3>Layer editing</h3>
+      <div class="worldPair">
+        <label>View &amp; edit<select id="worldLayer"><option value="detail">Detail over base</option><option value="base">Base only</option></select></label>
+        <label>Tool<select id="worldTool"><option value="fill">Rectangle</option><option value="copy">Copy area</option><option value="paste">Stamp</option></select></label>
+      </div>
+      <div class="worldRow">
+        <select id="worldTile" aria-label="World brush"></select>
+        <button id="worldTurn">Rotate stamp</button>
+      </div>
+      <div class="worldRow">
+        <button id="worldUndo">Undo</button><button id="worldRedo">Redo</button>
+        <button id="worldUse">Use terrain</button>
+      </div>
+      <h3>Island generator</h3>
+      <div class="worldPair">
+        <label>Width<input id="worldWidth" type="number" min="5" max="48" value="17"></label>
+        <label>Height<input id="worldHeight" type="number" min="3" max="32" value="13"></label>
+        <label>Sea level<input id="worldSea" type="number" min="0" max="100" value="48"></label>
+        <label>Pines %<input id="worldForest" type="number" min="0" max="100" value="40"></label>
+      </div>
+      <div class="worldRow">
+        <label for="worldSeed">Seed</label><input id="worldSeed" aria-label="Island seed" type="number" min="0" max="4294967295" value="42">
+        <button id="worldGenerate">Generate</button>
+      </div>
+      <p>Generate replaces both layers. Use terrain copies the current workshop map. Undo restores the previous world.</p>
+    </section>
+  </div>
+  <div class="worldRow">
+    <button id="worldOpen">Open world</button><input id="worldFile" type="file" accept=".json" hidden>
+    <button id="worldSave">Save world</button><div class="spacer"></div>
+    <button id="worldApply" class="primary">Apply merged terrain</button>
+  </div>
+</dialog>
 <dialog id="terrainNew">
   <form id="mapDraft">
     <div class="bar"><h2 data-icon="plus">New terrain</h2><div class="spacer"></div>

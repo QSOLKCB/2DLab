@@ -1,3 +1,4 @@
+import * as world from './world.mjs'
 import * as director from './director.mjs'
 import * as convoy from '../../src/field.mjs'
 import * as replay from './replay.mjs'
@@ -27,6 +28,7 @@ export function readProject(input) {
   const raw=decode(input),value=JSON.parse(raw)
   const format=value?.format
   switch(format) {
+    case world.format:return {kind:'world',format,data:world.validate(value)}
     case director.format:
       director.compile(value)
       return {kind:'director',format,data:value}
