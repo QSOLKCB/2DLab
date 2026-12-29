@@ -153,6 +153,20 @@ console.log(patterns.compile(p).stats.first) // 285
 
 The result is `null` if a complete assignment is impossible. Otherwise `slots[i]` indexes the goal for agent i, `cost` counts total steps and ties favour the lexicographically first slot vector. For example, `assignSlots([[1],[]],[0,1],[1,0])` returns slots [1,0] at cost zero. Each `distances[j]` is a fresh Int16Array of steps to goal j from each cell (−1 unreachable). Follow a decreasing value along outgoing edges. `stats` counts reverse searches and total visited cells across them. Inputs stay unchanged. Occupancy, reservations and moving obstacles are the caller’s responsibility.
 
+## Simulate solid discs
+
+Import `{physics}` from `sdk/v1/index.mjs`. Call `physics.create({bodies:[{x:32,y:48,radius:8,vx:60}]})` and use `sim.seek(60)` on the returned simulator to move one second. The centre reaches (92,48). No renderer, storage, clock or random source is required.
+
+* World dimensions `width,height` are 32–4096 px (512 × 288 by default). Downward `gravity` is 0–1800 px/s² (0). Global `friction` and `restitution` are fractions 0–1 (0 and 1 respectively).
+* Supply 1–8 non-overlapping `bodies` inside the rectangle. Each requires centre `x,y` from top left and `radius` from 4 to min(64,width/4,height/4) px. Mass `mass` is 0.25–10 kg (1). Initial `vx,vy` each allow ±1200 px/s, `spin` ±60 rad/s and `angle` ±2π rad (all default to zero, clockwise positive).
+* One body may have an immovable `anchor:{x,y}` in pixels. Its initial centre distance sets rod length, at least one radius. The entire swing must fit. Radial velocity is removed even at tick zero. Spin is independent.
+* Pass records with only the listed keys. Unexpected keys or malformed records throw TypeError. Invalid counts, non-finite or out-of-range numbers, overlaps and impossible rods throw RangeError.
+* Read `sim.tick` or call `sim.seek(tick)` with an integer from 0 through `physics.limit` (4095), otherwise RangeError. `sim.step()` advances one tick at `physics.hz` (60) and holds at the limit. Both return detached snapshots. Seek zero resets. Checkpoints are local to the simulator.
+* Snapshots contain tick, bodies (including derived anchor length and unwrapped angles), total momentum `px,py` in kg·px/s, `kinetic` including rotation and `potential` relative to each disc resting on the floor in kg·px²/s², `substeps` and `contacts` for that tick. Replay from initial options, since snapshots can exceed initial bounds.
+* Each impulse record identifies zero-based body `a`, body `b` or null, `wall` (left/right/top/bottom or null), one-based substep, first closing speed in px/s and unit normal (nx,ny) from a towards b or the wall. Normal and signed tangent impulses in kg·px/s sum passes per contact per substep. They act on b along (nx,ny) and (−ny,nx), with opposite impulses on a. Touch without impulse produces no record.
+
+Bounded discrete substeps approximate collisions. Very shallow grazes can be missed. Iterative contacts depend on body order and tightly packed groups may retain penetration. Expect floating-point differences across engines. This API does not change game collision rules.
+
 ## Drive a simulation
 
 ```js

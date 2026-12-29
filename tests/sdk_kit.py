@@ -35,6 +35,12 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     assert run("-e", surface) == json.loads(subprocess.check_output(["bun", "-e", surface], cwd=ROOT))
 
     # The ZIP contains no src/ or vendor/. A missing dependency breaks this client.
+    assert run("-e", """
+      import {physics} from './sdk/v1/index.mjs'
+      const sim=physics.create({restitution:.8,bodies:[
+        {x:210,y:88,radius:14,vx:240},{x:350,y:88,radius:14}]})
+      console.log(JSON.stringify(sim.seek(28).bodies.map(b=>b.vx)))
+    """) == [24, 216]
     Path(tmp, "field.json").write_text(json.dumps({
         "format": "qsol.2dlab.field.v2", "raids": True,
         "orders": [{"tick": 1, "ids": [0, 1, 2, 3, 4], "to": 178, "shape": "line"}]}))
