@@ -24,7 +24,7 @@ export function inRange(p,q,depth) {
   const front=(q.x-p.x)*p.dir
   return front>=0 && front<=p.move.reach+10 && Math.abs(q.y-p.y)<=depth
 }
-export function fight(s,input,opt) {
+export function fight(s,input,opt,_probe,emit) {
   if (s.freeze>0) {s.freeze--;return}
   const p=s.player, scale=s.duel?1.6:1, depth=s.duel?0:opt.depth
   const live=s.enemies.filter(e=>e.hp>0)
@@ -93,6 +93,7 @@ export function fight(s,input,opt) {
       s.sparks.push({x:v.x-10*u.dir,y:v.y-26*scale,age:0,block})
       s.freeze=opt.stop
       s.event=block?'guard':'hit'
+      emit?.(s.event,v.x-10*u.dir,v.y-26*scale)
     }
   }
   if (!p.hp) s.result='Knocked out'

@@ -10,7 +10,7 @@ export function platform() {
     camera: 0, grace: 0, queued: 0, falls: 0, gems: roofs.slice(1,-1).map(
       ([x,y,w]) => ({x: x + Math.floor(w/2), y: y-26, got: false})) }
 }
-export function run(s, input, opt, probe) {
+export function run(s, input, opt, probe, emit) {
   const {dx, a} = input
   s.vx = dx ? Math.max(-2.75, Math.min(2.75, s.vx + dx*.55)) : s.vx*.63
   if (Math.abs(s.vx)<.05) s.vx = 0
@@ -22,6 +22,7 @@ export function run(s, input, opt, probe) {
     s.grounded = false
     s.queued = s.grace = 0
     s.event = 'jump'
+    emit?.('jump',s.x-s.camera,s.y)
   }
   if (s.queued) s.queued--
   if (s.grace) s.grace--
@@ -50,9 +51,11 @@ export function run(s, input, opt, probe) {
       gem.got=true
       gem.time=s.tick
       s.event='gem'
+      emit?.('gem',gem.x-s.camera,gem.y)
     }
   }
   if (s.y>295) {
+    emit?.('fall',s.x-s.camera,s.y)
     const fresh=platform()
     Object.assign(s, fresh, {gems:s.gems, falls:s.falls+1, event:'fall'})
   }

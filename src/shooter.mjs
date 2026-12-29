@@ -13,7 +13,7 @@ export function shooter() {
 }
 const inside=p=>p.x>=-18 && p.x<=498 && p.y>=-18 && p.y<=288
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<=r
-export function fly(s,input,opt) {
+export function fly(s,input,opt,_probe,emit) {
   s.focus=input.guard
   const speed=(s.focus?176:384)*(input.dx && input.dy ? .707:1)
   s.body=stepBody2D(s.body,{x:input.dx,y:-input.dy},{
@@ -25,6 +25,7 @@ export function fly(s,input,opt) {
     s.shots.push({x:s.x+12,y:s.y})
     s.cool=7
     s.event='shot'
+    emit?.(s.event,s.x+12,s.y)
   }
   s.cool--
   if (s.tick%70===0 && s.spawned<30) {
@@ -51,6 +52,7 @@ export function fly(s,input,opt) {
       if (!--enemy.hp) {
         s.kills++
         s.event='gem'
+        emit?.(s.event,enemy.x,enemy.y)
         s.bursts.push({x:enemy.x,y:enemy.y,age:0})
       }
     }
@@ -64,6 +66,7 @@ export function fly(s,input,opt) {
     s.shield=80
     s.hull--
     s.event='hit'
+    emit?.(s.event,s.x,s.y)
     if (bullet) bullet.spent=true
   }
   s.bullets=s.bullets.filter(b=>!b.spent && inside(b))
