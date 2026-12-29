@@ -1,3 +1,4 @@
+import {director} from './director.mjs'
 import {
   SPRITE_KINDS,SPRITE_MAX_BYTES,serializeSpriteProject,
   setSpriteDuration,setSpritePalette,buildSpriteAtlas
@@ -22,7 +23,9 @@ function save(filename,blob) {
 export function workshop(tryInGame) {
   const model=editor()
   let clip,visible=false,playing=true,origin=0,shown=-1,selected=9,swapping=false
+  const motion=director(()=>clip,json)
   let importing=false,position=0
+  $('openDirector').onclick=()=>{suspend();motion.open()}
   const phases=['idle','rise','fall']
   const scrub=$('celScrub')
   const opacity=()=>$('onion').checked?Number($('opacity').value)/100:0
@@ -99,6 +102,7 @@ export function workshop(tryInGame) {
     show(shown)
   }
   function advance(now) {
+    if(visible) motion.advance(now)
     if(!playing || !visible) return
     const index=readTime(Math.max(0,now-origin))
     if(index!==shown) show(index)
@@ -418,6 +422,7 @@ export function workshop(tryInGame) {
     if(e.code==='KeyD' && !e.repeat) $('duplicate').click()
   }
   function suspend() {
+    motion.suspend()
     pen.cancel()
     if(playing) playback(false)
   }
@@ -435,6 +440,7 @@ export function workshop(tryInGame) {
     },
     leave() {
       visible=false
+      motion.close()
       suspend()
       $('newSprite').close()
       $('workHelp').close()

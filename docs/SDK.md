@@ -57,6 +57,7 @@ Selectors return existing frame records. Treat metadata as read-only after valid
 | `qsol.2dlab.terrain.v1` | terrain | Terrain rows and markers, up to 100,000 bytes |
 | `le/1`, `plan/1` | terrain | Level-Edit level or plan compiled to native terrain, up to 100,000 bytes |
 | `qsol.2dlab.replay.v1` | replay | Scene ID, complete settings and 0–2,400 sampled inputs |
+| `qsol.2dlab.director.v1` | director | Validated two-link motion graph with 1–32 poses. Workshop imports require the four-pose rig and at most 16 KiB. |
 | `qsol.2dlab.field.v1`, `qsol.2dlab.field.v2` | field | Validated Field Command log with raid flag and orders, up to 64 KiB |
 | `qsol.2dlab.actions.v1` | actions | Move definitions, training settings and commands, up to 128 KiB |
 | `qsol.2dlab.pattern.v1` | pattern | Four emitters and 601 route positions, up to 32 KiB |
@@ -152,6 +153,25 @@ console.log(patterns.compile(p).stats.first) // 285
 `intelligence.assignSlots(edges, starts, goals)` assigns one distinct destination per agent on a directed, unit-cost graph. Pass an array of 1–1536 adjacency arrays with at most eight outgoing indices each. Both other arrays contain 1–8 distinct cell indices each, with equal lengths. Cells are zero-based integers. The two lists may overlap. Invalid input throws `RangeError`.
 
 The result is `null` if a complete assignment is impossible. Otherwise `slots[i]` indexes the goal for agent i, `cost` counts total steps and ties favour the lexicographically first slot vector. For example, `assignSlots([[1],[]],[0,1],[1,0])` returns slots [1,0] at cost zero. Each `distances[j]` is a fresh Int16Array of steps to goal j from each cell (−1 unreachable). Follow a decreasing value along outgoing edges. `stats` counts reverse searches and total visited cells across them. Inputs stay unchanged. Occupancy, reservations and moving obstacles are the caller’s responsibility.
+
+## Direct a two-link animation
+
+Import `{director}` from `sdk/v1/index.mjs`. The example below moves the tip from (110,0) to (0,110), then stays there.
+
+```js
+import {director} from './sdk/v1/index.mjs'
+const graph={format:director.format,upper:62,lower:48,bend:1,nodes:[
+  {x:110,y:0,next:1,hold:12,blend:23,ease:'smooth'},
+  {x:0,y:110,next:1,hold:1,blend:0,ease:'linear'}
+]}
+const run=director.compile(graph)
+console.log(run.sample(23).tip)
+```
+
+* Use exactly these fields. Format is `qsol.2dlab.director.v1`. Numeric inputs are integers. Upper and lower lengths are 1–1024 px, bend is +1 or −1 for the sign of the local elbow angle. Supply 1–32 nodes. Targets x and y are −4096…4096 px from the fixed root, right and down positive. Next is a zero-based node index. Hold is 1–600 ticks, blend is 0–600 intermediate ticks and ease is linear or smooth.
+* `director.compile(graph,start=0)` validates every node, including disconnected states, and copies the motion data. Missing or extra fields, wrong format and malformed records or node list throw TypeError. Invalid values, indices, counts and ticks throw RangeError. Each state has one timed outgoing edge. The result exposes `loop` (first repeated state's initial tick), `period` (cycle length in ticks) and `sample(tick)`. Sampling any unsigned 32-bit tick at `director.hz` (60) is independent of previous calls.
+* Each fresh result has tick, source index, next, remaining ticks including this one until entry into next, eased weight, source target error in px, absolute shoulder and relative elbow angles in clockwise radians, and `joint` and `tip` points {x,y} relative to the root. The unreachable target projects radially to the nearer reach boundary. At the origin use +x, with equal links folded at shoulder angle zero.
+* Held samples have zero weight. Blend sample k (1-based) uses k/(blend+1), optionally smoothed by 3u²−2u³. Zero blend cuts directly. Shoulder follows the shortest angular path and elbow stays on the chosen side. Forward kinematics preserves both lengths. The tip can follow a curved path. Sample sprite cels separately at the same absolute tick. No sprite or scene state is required.
 
 ## Simulate solid discs
 

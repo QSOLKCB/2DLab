@@ -1,3 +1,4 @@
+import * as director from './director.mjs'
 import * as convoy from '../../src/field.mjs'
 import * as replay from './replay.mjs'
 import {parseSpriteProject,SPRITE_FORMAT} from '../../vendor/sprite2d.mjs'
@@ -26,6 +27,9 @@ export function readProject(input) {
   const raw=decode(input),value=JSON.parse(raw)
   const format=value?.format
   switch(format) {
+    case director.format:
+      director.compile(value)
+      return {kind:'director',format,data:value}
     case convoy.format:case convoy.formationFormat:return {kind:'field',format,data:convoy.parse(raw)}
     case replay.format:return {kind:'replay',format,data:replay.validate(value)}
     case SPRITE_FORMAT:return {kind:'sprite',format,data:parseSpriteProject(raw)}

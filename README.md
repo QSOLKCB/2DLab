@@ -37,6 +37,12 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R011 · The Animation Director
+
+Choose **Sprite Workshop → Director**. Drag the arm’s target, connect poses A–D and step through a transition with your current sprite. Save the motion separately and inspect it with `bun examples/inspect.mjs courier.director.json` using your downloaded filename.
+
+See the [workshop guide](docs/WORKSHOP.md#animate-a-two-link-rig), [SDK contract](docs/SDK.md#direct-a-two-link-animation) and [verification report](docs/r011/README.md).
+
 ## 2DL-R010 · The Physics Engine
 
 Open **Graphics Workshop → Physics → Impact** and select **First impact**. Step back one tick to see the approach. Pin A and increase the orange spool’s mass to compare momentum transfer. Try Pendulum, Slide and Drop to inspect constraints, friction and bounce. Physics starts off and leaves the games unchanged.
@@ -230,6 +236,7 @@ uv run --no-project python tools/standalone.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/particle_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/physics_browser.py
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/director_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/architect_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/radiance_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/intelligence_browser.py

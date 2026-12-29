@@ -36,6 +36,16 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
 
     # The ZIP contains no src/ or vendor/. A missing dependency breaks this client.
     assert run("-e", """
+      import {director,readProject} from './sdk/v1/index.mjs'
+      const run=director.compile(readProject(JSON.stringify({format:director.format,upper:3,lower:4,bend:1,
+        nodes:[{x:7,y:0,next:0,hold:1,blend:0,ease:'linear'}]})).data)
+      console.log(JSON.stringify(run.sample(100).tip))
+    """) == {"x": 7, "y": 0}
+    Path(tmp, "motion.json").write_text(json.dumps({
+        "format": "qsol.2dlab.director.v1", "upper": 62, "lower": 48, "bend": -1,
+        "nodes": [{"x": 0, "y": 10, "hold": 5, "blend": 6, "ease": "smooth", "next": 0}]}))
+    assert run("examples/inspect.mjs", "motion.json")["period"] == 11
+    assert run("-e", """
       import {physics} from './sdk/v1/index.mjs'
       const sim=physics.create({restitution:.8,bodies:[
         {x:210,y:88,radius:14,vx:240},{x:350,y:88,radius:14}]})
@@ -122,7 +132,7 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     assert run("examples/inspect.mjs", "route.json")["ticks"] == 600
     assert "error" in run("examples/inspect.mjs", "NOTICE", success=False)
     examples = re.findall(r"```js\n(.*?)```", kit.read("docs/SDK.md").decode(), re.S)
-    assert len(examples) == 5
+    assert len(examples) == 6
     for source in examples:
         subprocess.run(["bun", "-e", source], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
     print(f"Verified {len(names)} kit files, headless consumer and local inspector.")
