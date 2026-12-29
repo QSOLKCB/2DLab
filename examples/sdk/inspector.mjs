@@ -82,6 +82,8 @@ export function inspector(current,pause) {
     const files=Array.from(e.target.files)
     e.target.value=''
     if(!files.length) return
+    // A queued details toggle must not supersede the first file read with the demo.
+    if(!session) demo()
     const id=++revision
     try {
       if(files.length>4) throw Error('Choose up to four files.')

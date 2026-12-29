@@ -14,7 +14,7 @@ PR #23 completed the R009 automated qualification work. The [physical checks and
 | 2DL-R015 · The Artificial Intelligence Engine | Cooperative navigation, behaviour trees and tactical planning | [Implemented for scout schedules and two-order tactical previews](docs/r015/README.md) in Field Command, Tactical Command and the SDK |
 | 2DL-R016 · The Sound Engine | Spatial audio, procedural effects and deterministic sound events | [Implemented across all six simulations and the SDK](docs/r016/README.md) with stereo panning, cue replay and WAV export |
 | 2DL-R017 · The SDK Evolution | Unified reusable engine architecture and portable tooling | [Implemented for all existing SDK project readers](docs/r017/README.md) with shared timeline sessions, an offline inspector and Bun reports |
-| 2DL-R018 · The Second Qualification | Integration, compatibility, benchmarking and release preparation | Proposed |
+| 2DL-R018 · The Second Qualification | Integration, compatibility, benchmarking and release preparation | [Automated qualification implemented](docs/r018/README.md) · physical checks and release approval open |
 
 R010 keeps the physics layer off by default. Continuous collision guarantees, polygons, linked joints and exact solutions for simultaneous contacts remain outside this implementation. Physical touch, GPU and display timing checks remain open. Retain the unfinished priorities below.
 
@@ -30,7 +30,13 @@ R015 adds scout-only cooperative previews and a synchronous behaviour tree. Live
 
 R016 keeps live sound optional. Spatial effects use screen coordinates and a horizontal listener control. Export uses the 60 Hz event timeline. Device output timing, physical speaker and headphone checks, native Safari, physical touch and deployed Pages verification remain open. The current scope excludes room acoustics, occlusion and surround output.
 
-R017 aligns up to four local projects without changing native simulation rates or project formats. Reports are read-only observations. Shared editing, automatic retiming and playback of combined projects remain outside scope. Physical touch, native Safari and deployed Pages checks remain open for R018.
+R017 aligns up to four local projects without changing native simulation rates or project formats. Reports are read-only observations. Shared editing, automatic retiming and playback of combined projects remain outside scope. See R018 for browser coverage.
+
+### 2DL-R018 · The Second Qualification
+
+The [qualification runner](tools/qualify.py) compares the extracted SDK with source, checks both layers of the offline ZIP and records the requested checks separately from the package. The [report](docs/r018/README.md) covers the first-import fix, six scenes, workshop handoffs, reproducibility and comparisons with R009. Deployed main passed smoke checks through R017. Repeat the Pages checks after this change deploys.
+
+The rapid shared-tab Sprite Foundry exchange still timed out on download 21. Isolated and paced runs passed. Native Safari, physical multitouch and keyboard interruptions, GPU presentation, allocation profiling, speaker and headphone timing and a separate release decision remain open. No version change or publication is part of R018.
 
 ## The refinement phase · After v1.0.0
 

@@ -171,4 +171,6 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     assert len(examples) == 12
     for source in examples:
         subprocess.run(["bun", "-e", source], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["bun", ROOT / "tests/kit_parity.mjs", Path(tmp, "sdk/v1/index.mjs")],
+                   cwd=tmp, check=True)
     print(f"Verified {len(names)} kit files, headless consumer and local inspector.")
