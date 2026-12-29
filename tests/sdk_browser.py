@@ -1,4 +1,8 @@
 """Cross-check the source client with the bundled SDK, including file:// offline."""
+import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 import os
 from browser import (QuietHandler, ThreadingHTTPServer, Thread, ROOT, partial,
                      download_bytes, offline_context, sync_playwright)
@@ -20,6 +24,56 @@ def exports(page, url):
     page.click("#patternLink")
     route = download_bytes(page, "#pSave")
     return layered, colour, edge, sprite, route
+
+
+def check_inspector(page, files, original, edited, mobile):
+    click = page.tap if mobile else page.click
+    click("#inspectCurrent")
+    assert page.input_value("#pulse") == "0"
+    click("#loadDemo")
+    assert page.input_value("#pulse") == "700"
+    demo = json.loads(download_bytes(page, "#saveSample"))
+    assert demo["tracks"][0]["data"]["cues"][0]["kind"] == "jump"
+    assert demo["tracks"][1]["position"] == 233
+    assert "jump" in page.locator("#tracks strong").first.text_content()
+    page.fill("#pulseIndex", "0")
+    page.press("#pulseIndex", "Enter")
+    assert page.is_disabled("#pulseBack")
+    page.fill("#pulseIndex", "700")
+    page.press("#pulseIndex", "Enter")
+    page.press("#pulse", "ArrowLeft")
+    assert page.input_value("#pulse") == "699"
+    assert "jump" not in page.text_content("#tracks")
+    page.press("#pulse", "ArrowRight")
+    click("#pulseBack")
+    assert page.input_value("#pulse") == "650"
+    click("#pulseNext")
+    assert json.loads(download_bytes(page, "#saveSample")) == demo
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    if os.getenv("CAPTURE_ENGINE") and page.url.startswith("http"):
+        name = "inspector-touch.png" if mobile else "inspector.png"
+        page.locator("#projects").screenshot(path=ROOT / "docs/r017" / name)
+
+    with TemporaryDirectory() as tmp:
+        paths = []
+        for name, raw in zip(["original.json", "branch.json", "ship.zip", "sprite.json"],
+                             [original, edited, files[0], files[3]]):
+            path = Path(tmp) / name
+            path.write_bytes(raw)
+            paths.append(path)
+        page.set_input_files("#projectFiles", paths)
+        page.wait_for_function("document.querySelectorAll('#tracks article').length===4")
+        expected = subprocess.check_output(["bun", "examples/inspect.mjs", "--at", "700", *paths], cwd=ROOT)
+        page.locator("#pulse").evaluate("el=>{el.value=700;el.dispatchEvent(new Event('input'))}")
+        result = download_bytes(page, "#saveSample")
+        assert json.loads(result) == json.loads(expected)
+        assert not json.loads(result)["tracks"][1]["data"]["cues"]
+        paths[0].write_bytes(b'{"format":')
+        page.set_input_files("#projectFiles", paths[:2])
+        page.wait_for_function("document.querySelector('#projectStatus').textContent.startsWith('Could not')")
+        assert download_bytes(page, "#saveSample") == result
+        assert download_bytes(page, "#save") == edited
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
 
 
 def check(page, files, mobile=False):
@@ -145,6 +199,7 @@ def check(page, files, mobile=False):
     assert stats()[3] != "Relay reached"
     page.press("#time", "Home")
     assert page.is_disabled("#mute")
+    check_inspector(page, files, original, edited, mobile)
     click("[data-demo=sprite]")
     assert page.is_hidden("#branch")
     return initial, first, flight, changed
