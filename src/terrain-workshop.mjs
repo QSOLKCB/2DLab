@@ -1,6 +1,8 @@
+import {journal} from './terrain-journal.mjs'
+import {fill} from './terrain-navigation.mjs'
 import Level from '../vendor/level.mjs'
 import {
-  history,starter,at,analyse,toLevel,tiles,names,bridges,ramps,paint,solid,symbols
+  starter,at,analyse,toLevel,tiles,names,bridges,ramps,paint,solid,symbols
 } from './terrain.mjs'
 import {projection,segment} from './terrain-grid.mjs'
 import {landscape,overlay,swatch} from './terrain-art.mjs'
@@ -28,10 +30,11 @@ function download(name,blob) {
 }
 
 export function terrainWorkshop() {
-  const model=history(), canvas=$('land'), base=document.createElement('canvas')
+  const log=journal(),model=log.model, canvas=$('land'), base=document.createElement('canvas')
   const g=canvas.getContext('2d'), bg=base.getContext('2d')
   let active=false,iso=true,grid=true,route=true,pan=false,brush='.',direction=1
   let map,view,analysis,level,frame,hover,gesture,reading=false,paintBase=true,dirty=true
+  let note,pending,review=false,filling=false
   let step=0,playing=false,last=0,dx=0,dy=0
   const status=message=>{$('terrainStatus').textContent=message}
   function warn(message) {
@@ -66,7 +69,7 @@ export function terrainWorkshop() {
     g.resetTransform()
     g.drawImage(base,0,0)
     g.setTransform(2*frame.k,0,0,2*frame.k,frame.x*2,frame.y*2)
-    overlay(g,map,view,analysis,step,route,cursor)
+    overlay(g,map,view,analysis,step,route,cursor,note,$('landLens').value)
     dirty=false
   }
 
@@ -101,12 +104,31 @@ export function terrainWorkshop() {
   $('nextTile').onclick=()=>{play(false);seek((step+1)%analysis.path.length)}
   $('routeTime').oninput=e=>{play(false);seek(e.target.valueAsNumber)}
 
+  function explain() {
+    const {field,change,cut,from}=note
+    const steps=n=>n<0?'blocked':String(n)
+    const prefix=map!==model.project?'Preview · ':''
+    const delta=change?'Moves '+steps(from)+' → '+steps(field.steps)+' · '+change.lost.length+' lost · '+change.gained.length+' gained':
+      field.count+' reachable tiles'
+    const cause=cut?' · Exit cut by '+cut.title:change?.restored?' · Exit restored':''
+    $('landDelta').textContent=prefix+delta+cause
+    $('landLegend').textContent={
+      changes:'Red lost · Mint gained · Yellow edited · Orange blocking stroke',
+      reach:'Fewest moves from start · × unreachable · Hide the route for a clearer view',
+      edges:'Cyan connected · Red closed · Physical edges before gates and locks',
+      off:'Navigation overlay hidden'
+    }[$('landLens').value]
+    request()
+  }
+  $('landLens').onchange=explain
+  $('landHistory').onchange=e=>change(()=>model.seek(Number(e.target.value)))
   function reportRoute() {
+    explain()
     const {report,world}=analysis
     const issue=report.issues[0]
-    $('routeStatus').textContent=report.route?report.steps+' steps':'Blocked'
+    $('routeStatus').textContent=report.route?report.steps+' steps':issue?.code==='NO_RELAY'?'Invalid':'Blocked'
     $('routeStatus').classList.toggle('blocked',!report.route)
-    $('landCount').textContent=(report.reachableCells??0)+' / '+(report.walkableCells??world.cells.replace(/[#~]/g,'').length)+' reached'
+    $('landCount').textContent=note.field.count+' / '+(report.walkableCells??world.cells.replace(/[#~]/g,'').length)+' reached'
     for(const id of ['walk','nextTile','rewind','routeTime']) $(id).disabled=!report.route
     seek(0)
     level=null
@@ -121,7 +143,10 @@ export function terrainWorkshop() {
         'Expanded grid · '+test.steps+' steps. Two steps per move keep cliffs and bridge edges closed.'
     } catch(error) {message=error.message}
     $('levelCheck').textContent=message
-    $('saveLevel').disabled=!level
+    const draft=map!==model.project
+    for(const id of ['landReview','panMap','undoMap','redoMap']) $(id).disabled=draft||(id==='undoMap'&&!model.canUndo)||(id==='redoMap'&&!model.canRedo)
+    $('saveLevel').disabled=!level||draft
+    for(const id of ['saveMap','mapName','landHistory','newMap','openMap']) $(id).disabled=draft||(id==='openMap'&&reading)
   }
 
   function point(cell) {
@@ -129,11 +154,13 @@ export function terrainWorkshop() {
     if(cell) {
       const {x,y}=cell
       const objective=map.marks.find(([a,b])=>a===x&&b===y)
-      $('location').textContent=x+', '+y+' · '+label(at(map,x,y))+(objective?' · '+objective[2]:'')
+      const cost=note.field.distance[y*note.field.w+x]
+      $('location').textContent=x+', '+y+' · '+label(at(map,x,y))+(objective?' · '+objective[2]:'')+(cost>=0?' · '+cost+' moves':' · Unreachable')
     } else $('location').textContent=iso?'X ↘  Y ↙':'X →  Y ↓'
     request()
   }
-  function project(next) {
+  function project(next,title) {
+    note=next===model.project?log.current:log.preview(next,title)
     map=next
     view=projection(map,iso)
     analysis=analyse(map)
@@ -141,7 +168,13 @@ export function terrainWorkshop() {
   }
   function refresh(reset=false) {
     play(false)
+    pending=null
+    $('landPending').hidden=true
     project(model.project)
+    const list=$('landHistory')
+    list.replaceChildren(...log.entries.map((entry,i)=>new Option(
+      (i===model.index?'Now · ':'')+entry.title+(entry.change?.cut?' · Exit cut':entry.change?.restored?' · Restored':''),i)))
+    list.value=model.index
     if(reset) {
       dx=dy=0
       $('mapZoom').value='1'
@@ -151,8 +184,6 @@ export function terrainWorkshop() {
     $('mapName').value=map.name
     $('mapSize').textContent=analysis.world.w+' × '+analysis.world.h
     $('mapDirty').hidden=!model.dirty
-    $('undoMap').disabled=!model.canUndo
-    $('redoMap').disabled=!model.canRedo
     point(hover)
     reportRoute()
   }
@@ -167,9 +198,9 @@ export function terrainWorkshop() {
   }
   $('undoMap').onclick=()=>change(model.undo)
   $('redoMap').onclick=()=>change(model.redo)
-  $('mapName').onchange=e=>change(()=>model.commit({...model.project,name:e.target.value}))
+  $('mapName').onchange=e=>change(()=>log.commit({...model.project,name:e.target.value},'Rename'))
   function switchView(value) {
-    cancel()
+    if(gesture) cancel()
     iso=value
     pressed('isometric',iso)
     pressed('topDown',!iso)
@@ -182,7 +213,7 @@ export function terrainWorkshop() {
   $('topDown').onclick=()=>switchView(false)
   $('landGrid').onclick=()=>{grid=!grid;pressed('landGrid',grid);request(true)}
   $('showPath').onclick=()=>{route=!route;pressed('showPath',route);request()}
-  $('mapZoom').onchange=()=>{cancel();dx=dy=0;fit()}
+  $('mapZoom').onchange=()=>{if(gesture) cancel();dx=dy=0;fit()}
   function setPan(on) {
     pan=on
     pressed('panMap',pan)
@@ -191,11 +222,34 @@ export function terrainWorkshop() {
   }
   $('panMap').onclick=()=>setPan(!pan)
 
+  $('landFill').onclick=()=>{filling=!filling;pressed('landFill',filling)}
+  $('landReview').onclick=()=>{review=!review;pressed('landReview',review)}
+  function stroke(tool,cell,bucket) {
+    const name=label(tool)??(tool==='remove'?'Clear':tool)
+    return (bucket?'Fill ':'')+name+' ('+cell.x+', '+cell.y+')'
+  }
+  function finish(title) {
+    if(map===model.project) return
+    if(review) {
+      pending=title
+      $('pendingCount').textContent='−'+note.change.lost.length+' / +'+note.change.gained.length
+      $('landPending').hidden=false
+    } else apply(title)
+  }
+  function apply(title) {
+    const next=map
+    pending=null
+    change(()=>log.commit(next,title))
+  }
+  $('applyLand').onclick=()=>apply(pending)
+  $('discardLand').onclick=()=>cancel()
+
   const brushes=['.',':','#','*','H','>','=','~']
   function choose(value) {
     setPan(false)
     brush=value
     const ramp=ramps.includes(value),bridge=bridges.includes(value)
+    $('landFill').disabled=!tiles.includes(value)
     $('rotate').disabled=!ramp&&!bridge
     $('objective').value=symbols.includes(value)||value==='remove'?value:''
     Array.from($('brushList').children).forEach((b,i)=>{
@@ -236,9 +290,14 @@ export function terrainWorkshop() {
     gesture.prev=cell
     if(!cell) return
     let draft=map
-    for(const [x,y] of segment(prev,cell)) draft=paint(draft,x,y,tool)
+    const samples=gesture.bucket?[[cell.x,cell.y]]:segment(prev,cell)
+    for(const [x,y] of samples) {
+      const next=(gesture.bucket?fill:paint)(draft,x,y,tool)
+      if(next!==draft&&draft===model.project) gesture.title=stroke(tool,{x,y},gesture.bucket)
+      draft=next
+    }
     if(draft!==map) {
-      project(draft)
+      project(draft,gesture.title)
       reportRoute()
     } else if(!prev) {
       if(cell.x===0||cell.y===0||cell.x===map.rows[0].length-1||cell.y===map.rows.length-1) status('The sea border is fixed.')
@@ -247,7 +306,7 @@ export function terrainWorkshop() {
     }
   }
   function cancel() {
-    if(!gesture) return
+    if(!gesture) {if(pending) refresh();return}
     const {id}=gesture
     gesture=null
     if(canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id)
@@ -255,7 +314,7 @@ export function terrainWorkshop() {
   }
   canvas.oncontextmenu=e=>e.preventDefault()
   canvas.onpointerdown=e=>{
-    if(gesture||e.button>2) return
+    if(pending||gesture||e.button>2) return
     e.preventDefault()
     canvas.focus({preventScroll:true})
     const cell=hit(e)
@@ -263,7 +322,8 @@ export function terrainWorkshop() {
     if(!drag&&!cell) return
     play(false)
     canvas.setPointerCapture(e.pointerId)
-    gesture={id:e.pointerId,tool:e.button===2?'#':brush,view,drag,x:e.clientX-dx,y:e.clientY-dy}
+    const tool=e.button===2?'#':brush,bucket=filling&&tiles.includes(tool)
+    gesture={id:e.pointerId,tool,bucket,view,drag,x:e.clientX-dx,y:e.clientY-dy}
     if(!drag){dab(cell);point(cell)}
   }
   canvas.onpointermove=e=>{
@@ -275,14 +335,15 @@ export function terrainWorkshop() {
       return
     }
     const cell=hit(e)
-    if(gesture && tiles.includes(gesture.tool)) dab(cell)
+    if(gesture && !gesture.bucket && tiles.includes(gesture.tool)) dab(cell)
     point(cell)
   }
   canvas.onpointerup=e=>{
     if(e.pointerId!==gesture?.id) return
-    if(!gesture.drag&&tiles.includes(gesture.tool)) dab(hit(e))
+    if(!gesture.drag&&!gesture.bucket&&tiles.includes(gesture.tool)) dab(hit(e))
+    const {title}=gesture
     gesture=null
-    if(map!==model.project) change(()=>model.commit(map))
+    finish(title)
   }
   canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(e.pointerId===gesture?.id) cancel()}
   canvas.onpointerleave=()=>point(null)
@@ -291,11 +352,11 @@ export function terrainWorkshop() {
 
   function key(e) {
     if(document.querySelector('dialog[open]')||e.altKey) return
+    if(e.code==='Escape'){cancel();setPan(false);return}
     if(e.target.matches('input,select')) {
       if(e.key==='Enter'&&e.target.id==='mapName') e.target.blur()
       return
     }
-    if(e.code==='Escape'){cancel();setPan(false);return}
     if(gesture) return
     if(e.ctrlKey||e.metaKey) {
       if(e.code==='KeyZ') {
@@ -329,7 +390,16 @@ export function terrainWorkshop() {
     }
     if(e.code==='Space'&&!pan) {
       e.preventDefault()
-      change(()=>model.commit(paint(map,pos.x,pos.y,brush)))
+      if(pending||e.repeat) return
+      const bucket=filling&&tiles.includes(brush),title=stroke(brush,pos,bucket)
+      const next=(bucket?fill:paint)(map,pos.x,pos.y,brush)
+      if(next!==map) {
+        play(false)
+        project(next,title)
+        point(pos)
+        reportRoute()
+        finish(title)
+      }
     }
   }
 
@@ -341,7 +411,7 @@ export function terrainWorkshop() {
   $('mapDraft').onsubmit=e=>{
     e.preventDefault()
     change(()=>{
-      model.commit(starter($('mapPreset').value,$('mapWidth').valueAsNumber,$('mapHeight').valueAsNumber))
+      log.create(starter($('mapPreset').value,$('mapWidth').valueAsNumber,$('mapHeight').valueAsNumber))
       $('terrainNew').close()
       choose('.')
     },true)
@@ -356,14 +426,14 @@ export function terrainWorkshop() {
     try {
       if(file.size>100000) throw Error('Map exceeds 100,000 bytes.')
       const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
-      if(!active||previous!==model.project||gesture) throw Error('Map changed. Open the file again.')
-      model.open(raw)
+      if(!active||previous!==model.project||gesture||pending) throw Error('Map changed. Open the file again.')
+      log.open(raw)
       choose('.')
       refresh(true)
       status(model.dirty?'Level-Edit map loaded. Save terrain to keep your new project.':'Terrain opened.')
     } catch(error) {
       warn(error instanceof SyntaxError?'Invalid JSON. Your work is unchanged.':error.message)
-    } finally {reading=$('openMap').disabled=false}
+    } finally {reading=false;$('openMap').disabled=map!==model.project}
   }
   const filename=()=>model.project.name.replace(/[^a-z0-9_-]+/gi,'-')
   function save(suffix,data) {
@@ -386,7 +456,7 @@ export function terrainWorkshop() {
     canvas.toBlob(blob=>blob?download(name,blob):status('PNG export failed.'))
     request()
   }
-  function suspend(){cancel();play(false)}
+  function suspend(){if(gesture) cancel();play(false)}
   window.addEventListener('blur',()=>{if(active) suspend()})
   document.addEventListener('visibilitychange',()=>{if(active&&document.hidden) suspend()})
   window.addEventListener('beforeunload',e=>{if(model.dirty){e.preventDefault();e.returnValue=true}})

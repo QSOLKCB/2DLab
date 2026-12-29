@@ -28,7 +28,7 @@ export function connects(a,b,d) {
   return height!==null && height===edgeHeight(b,(d+2)%4)
 }
 
-function floorMap(m) {
+export function floorMap(m) {
   const rows=m.rows.map(row=>[...row].map(c=>solid(c)?c:'.'))
   for(const [x,y,t] of m.marks) rows[y][x]=t
   return {format:'le/1',name:m.name,rows:rows.map(row=>row.join('')),
@@ -174,6 +174,13 @@ export function history(initial=starter()) {
   }
   return {
     get project(){return project},
+    get entries(){return [...past,project,...future.slice().reverse()]},
+    get index(){return past.length},
+    seek(index) {
+      if(!Number.isInteger(index)||index<0||index>past.length+future.length) throw new RangeError("Unknown edit.")
+      while(past.length>index) this.undo()
+      while(past.length<index) this.redo()
+    },
     get dirty(){return project!==saved},
     get canUndo(){return !!past.length},get canRedo(){return !!future.length},
     commit,

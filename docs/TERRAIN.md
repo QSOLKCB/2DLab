@@ -9,6 +9,22 @@ Open [Terrain Workshop](https://qsolkcb.github.io/2DLab/#terrain) from the heade
 3. Undo until the route returns. Replace the east-facing ramp at (12, 4) with grass. The cliff blocks the scout. Point a ramp east and paint it back.
 4. Scrub the route or advance one tile at a time. The counter shows how many walkable cells the scout can reach before the run ends. The route length counts cardinal moves. Both views use the same map and search.
 
+## Terrain Architect
+
+Choose **Review stroke** before painting to hold each edit for inspection. Choose **Sea** and tap (8, 6). The counter drops from 98 to 51 reachable tiles. One plank disappears and 46 remaining tiles become unreachable. Switch projections to inspect the same draft. **Cancel** or Escape drops the preview without changing history. **Apply** commits it as one edit. With review off, releasing a drag commits immediately.
+
+Use the two menus below **Route test**.
+
+- **Reach changes** shows red for lost tiles and mint for newly reachable tiles. Yellow outlines mark the current edit. Orange identifies the stroke that first blocked the exit, even after subsequent edits. A stroke’s coordinates refer to its first changed tile. Its outline covers the entire edit.
+- **Move costs** shows the fewest moves from the start. A cross marks unreachable terrain. Hide the route or zoom in to read labels. Point at a tile or use the arrow keys to read its distance. A route ends at the exit, even if more floor lies beyond it.
+- **Tile links** marks physical connections in cyan and closed sides in red. Gates still need their relays. A missing relay makes a project invalid even if another path exists. Survey rules can also prevent export when a route is visible.
+- **Overlay off** hides navigation diagnostics. The path and grid have separate switches.
+- **Edit history** lists the current snapshot and up to 64 undo or redo transitions. Pick an earlier state to revisit it and select a later one to move forward again. Painting from an earlier state replaces the redo branch. New maps and imports start their own comparisons. History and overlays stay out of project files.
+
+**Region fill** replaces adjacent tiles of the same material in four directions. The sea border stays fixed. When erasing, protected objectives stop the fill. Try Sea at (8, 6) with fill enabled to remove three connected planks in one edit. Grass and pines automatically pick up a sand fringe beside beaches. Cliff rims follow closed edges, including wrong-facing ramps. These transitions are drawn from neighbouring tiles and leave route costs unchanged.
+
+The preview is temporary. Apply it before saving a project or switching workshops. PNG captures the visible map and enabled overlays. See the [engineering report](r005/README.md) for measurements and reproduction.
+
 ## Edit a map
 
 **New** offers a blank island, Beacon Narrows and Cinder Exchange. Drag a brush with a mouse, pen or touch. A completed drag counts as one edit. The editor keeps 64 undo entries, including new maps and imports. Changing projection preserves the map, history and route step.
@@ -53,6 +69,7 @@ Run `bun test` to exercise both projections, all ramp and bridge orientations, o
 ```sh
 uv run --no-project python tools/standalone.py
 LEVEL_EDIT=../Level-Edit CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
+LEVEL_EDIT=../Level-Edit CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/architect_browser.py
 ```
 
 The browser test passes actual downloads to `bun tools/check.cjs`. It compares Cinder Exchange with the original compiled plan and complete route report and checks Beacon Narrows after expansion. The Cinder example has 76 moves, 251 reachable cells and three passing survey checks.

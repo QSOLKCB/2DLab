@@ -37,11 +37,16 @@ The editor and games retain their original collision rules. Swept contact resolu
 
 The workshop supports one effect per side. Its CPU measurements exclude presentation and continuous playback costs. Physical touch and GPU measurements, heap profiling, Firefox, Safari and the deployed Pages URL still need qualification. JSON exports record measurements only. Gameplay and project formats are unchanged.
 
-### Proposed sequence after The Particle Engine
+### 2DL-R005 · The Terrain Architect
+
+[Terrain Workshop](docs/TERRAIN.md#terrain-architect) can hold a stroke for review, highlight lost and gained cells, identify the edit that first closed the current route and revisit history in either projection. Region fill and automatic beach and cliff transitions use the existing tile symbols. The [SDK](docs/SDK.md#terrain-architect) exposes edge masks, fill, move costs and reach comparisons. [Evidence and captures](docs/r005/README.md) cover Beacon Narrows, seeded edits and the Level-Edit CLI round trip.
+
+History is local to the editing session. Transition masks use four neighbours. Distance labels can overlap at small scales. Zoom in or inspect one tile. Physical devices, other browser engines, GPU presentation and deployed Pages remain unverified.
+
+### Proposed sequence after The Terrain Architect
 
 | Mission | Proposed scope |
 | --- | --- |
-| 2DL-R005 — The Terrain Architect | Tile editing, autotiling, terrain transitions, route validation, navigation diagnostics, undo history, projection consistency and Level-Edit interoperability. |
 | 2DL-R006 — The Pixel Lighting Engine | Dynamic 2D lighting, sprite normals, coloured shadows, light propagation, material response, emissive sprites, occlusion and performance comparisons. |
 | 2DL-R007 — The Intelligence Upgrade | Pathfinding, flow fields, tactics, formations and resource management in existing strategy simulations. |
 | 2DL-R008 — The SDK Refinery | Reusable APIs, simulation separation, deterministic replay, portable project validation, documentation, examples and compatibility testing. |
@@ -53,7 +58,7 @@ The workshop supports one effect per side. Its CPU measurements exclude presenta
 | --- | --- | --- |
 | R002 delivered · [Sprite Workshop](docs/WORKSHOP.md) and [SDK animation](examples/sdk/animation.mjs) | Overlay neighbouring poses, the shared foot line and the cel duration on the same timeline. | Edit a held stride and an airborne pose. Compare the first and last tick of each cel in the editor, Skyline and the extracted SDK. Keep Sprite v1's existing pivot convention and byte-preserving exchange. |
 | R003 delivered · [Neon Dojo](docs/ACTIONS.md) | Draw the swept path of a fast hitbox between two ticks as a diagnostic. | Compare edge contact, a one-pixel gap, a side switch and a throw. Pin the current rules before experimenting with swept hits. Explain any changed damage or cancel tick. |
-| [Terrain Workshop](docs/TERRAIN.md) | Highlight which brush stroke first cut off the exit. Preview the changed reachable area before committing. | Break the Beacon Narrows bridge at (8, 6), undo it and restore the 15-move route. Repeat in both projections and reopen through Level-Edit. |
+| R005 delivered · [Terrain Workshop](docs/TERRAIN.md#terrain-architect) | Highlight which brush stroke first cut off the exit. Preview the changed reachable area before committing. | Break the Beacon Narrows bridge at (8, 6), undo it and restore the 15-move route. Repeat in both projections and reopen through Level-Edit. |
 | R004 delivered · [Ember Harbour](docs/GRAPHICS.md#particles) | Try a seeded spray layer with a fixed particle limit, using the existing comparison wipe. | Count live and dropped particles and compare render times at the same frame. Rewind to the same spray pattern. With the effect disabled, reproduce the original pixels. |
 
 ### Before sharing a revision
