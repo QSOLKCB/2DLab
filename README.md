@@ -1,12 +1,14 @@
-# 2D Lab v1.0.0 — The Game Making Laboratory
+# 2D Lab v2.0.0 — The Game Making Laboratory
 
-**[Open 2D Lab](https://qsolkcb.github.io/2DLab/)** · **[Download v1.0.0 (ZIP)](https://github.com/QSOLKCB/2DLab/releases/download/v1.0.0/2DLab-v1.0.0.zip)** · [Run offline](#run-offline) · [Release notes](https://github.com/QSOLKCB/2DLab/releases/tag/v1.0.0) · [SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) · [API guide](docs/SDK.md)
+**[Open 2D Lab](https://qsolkcb.github.io/2DLab/)** · **[v2.0.0 source ZIP](https://github.com/QSOLKCB/2DLab/archive/refs/tags/v2.0.0.zip)** · [Run offline](#run-offline) · [Release notes](https://github.com/QSOLKCB/2DLab/releases/tag/v2.0.0) · [SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) · [API guide](docs/SDK.md)
 
 **2D Lab** is QSOL-IMC’s browser-based laboratory for making 2D and 2.5D games. Play a scene, pause on a frame and change a rule. Use the JavaScript SDK to bring a sprite, map or simulation into your own game.
 
 ![The six scenes at their starting positions, from the rooftops of Skyline Relay to the orbital convoy in Starwake](docs/scenes.webp)
 
-## Explore v1.0.0
+## Explore v2.0.0
+
+**Why did that jump miss?** Open [Skyline Relay](https://qsolkcb.github.io/2DLab/#platformer) and choose **Inspect jump**. Step through two attempts side by side. One press lands on the last tick of jump grace. The other comes just 1/60 of a second later. Watch the runner’s feet and the jump decision to see why only one attempt succeeds.
 
 | Collection | Open in your browser |
 | --- | --- |
@@ -18,24 +20,45 @@
 
 [Software index and source pins](docs/INDEX.md) · [Roadmap](ROADMAP.md) · [Apache 2.0](LICENSE) · [Credits](NOTICE)
 
+## What’s new in v2.0.0
+
+| Try this | What to look for |
+| --- | --- |
+| [Sprite Workshop](docs/WORKSHOP.md#animation-foundry) → Animation Foundry and Director | Line up the courier’s feet with onion skins, adjust cel timing and preview a two-link arm moving between poses. |
+| [Action Editor](docs/ACTIONS.md#inspect-collisions) → Inspect collisions → Fast jab | Step from tick 5 to 6. The fist crosses the defender between frames. Compare the original result with the experimental swept contact. |
+| [Terrain Workshop](docs/TERRAIN.md#terrain-architect) → Review stroke | Find the first edit that blocked a route. Generate a seeded island in World Builder and save both layers before exporting merged terrain. |
+| [Graphics Workshop](docs/GRAPHICS.md) → Ember Harbour | Inspect an impact, compare Canvas and WebGL 2 pier rendering, or mix two particle emitters with weather and watch debris send waves across the water. |
+| [Light & Colour](docs/LIGHTING.md#pixel-lighting-engine) → Radiance | Move the lamp behind the sprite, isolate the glow and export a map of the light blockers. |
+| [Field](docs/FIELD.md), [Base](docs/BASE.md) and [Tactical Command](docs/TACTICAL.md) | Plan coordinated scout routes, forecast spending or preview two squad orders and the opponent’s likely reply. |
+| Sound Engine below any of the six scenes | Replay sound cues, move the stereo listener and save a WAV. Sound starts muted. |
+| [SDK examples](https://qsolkcb.github.io/2DLab/examples/sdk/) → Scene replay and Project inspector | Branch a scene replay and compare up to four saved projects on one timeline. Each keeps its own simulation rate. |
+
+**Upgrading from v1.0.0?** The application is now v2.0.0. The [SDK](docs/SDK.md) remains at **1.0.0** with the same `sdk/v1/index.mjs` entry point. Sprite v1 and Terrain v1 still support exchange with VANILLAJS Sprite Foundry and Level-Edit. Save Director motion and layered worlds separately to keep them editable.
+
 ## Run offline
 
-Download [2DLab-v1.0.0.zip](https://github.com/QSOLKCB/2DLab/releases/download/v1.0.0/2DLab-v1.0.0.zip), extract it and open **`START-HERE.html`** in a modern browser with ES module and import map support. No installation or local server is needed.
+Download and extract the [v2.0.0 source ZIP](https://github.com/QSOLKCB/2DLab/archive/refs/tags/v2.0.0.zip). GitHub’s source archive contains the build tools. To create a portable HTML file, open a terminal in the extracted folder containing `tools/`.
 
-- Open `2DLab.html` to go straight to the lab. Shared links open the hosted edition.
-- Open `2DLab-SDK-Examples.html` to try the three SDK demos offline. The bundle also includes `2DLab-SDK-1.0.0.zip` for use in your own games.
+### Standalone lab
 
-To verify the download on Linux, run `sha256sum 2DLab-v1.0.0.zip` and compare the result with the ZIP entry in the [SHA-256 checksums](https://github.com/QSOLKCB/2DLab/releases/download/v1.0.0/2DLab-v1.0.0-SHA256SUMS.txt).
-
-### Build from source
-
-To build your own portable copy, extract the [v1.0.0 source ZIP](https://github.com/QSOLKCB/2DLab/archive/refs/tags/v1.0.0.zip) and run this command in the folder containing `tools/`. The build uses only the Python standard library.
+Run the following with [uv](https://docs.astral.sh/uv/) or use `python3 tools/standalone.py` with Python 3. The builder uses only the Python standard library.
 
 ```sh
-uv run --offline --no-project python tools/standalone.py
+uv run --no-project python tools/standalone.py
 ```
 
-With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
+Open **`build/2DLab.html`** directly in a modern browser with ES module and import map support. The file embeds the code, styles, artwork, licence and notices. You can copy it to another machine and use it without a server. Shared links open the hosted edition.
+
+### Complete offline package with SDK
+
+With Bun and Python available, build the package twice and verify its checksums, including the nested SDK archive.
+
+```sh
+uv run --no-project python tools/candidate.py
+uv run --no-project python tools/verify_candidate.py build/2DLab-candidate.zip
+```
+
+Extract **`build/2DLab-candidate.zip`** and open **`START-HERE.html`**. Choose the lab or open `2DLab-SDK-Examples.html` for four examples and the project inspector. Extract `2DLab-SDK-1.0.0.zip` for the portable JavaScript module, CLI and API guide.
 
 ## 2DL-R018 · The Second Qualification
 
@@ -93,19 +116,11 @@ See the [controls](docs/GRAPHICS.md#physics), [headless SDK](docs/SDK.md#simulat
 
 ## 2DL-R009 · The Final Qualification
 
-The [qualification report](docs/r009/README.md) covers the six simulations, editors, strategy games, SDK, three headless browser engines and remaining physical checks. To build the current checkout’s **unpublished** offline candidate with Bun and Python, run the following from the repository root.
-
-```sh
-bun test
-uv run --offline --no-project python tests/candidate_faults.py
-uv run --offline --no-project python tools/candidate.py
-```
-
-The builder runs the external SDK client and compares two complete builds. Extract `build/2DLab-candidate.zip` and open `START-HERE.html`. GitHub Actions includes the ZIP and its SHA-256 sidecar in the **2DLab-offline** artifact. No release version is assigned.
+The [first qualification report](docs/r009/README.md) covers the six simulations, editors, strategy games, SDK and three headless browser engines. The [second qualification](docs/r018/README.md) adds cross-workshop checks and compares the extracted SDK with the source. See [Run offline](#run-offline) to reproduce the package.
 
 ## 2DL-R008 · The SDK Refinery
 
-In [SDK examples](examples/sdk/), select **Scene replay**. Skyline Relay opens at sample 14. Mute it, seek to the end and compare the original amber path with the edited blue one. Undo the change or save the branch. The current checkout and its freshly built SDK kit include this fourth example. The earlier v1.0.0 release contains three.
+In [SDK examples](examples/sdk/), select **Scene replay**. Skyline Relay opens at sample 14. Mute it, seek to the end and compare the original amber path with the edited blue one. Undo the change or save the branch. Scene replay is the fourth SDK example in 2D Lab v2.0.0.
 
 The [replay API](docs/SDK.md#scene-replay) records and branches any of the six original simulations. Open a Field Command log with `bun examples/inspect.mjs copper-strait.field.json` to compare both planners. See the [R008 report](docs/r008/README.md) for measurements, captures and compatibility checks.
 
@@ -261,7 +276,7 @@ Arrow keys also move. On the islands they move a grid cursor. Space confirms a s
 
 ## Run locally
 
-To work on the source, serve the repository root and open [localhost](http://127.0.0.1:8000/). The site uses relative paths, native browser modules and Canvas 2D. There are no runtime package installs, remote assets, analytics or network services.
+To work on the source, serve the repository root and open [localhost](http://127.0.0.1:8000/). The site uses relative paths, native browser modules and Canvas 2D, with an optional WebGL 2 comparison in Ember Harbour. There are no runtime package installs, remote assets, analytics or network services.
 
 ```sh
 uv run --no-project python -m http.server 8000 --bind 127.0.0.1
@@ -269,7 +284,7 @@ uv run --no-project python -m http.server 8000 --bind 127.0.0.1
 
 ## Verify and extend
 
-The [v1.0.0 release](https://github.com/QSOLKCB/2DLab/releases/tag/v1.0.0) passed 130 Bun tests at [`48e11c7`](https://github.com/QSOLKCB/2DLab/commit/48e11c7acf1f9c52bd811d4734b5e6f8f8f8c0dc). Separate runs completed 1,000 seeded matches each in Base Command and Tactical Command. The offline lab, SDK kit and examples matched the [GitHub Actions builds](https://github.com/QSOLKCB/2DLab/actions/runs/51958762742) byte for byte.
+The [v2.0.0 qualification report](docs/r018/README.md) records 218 passing Bun tests, 1,000 seeded matches each in Base Command and Tactical Command, and 1,647 simulation steps checked against the extracted SDK. The [CI-built package](https://github.com/QSOLKCB/2DLab/actions/runs/52486446713) passed the four-project handoff in headless Chromium, Firefox and WebKit on desktop and emulated touch. The report lists remaining physical-device checks and a timeout during rapid Sprite Foundry downloads.
 
 ```sh
 bun test
