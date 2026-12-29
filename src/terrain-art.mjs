@@ -199,7 +199,7 @@ function diagnostics(g,view,note,mode) {
         g.fillText(d<0?'×':String(d),x-3*String(d<0?'×':d).length,y+3)
       } else {
         for(let i=0;i<4;i++) {
-          const a=c.top[i],b=c.top[(i+1)%4],open=field.links&(1<<i)
+          const a=c.top[i],b=c.top[(i+1)%4],open=field.links[p]&(1<<i)
           const mid=mix(a,b,.5)
           if(open) path(g,[c.point(),mid],'#95fff2',2.4)
           else path(g,[mix(a,b,.22),mix(a,b,.78)],'#ff655c',2.4)

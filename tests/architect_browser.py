@@ -73,6 +73,16 @@ def exercise(browser, url, touch):
     assert download_bytes(page, "#saveMap") == source
     page.select_option("#landLens", "edges")
     click("#topDown")
+    page.wait_for_function("""() => {
+      const c=document.getElementById("land")
+      const pixels=c.getContext("2d").getImageData(0,0,c.width,c.height).data
+      let links=0,closed=0
+      for(let i=0;i<pixels.length;i+=4) {
+        if(pixels[i]===149&&pixels[i+1]===255&&pixels[i+2]===242) links++
+        if(pixels[i]===255&&pixels[i+1]===101&&pixels[i+2]===92) closed++
+      }
+      return links>100&&closed>100
+    }""")
     capture("links")
     click("#landFill")
     tap()

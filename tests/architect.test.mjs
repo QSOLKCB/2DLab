@@ -126,3 +126,22 @@ test('1,000 seeded edits match exported distances, both projections and undo',()
     }
   }
 },30000)
+
+test('each bridge draws exactly two open spokes along its own axis in both projections',async()=>{
+  const {overlay}=await import('../src/terrain-art.mjs')
+  for(const iso of [false,true]) for(const tool of ['=','|']) {
+    const map=t.paint(t.starter('blank',7,7),3,3,tool)
+    const view=t.projection(map,iso),field=t.navigation(map)
+    const c=view.cell(3,3),lines=[]
+    const g={
+      beginPath(){this.points=[]},
+      moveTo(x,y){this.points.push([x,y])},
+      lineTo(x,y){this.points.push([x,y])},
+      stroke(){if(this.strokeStyle==='#95fff2') lines.push(this.points)}
+    }
+    overlay(g,{marks:[]},view,{path:[]},0,false,null,{field},'edges')
+    const [x,y]=c.point()
+    expect(lines.filter(([[a,b]])=>a===x&&b===y)).toEqual(
+      (tool==='='?[[.5,0],[-.5,0]]:[[0,-.5],[0,.5]]).map(([u,v])=>[[x,y],c.point(u,v)]))
+  }
+})
