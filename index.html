@@ -453,6 +453,7 @@
     <button data-lens="tiles" data-icon="grid" aria-pressed="false">Tilemaps</button>
     <button data-lens="vector" data-icon="curve" aria-pressed="false">Vectors</button>
     <button data-lens="raster" data-icon="rows" aria-pressed="false">Scanlines</button>
+    <button data-lens="particles" data-icon="barrage" aria-pressed="false">Particles</button>
   </div>
   <div class="gfx-layout">
     <div class="gfx-left">
@@ -476,6 +477,14 @@
             <option value="1">1×</option><option value="2">2×</option>
           </select>
         </div>
+      </section>
+      <section class="panel" id="particleBench" aria-label="Render budget" hidden>
+        <div class="bar">
+          <button id="measureBudget" data-icon="preview">Measure A/B</button>
+          <div class="spacer"></div>
+          <button id="saveBudget" data-icon="save" disabled>Save JSON</button>
+        </div>
+        <output role="status"></output>
       </section>
       <section class="panel port-source" aria-label="Scene sources">
         <div class="bar">
@@ -513,6 +522,7 @@
   <div class="bar"><h2 data-icon="anchor">Harbour guide</h2><div class="spacer"></div>
     <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
   </div>
+  <p>In Particles, pin the scene with the effect off, then select Water spray. Lower the particle limit to count dropped requests. Measure A/B pauses and times both full views at this frame. Save JSON includes the settings and timings.</p>
   <p>Pause with Space, then use the arrows or scrubber to step through the harbour. Switch experiments at the same frame. Reset restores the selected controls.</p>
   <p>Pin A remembers the current settings. Change B, then drag the divider or focus it and use the arrows. Compare toggles the split. Both sides use the same camera, artwork and frame. PNG captures the displayed pixels without the handles.</p>
   <p>Adjust scroll speeds per layer. Compare palette indices with RGBA bytes on the courier, inspect the pier’s tile atlas, rotate the vector buoy or displace the water one scanline at a time.</p>

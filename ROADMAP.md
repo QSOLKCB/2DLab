@@ -31,11 +31,16 @@ Pose choices are tab-local and follow slot numbers. Animated transition blending
 
 The editor and games retain their original collision rules. Swept contact resolution at fractional times, rotated shapes and swept pixel masks remain outside this experiment. Physical devices, other browser engines, GPU presentation and deployed Pages still need qualification.
 
-### Proposed sequence after The Collision Laboratory
+### 2DL-R004 · The Particle Engine
+
+[Ember Harbour](docs/GRAPHICS.md#particles) now offers seeded spray, sparks, smoke, rain, dust, trails and explosions. Pin one view, edit the other, rewind, inspect pool occupancy and dropped requests, then measure both at one tick. The [SDK](docs/SDK.md#particle-engine--particles) provides bounded, seekable emitters. [Evidence and captures](docs/r004/README.md) include the disabled renderer comparison against the merged R003 source.
+
+The workshop supports one effect per side. Its CPU measurements exclude presentation and continuous playback costs. Physical touch and GPU measurements, heap profiling, Firefox, Safari and the deployed Pages URL still need qualification. JSON exports record measurements only. Gameplay and project formats are unchanged.
+
+### Proposed sequence after The Particle Engine
 
 | Mission | Proposed scope |
 | --- | --- |
-| 2DL-R004 — The Particle Engine | Deterministic sparks, smoke, rain, spray, dust, trails and explosions in existing scenes, object pooling and measured rendering budgets. |
 | 2DL-R005 — The Terrain Architect | Tile editing, autotiling, terrain transitions, route validation, navigation diagnostics, undo history, projection consistency and Level-Edit interoperability. |
 | 2DL-R006 — The Pixel Lighting Engine | Dynamic 2D lighting, sprite normals, coloured shadows, light propagation, material response, emissive sprites, occlusion and performance comparisons. |
 | 2DL-R007 — The Intelligence Upgrade | Pathfinding, flow fields, tactics, formations and resource management in existing strategy simulations. |
@@ -49,7 +54,7 @@ The editor and games retain their original collision rules. Swept contact resolu
 | R002 delivered · [Sprite Workshop](docs/WORKSHOP.md) and [SDK animation](examples/sdk/animation.mjs) | Overlay neighbouring poses, the shared foot line and the cel duration on the same timeline. | Edit a held stride and an airborne pose. Compare the first and last tick of each cel in the editor, Skyline and the extracted SDK. Keep Sprite v1's existing pivot convention and byte-preserving exchange. |
 | R003 delivered · [Neon Dojo](docs/ACTIONS.md) | Draw the swept path of a fast hitbox between two ticks as a diagnostic. | Compare edge contact, a one-pixel gap, a side switch and a throw. Pin the current rules before experimenting with swept hits. Explain any changed damage or cancel tick. |
 | [Terrain Workshop](docs/TERRAIN.md) | Highlight which brush stroke first cut off the exit. Preview the changed reachable area before committing. | Break the Beacon Narrows bridge at (8, 6), undo it and restore the 15-move route. Repeat in both projections and reopen through Level-Edit. |
-| [Ember Harbour](docs/GRAPHICS.md) | Try a seeded spray layer with a fixed particle limit, using the existing comparison wipe. | Count live and dropped particles and compare render times at the same frame. Rewind to the same spray pattern. With the effect disabled, reproduce the original pixels. |
+| R004 delivered · [Ember Harbour](docs/GRAPHICS.md#particles) | Try a seeded spray layer with a fixed particle limit, using the existing comparison wipe. | Count live and dropped particles and compare render times at the same frame. Rewind to the same spray pattern. With the effect disabled, reproduce the original pixels. |
 
 ### Before sharing a revision
 

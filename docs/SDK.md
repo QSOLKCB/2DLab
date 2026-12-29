@@ -203,3 +203,30 @@ Import `collision` and `actions` from the SDK entry. These calculations need no 
 - `collision.maskContact(a,x,y,b,u,v)` compares two binary masks at integer top-left world positions. Pass Sprite v1 atlas frames or records with width and height 1–128 and a row-major array or Uint8Array of exactly width × height values (0 or 1). Returns `{count,first}` with intersecting pixel count and the first world [x,y] in row order or null. The test is discrete and unscaled. Apply flips to your mask first. Invalid dimensions, positions or mask data throw RangeError.
 - `actions.compareCollisions(project,cellSize=16)` validates an actions.v1 project and returns `{reference,swept,first}`. Use 8, 16, 32 or 64 px cells. Errors propagate on invalid settings or project. First is the one-based first changed combat tick or 0. Each branch has a normal 180-entry `log` and aligned `samples`. A null sample means no eligible attack. Otherwise `attacks` records both eligible sides before priority. Each has side, move id, frame, dir, attack rectangles from → hit, defender rectangles target → hurt, linked flag, signed axis gaps (positive means separated), endpoint boolean and span or null. A span is a scan hit. An unlinked new box contributes a static pair to the counters but has no swept span. The sample's `grid` and `all` are scan results for alternating attack and target bodies in attacks order. The two hit lists must match. A disagreement throws.
 - Only consecutive live frames of an unspent attack in the same direction can add an experimental contact. The original P1 priority still resolves simultaneous eligibility. Resolution is at the arriving tick. No change to `actions.replay`, saved projects or normal combat. A comparison computes both entire fights. Cache until a project or grid setting changes.
+
+### Particle Engine · particles
+
+Import the named namespace `particles` from `sdk/v1/index.mjs`. Try `const spray = particles.create({effect:'spray', seed:42})` then `spray.sample(124)`. Each call returns a **borrowed mutable view** of the same system. Treat it and its entries as read-only. Use `structuredClone` before sampling again if you need a snapshot.
+
+`create(options = {})` returns frozen `settings` and a `sample(frame)` function. `particles.defaults` gives the defaults below. Unknown enumerable string keys, arrays, null and non-object options raise TypeError. Invalid field values and ticks raise RangeError. Numeric inputs are integers.
+
+| Option | Default | Range and units |
+| --- | --- | --- |
+| effect | off | One entry from `particles.effects` as listed below |
+| seed | 42 | 0…4,294,967,295 |
+| limit | 128 | 0…512 live slots |
+| rate | 4 | 0…16 emission multiplier |
+| wind | 0 | −8…8 added horizontal velocity in quarter pixels per tick |
+
+`sample(frame)` accepts 0 through `particles.duration - 1` (4,095), in any order, at 60 ticks per second. Frame zero includes the first emission. Expired slots become available before each batch. Excess requests drop in index order starting at the first unavailable slot. Off requests nothing. Multiply these counts by rate, counting from tick zero.
+
+| Effect | Requests before multiplier |
+| --- | --- |
+| spray | 2 for the first 5 ticks of each 24, otherwise 1 |
+| sparks | 2 for the first 8 ticks of each 32, otherwise 0 |
+| rain, trail | 1 per tick |
+| dust | 3 every 9 ticks |
+| smoke | 1 every 3 ticks |
+| explosion | 24 every 56 ticks |
+
+The view includes `frame`, `live`, `requested`, `spawned`, `dropped` (this tick), `droppedTotal` (through this tick) and `items` in birth order. Identify an item by `born` tick and zero-based batch `index`. `age` and `life` are ticks, with age strictly below life. `x,y` are subpixel offsets from the emitter, right and down positive. `vx,vy` are instantaneous pixels per tick. `fade` is remaining life fraction in (0,1] and `variant` is a byte for styling. The host supplies anchors, wrapping and presentation. Explosion directions use JavaScript trigonometry, so allow floating-point tolerance across different engines.
