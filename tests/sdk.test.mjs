@@ -132,11 +132,13 @@ test('Turntable stored ZIP verifies directories, projected layers, CRC and PNG d
   padded.set(raw,7)
   const loaded=readTurntableZip(padded.subarray(7,-7))
   expect(loaded.metadata).toEqual(atlas)
+  expect(sdk.engine.open(padded.subarray(7,-7)).summary()).toEqual(sdk.engine.open(encode(atlas)).summary())
   expect(loaded.images.normal).toEqual(png)
   for(const i of [0,8,30,48,raw.length-24,raw.length-5]) {
     const altered=raw.slice()
     altered[i]^=1
     expect(()=>readTurntableZip(altered)).toThrow()
+    expect(()=>sdk.engine.open(altered)).toThrow()
   }
   const badSize=png.slice()
   badSize[19]++

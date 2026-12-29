@@ -162,8 +162,13 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     assert run("examples/inspect.mjs", "atlas.json")["frames"] == 16
     assert run("examples/inspect.mjs", "route.json")["ticks"] == 600
     assert "error" in run("examples/inspect.mjs", "NOTICE", success=False)
+    batch = run("examples/inspect.mjs", "--at", "750", "run.json", "field.json", "motion.json", "island.json")
+    assert [t["position"] for t in batch["tracks"]] == [15, 1, 10, 0]
+    assert batch["tracks"][1]["data"]["flow"]["tick"] == 1
+    assert "error" in run("examples/inspect.mjs", "--at", "-1", "run.json", success=False)
+    assert "error" in run("examples/inspect.mjs", "--at", "1", "motion.json", "broken.json", success=False)
     examples = re.findall(r"```js\n(.*?)```", kit.read("docs/SDK.md").decode(), re.S)
-    assert len(examples) == 11
+    assert len(examples) == 12
     for source in examples:
         subprocess.run(["bun", "-e", source], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
     print(f"Verified {len(names)} kit files, headless consumer and local inspector.")

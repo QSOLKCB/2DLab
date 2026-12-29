@@ -37,6 +37,12 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R017 · The SDK Evolution
+
+Open **Project inspector** in the [SDK examples](examples/sdk/). At pulse 700, compare Skyline Relay’s jump with the courier’s third cel. Select up to four local projects, move through their timelines together and save a JSON observation. A freshly extracted SDK kit includes the same inspector in its offline index.html.
+
+The [engine API](docs/SDK.md#project-inspector-and-engine-sessions) and Bun inspector share one clock. Try `bun examples/inspect.mjs --at 700 original.json branch.json` with two saved replays. See the [R017 engineering report](docs/r017/README.md) for captures, costs and compatibility checks.
+
 ## 2DL-R016 · The Sound Engine
 
 Open **Sound Engine** below any of the six games. Sound starts muted. In **Starwake**, hold Fire, pause, then move **Listener X** across the green source marker. Watch the left and right gains swap. Select **Enable sound** and **Replay cues** to hear the difference. Turn **Spatial** off for equal channels or select **Save WAV** to export the clip while muted.

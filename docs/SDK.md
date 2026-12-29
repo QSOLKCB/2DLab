@@ -15,6 +15,36 @@ Focus the canvas to step with the arrow keys or toggle playback with Space. Drop
 
 To integrate the SDK, copy the kit's **single bundled** [index.mjs](../sdk/v1/index.mjs) into your project, keep the Apache 2.0 [licence](../LICENSE) and [notices](../NOTICE) with it, and adjust import paths as needed. Assets retain their own licences. The source checkout uses the same import path but also needs its sibling modules, `src/` and `vendor/`. See **Building from source** below to make the copyable version.
 
+## Project inspector and engine sessions
+
+Open **Project inspector** below the four examples in the SDK page. The starter shows Skyline Relay’s first jump at pulse 700 alongside the courier sprite. Choose **Open JSON or ZIP** to replace the tracks together. Use the slider, arrow keys or ±1/60 s controls. In Scene replay, **Inspect current replay** takes a snapshot of the current branch alongside the starter courier. **Save sample** exports a diagnostic report. Project inputs remain unchanged.
+
+```js
+import {engine, replay, sprites} from './sdk/v1/index.mjs'
+const run = replay.serialize(replay.record('platformer', [{a:true}, {}]))
+const sprite = sprites.serialize(sprites.sample())
+const pair = engine.compose([run, sprite])
+const frame = pair.seek(50)
+console.log(frame.tracks[0].data.cues, frame.tracks[1].position)
+```
+
+`engine.open(input)` accepts any JSON text or byte input supported by readProject, plus Turntable ZIP bytes. Binary input beginning with PK goes to the existing ZIP reader. All existing size limits and validation errors apply. The session exposes kind, format, hz, last, position, seek(index), step() and summary(). Position starts at zero. Seek returns a detached {kind, format, hz, position, data} observation. Summary returns the single-file CLI fields without sdk and leaves the cursor unchanged. Static projects have hz and last equal to zero.
+
+| Kind | Native clock | Observation |
+| --- | --- | --- |
+| replay | 60 Hz, 0 through input count | Scene, simulation tick, result, stats and cues for the preceding input. Zero is the initial state. |
+| field | 4 Hz, 0–360 | Flow and individual observations. Each planner holds its terminal state. |
+| actions | 60 Hz, 0–180 | Empty events at zero, then the corresponding one-based combat row |
+| pattern | 60 Hz, 0–600 | Pilot coordinates, shot count and clearance in pixels. Null denotes no measured gap. |
+| effects | 60 Hz, 0–4095 | Frame, live emitter count, weather count, crate status and fragment count. Summary uses the saved frame. |
+| director | 60 Hz | Native pose through the prefix and one loop, ending at loop + period − 1 |
+| sprite and sprite-atlas | 1,000 Hz | Cel index, elapsed and remaining milliseconds through one pass, ending at durationMs − 1 |
+| terrain, world, directional-atlas | static | Map analysis or atlas metadata summary |
+
+`engine.compose(inputs)` accepts an array of one to four encoded projects. It validates the entire set before returning a session. Use hz, last, position, seek(pulse) and step(). The return value of seek or step is {hz, position, tracks} with observations in input order. The shared rate `engine.hz` is 3,000 pulses per second. A step advances one pulse. Each native position is floor(pulse × native rate / 3000), capped at that track’s last index. The overall last pulse is the largest final sample timestamp. Shorter tracks hold their final sample. No interpolation or implicit looping occurs.
+
+Both session types accept integer seeks from zero through last inclusive. A step at the end stays there. Invalid positions or track counts throw RangeError. Invalid files propagate the reader error. Sessions use no ambient clock, storage, network, DOM or audio device. Use the specialised modules for complete editable data, drawing or playback.
+
 ## Load a Turntable export
 
 This browser function takes a File selected by your user. Call it once per asset and reuse the decoded sheet. Frame selection and drawing are synchronous.
@@ -311,12 +341,13 @@ Use only the per-scene inputs listed above. All are optional. Fighter omits dy. 
 
 ## Tools and versioning
 
-Run the [Bun inspector](../examples/inspect.mjs) from the checkout or extracted kit. It prints one JSON record on stdout, or an error on stderr with exit status 1. The default input is Relay Courier. ZIP detection uses the .zip extension. A JSON null clearance represents a flight without any shots.
+Run the [Bun inspector](../examples/inspect.mjs) from the checkout or extracted kit. It prints one JSON record on stdout, or an error on stderr with exit status 1. The default input is Relay Courier. ZIP detection uses the PK byte signature. Use --at with a shared pulse and one to four files for the same report as Save sample. A JSON null clearance represents a flight without any shots.
 
 ```sh
 bun examples/inspect.mjs
 bun examples/inspect.mjs my-ship.zip
 bun examples/inspect.mjs flight.json
+bun examples/inspect.mjs --at 700 original.json branch.json courier.json
 ```
 
 ### Building from source

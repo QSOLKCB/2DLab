@@ -44,12 +44,34 @@
         <div id="branch" hidden>
           <p id="command"></p>
           <button id="mute">Mute sample</button><button id="save">Save replay</button>
+          <button id="inspectCurrent">Inspect current replay</button>
         </div>
         <button id="open"></button>
         <input type="file" id="file" hidden>
         <p id="status" role="status"></p>
       </section>
     </div>
+    <details id="projects" class="panel">
+      <summary>Project inspector <span>Compare up to four local files</span></summary>
+      <div class="projectBody">
+        <div class="projectTools">
+          <button id="openProjects">Open JSON or ZIP</button>
+          <input id="projectFiles" type="file" multiple accept=".json,.zip" hidden>
+          <button id="loadDemo">Reset example</button>
+          <button id="saveSample">Save sample</button>
+        </div>
+        <p role="status" id="projectStatus"></p>
+        <div class="projectTools">
+          <button id="pulseBack" aria-label="Back one sixtieth of a second">−1/60 s</button>
+          <button id="pulseNext" aria-label="Forward one sixtieth of a second">+1/60 s</button>
+          <label for="pulseIndex">Pulse <input id="pulseIndex" type="number" min="0" step="1"></label>
+          <output id="pulseTime" for="pulse"></output>
+        </div>
+        <input id="pulse" type="range" min="0" step="1" aria-label="Timeline in 3000 pulses per second">
+        <div id="tracks"></div>
+        <p>One second spans 3,000 pulses. Use arrow keys for a single pulse. Saved samples contain observations for the current instant.</p>
+      </div>
+    </details>
     <section class="panel snippet">
       <div><h2>Public API</h2><span id="fileName"></span></div>
       <pre><code id="sample"></code></pre>

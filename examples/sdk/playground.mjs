@@ -1,3 +1,4 @@
+import {inspector} from './inspector.mjs'
 import {
   VERSION,MAX_ZIP_BYTES,MAX_JSON_BYTES,readProject,scenes,replay,sprites,patterns,turntable
 } from '../../sdk/v1/index.mjs'
@@ -276,5 +277,6 @@ $('file').onchange=async e=>{
     if(id===revision) status('Could not open file. '+error.message,true)
   }
 }
+inspector(()=>({project:asset.project,time}),()=>play(false))
 show('facing')
 requestAnimationFrame(advance)

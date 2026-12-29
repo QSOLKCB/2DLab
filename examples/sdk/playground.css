@@ -95,3 +95,24 @@ details pre {white-space:pre-wrap}
 #branch button {background:#30303e;border-color:#515162;padding:4px}
 #branch button:disabled {opacity:.55;cursor:default}
 @media(max-width:680px) {nav {display:grid;grid-template-columns:1fr 1fr}}
+
+#inspectCurrent {grid-column:1/-1}
+#projects {margin:16px 0 0}
+#projects summary {cursor:pointer;font-size:16px;color:#f7f8fc;font-weight:650;padding:14px 18px}
+#projects summary span {font-size:13px;color:var(--muted);font-weight:400;margin-left:10px}
+.projectBody {padding:0 18px 6px}
+.projectTools {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.projectTools button {background:#30303e;border:1px solid #515162;padding:4px 12px}
+#openProjects {background:var(--lime);color:#14220f}
+.projectTools button:disabled {opacity:.5;cursor:default}
+#pulseTime {font:13px var(--mono);color:var(--lime)}
+#pulse {width:100%;margin:10px 0 14px}
+#tracks {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+#tracks article {min-width:0;border:1px solid #404053;border-radius:9px;overflow:hidden;padding-top:12px}
+#tracks h3 {margin:0 12px 6px;font-size:15px;color:#ececf4}
+#tracks span,#tracks output {font:13px var(--mono);margin:0 12px;color:var(--lime)}
+#tracks output {float:right;color:#88e0ff}
+#tracks pre {margin-top:10px;max-height:260px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.projectTools label {margin:0;gap:6px}
+#pulseIndex {width:92px;background:#12121c;border:1px solid #515162;border-radius:6px;padding:8px;font:14px var(--mono);cursor:text}
+#tracks strong {display:block;margin:10px 12px;color:#f4f4fc;font-weight:600}

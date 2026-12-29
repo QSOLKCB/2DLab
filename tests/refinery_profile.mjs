@@ -53,3 +53,13 @@ measure('read Skyline',()=>sdk.readProject(raw))
 measure('cached Skyline 447,14,247,0',()=>{
   for(const t of [447,14,247,0]) player.seek(t)
 })
+const inputs=[raw,sdk.sprites.serialize(sdk.sprites.sample()),JSON.stringify({
+  format:'qsol.2dlab.field.v2',raids:true,orders:[{tick:1,ids:[0,1,2,3,4],to:178,shape:'line'}]
+}),JSON.stringify({format:sdk.effects.format,frame:124,settings:{
+  ...sdk.effects.defaults,weather:'rain',ripples:true,smash:true}})]
+measure('four track open and pulse 700',()=>sdk.engine.compose(inputs).seek(700))
+const session=sdk.engine.compose(inputs)
+session.seek(session.last)
+measure('four cached seeks',()=>{
+  for(const t of [22350,700,12350,0]) session.seek(t)
+})
