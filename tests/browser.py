@@ -40,6 +40,15 @@ def click_cell(page, x, y):
                      bounds["y"] + (39+9*(x+y))*bounds["height"]/270)
 
 
+def offline_context(page, engine):
+    # WebKit's offline switch also rejects file:// navigation on Linux.
+    if engine == "webkit":
+        page.context.route("http://**/*", lambda route: route.abort())
+        page.context.route("https://**/*", lambda route: route.abort())
+    else:
+        page.context.set_offline(True)
+
+
 def download_bytes(page, selector):
     with page.expect_download() as download:
         page.click(selector)

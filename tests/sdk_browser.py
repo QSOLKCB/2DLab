@@ -1,7 +1,7 @@
 """Cross-check the source client with the bundled SDK, including file:// offline."""
 import os
 from browser import (QuietHandler, ThreadingHTTPServer, Thread, ROOT, partial,
-                     download_bytes, sync_playwright)
+                     download_bytes, offline_context, sync_playwright)
 
 
 def exports(page, url):
@@ -24,7 +24,17 @@ def exports(page, url):
 
 def check(page, files, mobile=False):
     def canvas():
-        return page.locator("#screen").evaluate("c=>c.toDataURL()")
+        if page.context.browser.browser_type.name == "chromium":
+            return page.locator("#screen").evaluate("c=>c.toDataURL()")
+        # Firefox can vary the PNG encoding between browser contexts.
+        # Compare every RGBA channel directly, including fully transparent pixels.
+        return page.locator("#screen").evaluate("""c=>{
+          const bytes=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+          let data=''
+          for(let i=0;i<bytes.length;i+=8192)
+            data+=String.fromCharCode(...bytes.subarray(i,i+8192))
+          return btoa(data)
+        }""")
 
     def stats():
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -145,7 +155,9 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{server.server_port}/2DLab/"
-        browser = pw.chromium.launch(executable_path=os.getenv("CHROME"))
+        engine = os.getenv("ENGINE", "chromium")
+        browser = pw[engine].launch(executable_path=os.getenv("CHROME") if engine == "chromium" else None)
+        print(engine, browser.version)
         lab = browser.new_page()
         files = exports(lab, base)
         lab.close()
@@ -160,7 +172,7 @@ if __name__ == "__main__":
             page.on("request", lambda r: external.append(r.url[:140])
                     if r.url.startswith("http") and (offline or not r.url.startswith(base)) else None)
             if offline:
-                page.context.set_offline(True)
+                offline_context(page, browser.browser_type.name)
                 page.goto((ROOT / "build/2DLab-SDK-Examples.html").as_uri())
                 assert download_bytes(page, "#reference") == (ROOT / "docs/SDK.md").read_bytes()
             else:
@@ -171,7 +183,7 @@ if __name__ == "__main__":
                 frames = check(page, files, mobile)
                 if expected is None:
                     expected = frames
-                assert expected == frames
+                assert expected == frames, [a == b for a, b in zip(expected, frames)]
                 assert not external
             finally:
                 assert not errors, errors
