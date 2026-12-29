@@ -224,7 +224,7 @@ export function step(s) {
   s.tick++
   s.blasts=s.blasts.filter(b=>s.tick-b.tick<3)
   if(s.tick%hz===1) {
-    if(s.auto) decide(s,0,s.enemy==='Rush'?'Industry':'Rush')
+    if(s.auto) decide(s,0,s.ally??(s.enemy==='Rush'?'Industry':'Rush'))
     decide(s,1,s.enemy)
   }
   production(s)
@@ -299,4 +299,24 @@ function decide(s,side,doctrine) {
 }
 function readyForUnit(own) {
   return own.some(e=>e.kind==='factory'&&e.online&&!e.queue.length)
+}
+
+// Branch from the exact live queues, movement cooldowns and ore balances.
+// No new player inputs in the manual branch. Enemy decisions continue in all.
+export function forecast(state,policy,seconds=30) {
+  if(!['Manual',...doctrines].includes(policy)||!Number.isInteger(seconds)||seconds<1||seconds>60)
+    throw new RangeError('Expected a commander and 1–60 seconds.')
+  const s=structuredClone(state),t=s.teams[0],initial=state.teams[0]
+  s.auto=policy!=='Manual'
+  s.ally=policy
+  const end=Math.min(limit,s.tick+seconds*hz)
+  let first=null
+  while(!s.result&&s.tick<end) {
+    step(s)
+    if(!first&&t.spent>initial.spent) first={tick:s.tick,cost:t.spent-initial.spent}
+  }
+  const health=side=>friendly(s,side).find(e=>e.kind==='hq')?.hp??0
+  return {policy,first,tick:s.tick,result:s.result,ore:t.ore,mined:t.mined-initial.mined,
+    spent:t.spent-initial.spent,used:t.used,cap:t.cap,load:t.load,power:t.power,
+    army:army(s,0).length,home:health(0),enemy:health(1)}
 }
