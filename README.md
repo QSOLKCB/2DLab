@@ -128,6 +128,8 @@ Choose **Starter**, then **Combo test**. The jab, cross and uppercut deal 32 dam
 
 Follow the Relay Courier across Ember Harbour. The same scrolling scene demonstrates parallax, indexed and RGBA bitmaps, animated tilemaps, vector curves and scanline effects. Pause, choose **Pin A**, add **CRT lines** under **Scanlines**, then drag the divider. Both sides use the same camera and animation frame. **Save PNG** captures the 512 × 288 result.
 
+In [Particles](docs/GRAPHICS.md#particles), pin the original frame at 124 and switch on **Water spray**. Lower the limit, rewind and compare the live and dropped counts. **Measure A/B** times both views and **Save JSON** downloads the samples. The same [seeded SDK engine](docs/SDK.md#particle-engine--particles) drives sparks, smoke, rain, dust, trails and explosions. [See captures and performance measurements](docs/r004/README.md).
+
 Edit a sprite or paint a shore in the other workshops. Return here and choose **Use workshop edits** to see both on the pier and across the water. No uploads or extra files are required.
 
 ## 2DL-003 · The Terrain Workshop
@@ -192,9 +194,10 @@ bun test
 uv run --no-project python tools/standalone.py
 # Optional browser pass with an installed Chrome or Chromium binary
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/particle_browser.py
 ```
 
-The Bun suite checks the six winning routes, movement and combat rules, 1,000 sprite edits, 1,000 terrain edits, the graphics calculations, 1,000 action replays through JSON, 1,000 lighting combinations, 1,000 pattern replays, 1,000 directional bakes, 1,000 Field Command route comparisons and 1,000 Base Command construction and refund cycles. Tactical Command checks every open sight line against an independent intersection test. Run `bun tests/base_soak.mjs` or `bun tests/tactical_soak.mjs` separately for 1,000 seeded matches in each game. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. It compares 1,000 pairs of rendered harbour frames and both halves of the lighting export pixel by pixel. It also records keyboard and touch dodge routes and checks the reopened flight against the original frame. It unpacks Turntable exports and compares each atlas cell with its preview. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
+The Bun suite checks 1,000 seeded particle queues, the six winning routes, movement and combat rules, 1,000 sprite edits, 1,000 terrain edits, the graphics calculations, 1,000 action replays through JSON, 1,000 lighting combinations, 1,000 pattern replays, 1,000 directional bakes, 1,000 Field Command route comparisons and 1,000 Base Command construction and refund cycles. Tactical Command checks every open sight line against an independent intersection test. Run `bun tests/base_soak.mjs` or `bun tests/tactical_soak.mjs` separately for 1,000 seeded matches in each game. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. It compares 1,000 pairs of rendered harbour frames and both halves of the lighting export pixel by pixel. It also records keyboard and touch dodge routes and checks the reopened flight against the original frame. It unpacks Turntable exports and compares each atlas cell with its preview. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
 
 Start in [the scene catalogue](src/labs.mjs). Each entry supplies a fresh state, one update, settings, controls and measurements. Keep the simulation independent of Canvas, add the renderer in [the browser entry point](src/app.mjs), then include a legal win and a failure or boundary case in [the tests](tests/labs.test.mjs).
 

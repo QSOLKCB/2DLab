@@ -10,7 +10,7 @@ Open [Ember Harbour](https://qsolkcb.github.io/2DLab/#graphics) in the lab or ch
 4. Play, step or reverse the sequence. Both sides advance together. **Compare** hides or restores the split. **Pin A** replaces the reference with the current controls.
 5. **Save PNG** exports the visible 512 × 288 pixels. The divider and A/B labels stay out of the file.
 
-The five experiment tabs apply to one scene. Switching tabs keeps all edits. **Reset** restores the active tab’s controls. The player starts at half speed, or paused if the browser requests reduced motion. Playback pauses when you leave the workshop or switch away from the window.
+The six experiment tabs apply to one scene. Switching tabs keeps all edits. **Reset** restores the active tab’s controls. The player starts at half speed, or paused if the browser requests reduced motion. Playback pauses when you leave the workshop or switch away from the window.
 
 | Control | Action |
 | --- | --- |
@@ -22,7 +22,7 @@ The five experiment tabs apply to one scene. Switching tabs keeps all edits. **R
 
 The clock uses 60 simulation ticks per second at 1×. The camera advances one world pixel per tick. The timeline repeats from the beginning after frame 4,095. Imported animation periods can differ from the timeline length.
 
-## Five experiments
+## Six experiments
 
 ### Parallax
 
@@ -47,6 +47,18 @@ The buoy uses a filled Bézier silhouette, curved lamp, stripe and base. Both re
 ### Scanlines
 
 Each reflected water row samples the upper harbour at a horizontal offset. Change displacement and wavelength, or turn off the reflection. The cyan trace shows the offsets magnified four times. The amber trace shows the source span of the pier surface. **Pier perspective** stretches a progressively narrower slice across each lower row. **CRT lines** darkens alternating rows of the final image.
+
+### Particles
+
+Pause at frame 124 and select **Particles**. Leave **Effect** off, press **Pin A**, then select **Water spray**. Move the divider across the buoy. B has 128 live particles at seed 42 and has dropped 156 requests since tick zero. Step back one tick and forward again to recover exactly that pattern.
+
+- **Seed** (0–9,999 in the workshop) changes the pattern. **Wind** adds a quarter pixel of horizontal travel per tick for each step. Negative wind blows left.
+- **Emission rate** multiplies an effect's batch size. **Particle limit** caps concurrent particles. At zero capacity every request drops. At zero rate there are no requests. Edits replay the entire sequence with the new values, while A keeps its settings until you pin again.
+- Sparks and smoke rise from the buoy. Dust and trails follow the courier. Rain covers the scene. Explosions repeat every 56 ticks. The [SDK guide](SDK.md#particle-engine--particles) lists emission schedules.
+- Select **Measure A/B** to pause and time the full pinned and edited scenes, even with the divider hidden. A starts at the original settings. Each side gets eight warm-ups and 60 timed renders, alternating which side runs first. The display reports CPU time for one render in milliseconds. The 16.67 ms interval at 60 Hz also has to cover other work. GPU presentation, the divider, scope and interface are outside this sample.
+- **Save JSON** exports both settings, source names, counts, environment and raw samples. Save before changing frames, settings or sources. The export is a measurement record and contains no sprite or terrain project data. **Save PNG** still captures the visible wipe.
+
+See the [R004 report](r004/README.md) for captures, measurements and verification commands.
 
 ## Use your own edits
 
