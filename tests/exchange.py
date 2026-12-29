@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -72,6 +73,8 @@ if __name__ == "__main__":
         for name in examples:
             exchange(foundry, workshop, name)
             if "--continuous" in sys.argv[2:]:
+                if "--paced" in sys.argv[2:]:
+                    time.sleep(1.1)
                 continue
             # Isolate projects and download lifetimes between round trips.
             foundry.close()
