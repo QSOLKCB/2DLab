@@ -55,6 +55,7 @@ Selectors return existing frame records. Treat metadata as read-only after valid
 | `qsol.vanillajs.sprite.v1` | sprite | Indexed sprite project with RGBA palette and timed cels |
 | `qsol.vanillajs.sprite-atlas.v1` | sprite-atlas | Grid, source rectangles, durations, masks and checked opaque bounds |
 | `qsol.2dlab.terrain.v1` | terrain | Terrain rows and markers, up to 100,000 bytes |
+| `qsol.2dlab.world.v1` | world | Layered Terrain v1 with optional generator recipe |
 | `le/1`, `plan/1` | terrain | Level-Edit level or plan compiled to native terrain, up to 100,000 bytes |
 | `qsol.2dlab.replay.v1` | replay | Scene ID, complete settings and 0–2,400 sampled inputs |
 | `qsol.2dlab.director.v1` | director | Validated two-link motion graph with 1–32 poses. Workshop imports require the four-pose rig and at most 16 KiB. |
@@ -113,6 +114,22 @@ Use a validated native map and zero-based integer tile coordinates, including th
 - `fill(map,x,y,tile)` replaces the four-connected region of the original tile with one terrain symbol. Cells protected from painting stop expansion. The result shares unchanged data with the input. A no-op returns the input. Invalid coordinates in either helper or an invalid fill symbol raise RangeError.
 - `navigation(map)` validates a 5–48 by 3–32 project and returns `{w,h,links,distance,count,steps}`. Index both typed arrays by `y*w+x`. Each Uint8 link mask matches `edges`. Each Int16 distance is the minimum number of cardinal moves from start across all relay states, or −1 if unreachable. Count is the number of distinct reached tiles and steps is the exit distance. Search stops at the exit on each branch and examines at most 6,144 states. A gate without its relay stays locked. Use `analyse(map).report.ok` to check objective validity and survey rules before export.
 - `compareReach(before,after)` takes two navigation results of equal dimensions. Different sizes raise RangeError. It returns `lost` and `gained` arrays of row-major cell indices in increasing order and boolean `cut` and `restored` for exit reachability changes.
+
+#### World Builder
+
+```js
+import {world,terrain} from './sdk/v1/index.mjs'
+const island=world.generate({seed:42,sea:48,forest:40})
+const grove=world.copy(island,'detail',3,3,2,3)
+const edited=world.stamp(island,'detail',7,5,world.rotate(grove))
+const map=world.flatten(edited)
+console.log(terrain.analyse(map).report.steps)
+```
+
+- `world.create(map)` wraps a valid Terrain v1 map in a fresh world. `world.validate(doc)` validates both layers and returns a checked copy. A world has exactly `{format:world.format,base,detail,recipe}`. Base is Terrain v1 and owns markers, rooms and survey rules. Detail is an equal-sized array of terrain strings with a transparent border. An ASCII space inherits the underlying cell. All other terrain symbols, including sea, replace it. Neither base nor merged cells may bury objectives. `world.flatten(doc)` returns the merged Terrain v1 project. Check its route separately before exporting.
+- `world.generate({seed,sea,forest},width=17,height=13)` returns a new two-layer island with a start, exit and cardinal route. All numbers are integers. Width is 5–48 cells and height 3–32. Seed is unsigned 32-bit. Sea is a smoothed height threshold from 0 to 100. Forest is a 0–100 percentage chance for pines on inland cells. The recipe is null for wrapped maps. For generated worlds it records the three inputs and survives edits. The rows are authoritative when reopening.
+- `world.copy(doc,key,x,y,w,h)` returns a rectangular string array from `'base'` or `'detail'`. Coordinates are zero-based from the top left. Positive integer dimensions and the entire rectangle must fit inside the border. `world.rotate(rows)` returns a 90° clockwise copy including rotated bridge axes and ramp directions. It accepts rectangular 1–46 by 1–46 stamps to allow rotation of the widest strip. `world.stamp(doc,key,x,y,rows)` returns a new world, replacing the whole region at that top-left cell. A space erases detail and is invalid on base. No markers are copied.
+- Inputs stay unchanged. Unexpected record fields or malformed records throw TypeError. Invalid ranges, symbols or rectangles throw RangeError. Terrain and Level-Edit validation errors propagate. `readProject` accepts JSON up to 256 KiB. Use `bun examples/inspect.mjs terrain.world.json` to check the merged route.
 
 ### actions and patterns
 
