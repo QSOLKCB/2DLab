@@ -28,6 +28,19 @@ def exports(page, url):
 
 def check_inspector(page, files, original, edited, mobile):
     click = page.tap if mobile else page.click
+    # Force the first change before the queued details toggle. The demo must
+    # never win over a pending import, even when the file read finishes later.
+    page.evaluate("""async raw=>{
+      const projects=document.querySelector('#projects'),input=document.querySelector('#projectFiles')
+      projects.open=true
+      const transfer=new DataTransfer()
+      transfer.items.add(new File([new Uint8Array(raw)],'first.json'))
+      input.files=transfer.files
+      const pending=input.onchange({target:input})
+      projects.ontoggle()
+      await pending
+    }""", list(original))
+    assert "first.json" in page.text_content("#tracks")
     click("#inspectCurrent")
     assert page.input_value("#pulse") == "0"
     click("#loadDemo")
