@@ -12,6 +12,14 @@ Five scouts, two harvesters and a cyan depot start on the western island. Delive
 4. Let the convoy finish. Choose **Finish individual run** if the other convoy still has time left. Try **4×** for the return journeys.
 5. Rewind to the opening and change the rally point. Parking scouts in the loading bay can force the trucks to take a long detour. Try the northern crossing and compare the delivery times.
 
+### Formation orders
+
+Choose **Line** or **Wedge** before ordering at least two scouts. **Run example** uses that choice too. A line spreads north and south. A wedge trails the point opposite the east or west advance. Gold outlines under **Routes** show the latest assigned slots. Scouts can break formation while moving. A single survivor follows the ordinary rally rules.
+
+**Convoy analysis** counts scouts on their own slots and shows the combined shortest walking distance at order time. Moving units can add delays. With raids on, try Line, wait for **First split** and jump to tick 13. Toggle planners to inspect the first friendly position difference. The first scout listed in ID order with a difference gets named if several units split together. Watch the loaded trucks and compare the [delivery results](r007/README.md).
+
+Both planners pay for one reverse search per slot to price the assignments. Flow reuses those distances for navigation. Individual computes routes separately. Rally area keeps its original shared goals and remains the default.
+
 ### Controls
 
 | Action | Mouse, touch or keyboard |
@@ -69,6 +77,8 @@ The included escort produced the following outcomes with raids enabled. These co
 Use integer ticks 1–360 in nondecreasing order. Orders on the same tick apply in array order. IDs 0–4 are scouts and 5–6 are harvesters. Each list is nonempty and has no duplicate IDs. A destination is a reachable ground cell, mine or base. The index is `y * 23 + x` from zero at the top left. The example targets column 17, row 7 in zero-based coordinates. Up to 512 orders and 64 KiB of UTF-8 JSON are accepted. The reader rejects extra fields. Invalid files leave the active orders intact.
 
 This is a Field Command replay format. Use its `parse` function for logs. It stores intent and the raid setting. It omits derived paths, hidden positions, selection, playback speed and view preferences. For exact replay across releases, keep the corresponding lab build with the log.
+
+Orders that specify a shape save as `qsol.2dlab.field.v2`. In v2 a scout group order may add `"shape":"line"` or `"shape":"wedge"` with at least two scout IDs. All other limits stay the same. V1 exports remain unchanged for ordinary rallies. Keep an R007 or later reader for shaped logs. Reopening starts the next order selector at Rally area and preserves recorded shapes.
 
 ## Integration and checks
 

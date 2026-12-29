@@ -49,11 +49,16 @@ History is local to the editing session. Transition masks use four neighbours. D
 
 The optional pass samples sprite coverage on a 128 × 72 grid. Fine details can fall between samples. The scenery does not block rays. Local glow approximates scattering and can cross the silhouette. Physical devices, other browser engines, GPU presentation, heap profiling and deployed Pages remain open.
 
-### Proposed sequence after The Pixel Lighting Engine
+### 2DL-R007 · The Intelligence Upgrade
+
+[Field Command](docs/FIELD.md#formation-orders) compares individual routing and flow fields with assigned lines and wedges. Jump to the first positional difference. [Base Command](docs/BASE.md#economy-forecast) forecasts both spending policies alongside manual orders. [Tactical Command](docs/TACTICAL.md#tactical-advice) ranks and explains previews. The [SDK](docs/SDK.md#intelligence) now assigns distinct goals on directed graphs.
+
+[R007 evidence](docs/r007/README.md) records two timeouts with individual routes. Assignment minimises static walking distance. Traffic, simultaneous arrival, global tactical search and adaptive replanning remain open. Shaped orders require a v2 reader. Physical touch, other engines, GPU presentation, heap profiling and deployed Pages remain unverified.
+
+### Proposed sequence after The Intelligence Upgrade
 
 | Mission | Proposed scope |
 | --- | --- |
-| 2DL-R007 — The Intelligence Upgrade | Pathfinding, flow fields, tactics, formations and resource management in existing strategy simulations. |
 | 2DL-R008 — The SDK Refinery | Reusable APIs, simulation separation, deterministic replay, portable project validation, documentation, examples and compatibility testing. |
 | 2DL-R009 — The Final Qualification | Complete correctness audit, adversarial testing, performance benchmarks, offline and cross-browser verification and release preparation. |
 

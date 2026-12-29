@@ -48,6 +48,12 @@ Each survivor starts its turn with two action points (AP). A move costs one AP, 
 
 Both commanders recompute their next order from the current position, shots and remaining AP. Vanguard values closing the distance and taking violet tiles. Warden gives more weight to cover, exposure and guarding approaches. Both prioritise knockouts, reject routes with lethal reaction damage and use the player’s movement and combat rules. They see the same watch zones you do.
 
+## Tactical advice
+
+Set **Tactical advice** to Vanguard or Warden for Aurora. This is independent of Ember’s commander. Preview any of the top three positive scores, inspect the route or target and confirm with Move, Fire or Overwatch. Previewing spends no AP. Undo works as for a manual order.
+
+Scores express a doctrine’s priorities. A move starts with the change in position value, adds a potential follow-up shot and deducts expected reaction damage weighted by the doctrine and 0.2 per step. Lethal routes are excluded. The advisor considers each unit’s best shot, useful moves and available overwatch. Ties follow the AI’s original iteration order. An empty list suggests ending the turn. No future enemy turns are searched.
+
 ## Implementation and checks
 
 The [simulation](../src/tactical.mjs) validates the maps with SDK terrain, builds the movement graph with [Field Command](../src/field-paths.mjs) and resolves shots with integer grid crossings. The [AI](../src/tactical-ai.mjs) shares the route and reaction calculations. The [stage](../src/tactical-stage.mjs) uses the SDK isometric projection, the [Base Command](../src/base-art.mjs) vehicle renderer and its SDK Turntable sprites. The [controller](../src/tactical-command.mjs) uses the SDK fixed clock to play back intermediate moves and reactions. Combat outcomes are independent of rendering speed.

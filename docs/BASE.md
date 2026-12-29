@@ -53,6 +53,12 @@ Harvesters spend three seconds extracting a load of 18 ore from a replenishing s
 
 Each branch needs a powered tech lab. You can complete both. A queued prerequisite only unlocks the next project once finished. Completed research stays with the team even if the lab falls.
 
+## Economy forecast
+
+**Compare 30 s** pauses the match. Each column simulates from the same ore, buildings, queues, units and enemy orders for up to 120 ticks. A match can finish sooner. Manual places no new orders. Industry and Rush each control Aurora against the selected Ember commander. “First ore @ tick” gives the ore spent at the first purchase tick and that absolute tick. Power and supply show demand over capacity. Army counts fighting units. HQ lists remaining health.
+
+Try comparing at tick zero against Industry. Manual leaves 404 ore, Industry 36 and Rush 69. Spending can buy production capacity or more troops. Check the other rows before choosing. **Run Industry** and **Run Rush** resume from the live position and stay in control beyond the forecast horizon. **Take command** pauses for manual orders. Changing orders or advancing invalidates the comparison.
+
 ## Inside the simulation
 
 The whole battlefield is visible to both commanders. Select an enemy building to inspect its current job. Compare the opponent’s ore, structures, forces and research with the event feed. For a fog-of-war experiment, open [Field Command](FIELD.md).
