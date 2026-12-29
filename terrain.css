@@ -139,3 +139,30 @@
 }
 #terrain #landPending button {padding:0 10px;font:600 13px system-ui,sans-serif}
 #terrain #discardLand {background:#30313c}
+
+/* World Builder */
+#openWorld {width:calc(100% - 32px);margin:0 16px 14px;background:#303041;color:var(--lime)}
+#worldBuilder {width:min(96%,1060px);max-height:95dvh;background:var(--panel);color:inherit;border:1px solid #48475b;border-radius:16px;padding:10px 18px}
+#worldBuilder::backdrop {background:#080811d9}
+.worldGrid {display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px}
+.worldGrid section {min-width:0}
+#worldView {display:block;width:100%;border-radius:8px;touch-action:none;cursor:crosshair}
+.worldRow,.worldRow label {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.worldRow {margin:10px 0}
+.worldPair {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.worldPair label {display:grid;gap:3px;min-width:0}
+#worldBuilder :is(button,select,input[type=number]) {font-size:13px;background:#2b2b39;border:1px solid #454558;border-radius:7px;padding:4px 9px;color:inherit;min-width:0;min-height:36px}
+.worldPair :is(input,select) {width:100%}
+#worldTile,#worldSeed {flex:1}
+#worldBuilder button.primary {background:var(--lime);color:#16200c}
+#worldBuilder button[aria-pressed=true],#worldBuilder button:hover {color:var(--lime);background:#303d31;border-color:#799858}
+#worldBuilder h3 {font-size:15px;margin:3px 0 8px;color:var(--lime)}
+#worldBuilder :is(label,p),#worldStatus,#worldDirty {font-size:13px;color:#c5c5d4}
+#worldDirty {color:#ffcb81}
+#worldReport {font:13px/1.65 var(--mono);color:#8fe9fc;min-height:3.3em;white-space:pre-line}
+#worldStatus {min-height:3em;overflow-wrap:anywhere}
+@media(max-width:760px) {
+  #worldBuilder {padding:8px 12px}
+  .worldGrid {grid-template-columns:1fr;gap:8px}
+  #worldReport {min-height:5em}
+}
