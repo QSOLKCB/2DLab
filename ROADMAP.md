@@ -1,8 +1,24 @@
 # 2D Lab roadmap
 
-## Second development programme · After the refinement phase
+## v2.0.0 — The Game Making Laboratory
 
-PR #23 completed the R009 automated qualification work. The [physical checks and release decisions](docs/r009/README.md) remain open. A possible v1.1.0 still needs separate approval. Keep the six original simulations, existing workshops and offline formats as the foundation.
+**[Released 29 December 2026](https://github.com/QSOLKCB/2DLab/releases/tag/v2.0.0)** · [Downloads and checksums](README.md#release-downloads) · [Tagged build](https://github.com/QSOLKCB/2DLab/actions/runs/52487007990) · [Remaining work](#remaining-work-and-verification)
+
+**2DL-R001 through R018 shipped in v2.0.0.** The six original scenes, seven creation tools and three Command games now share more of their inspection, replay and export tools with [SDK 1.0.0](docs/SDK.md). The SDK entry point remains `sdk/v1/index.mjs`. Sprite v1 and Terrain v1 still work with Sprite Foundry and Level-Edit. Keep the separate motion and world projects to edit poses and terrain layers later.
+
+The [release build](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/qualification.json) at [`c684563`](https://github.com/QSOLKCB/2DLab/commit/c68456334978c852c52258d2df84bbd3499beb19) passed all six requested checks. Its offline ZIP is 813,962 bytes. The [R018 study](docs/r018/README.md) records its own local build sizes, benchmarks and browser results. Use the [release checksums](https://github.com/QSOLKCB/2DLab/releases/download/v2.0.0/SHA256SUMS) to verify downloads.
+
+## Remaining work and verification
+
+| Area | What we know | Next check |
+| --- | --- | --- |
+| Sprite Foundry exchange | The rapid shared-tab run timed out on download 21. Isolated runs and a 1.1-second pause between examples worked. | Repeat [the exchange test](tests/exchange.py) with `--continuous` and again with `--continuous --paced`. Record browser download events around the seventh atlas. |
+| Input and native Safari | Headless tests cover keyboard events, pointer cancellation and emulated touch. | Interrupt a held key and a two-finger gesture on physical devices. Check that resuming introduces no stray input. Repeat the offline project handoff in Safari on Apple hardware. |
+| Rendering and memory | The pier fits in one WebGL 2 draw. The measured SwiftShader path with readback was slower than Canvas. | Compare presentation times on physical GPUs at the same frame. Track allocations and retained memory through repeated edits, seeks and imports. |
+| Audio | The extracted SDK reproduced six WAVs. | Check pan, cue timing and latency on speakers and headphones while pausing and resuming a scene. |
+| [GitHub Pages](https://qsolkcb.github.io/2DLab/) | On 29 December, headless Chromium 156 at 1366 px and 390 px with emulated touch produced identical exports for all five projects in the [smoke test](tests/qualification_browser.py). | Repeat the deployed check with `--pages` in Firefox and WebKit. Keep hosted and offline results separate. |
+
+## Second development programme · R010–R018
 
 | Mission | Scope | Status |
 | --- | --- | --- |
@@ -14,101 +30,100 @@ PR #23 completed the R009 automated qualification work. The [physical checks and
 | 2DL-R015 · The Artificial Intelligence Engine | Cooperative navigation, behaviour trees and tactical planning | [Implemented for scout schedules and two-order tactical previews](docs/r015/README.md) in Field Command, Tactical Command and the SDK |
 | 2DL-R016 · The Sound Engine | Spatial audio, procedural effects and deterministic sound events | [Implemented across all six simulations and the SDK](docs/r016/README.md) with stereo panning, cue replay and WAV export |
 | 2DL-R017 · The SDK Evolution | Unified reusable engine architecture and portable tooling | [Implemented for all existing SDK project readers](docs/r017/README.md) with shared timeline sessions, an offline inspector and Bun reports |
-| 2DL-R018 · The Second Qualification | Integration, compatibility, benchmarking and release preparation | [Automated qualification implemented](docs/r018/README.md) · physical checks and release approval open |
+| 2DL-R018 · The Second Qualification | Integration, compatibility, benchmarking and release preparation | [Automated qualification completed](docs/r018/README.md) · [device checks remain](#remaining-work-and-verification) |
 
-R010 keeps the physics layer off by default. Continuous collision guarantees, polygons, linked joints and exact solutions for simultaneous contacts remain outside this implementation. Physical touch, GPU and display timing checks remain open. Retain the unfinished priorities below.
+R010 keeps the physics layer off by default. Continuous collision guarantees, polygons, linked joints and exact solutions for simultaneous contacts remain outside this implementation.
 
-R011 exposes four editable poses in the workshop and up to 32 through the SDK. Conditional transitions, multi-chain skeletons, mesh deformation and baking motion into cels remain open. Physical touchscreen and native Safari checks are outstanding.
+R011 exposes four editable poses in the workshop and up to 32 through the SDK. Conditional transitions, multi-chain skeletons, mesh deformation and baking motion into cels remain open.
 
-R012 keeps editable layers in a separate world file. Terrain v1 and Level-Edit receive a merged map. Arbitrary layer stacks, larger maps, physical touch and native Safari qualification remain open.
+R012 keeps editable layers in a separate world file. Terrain v1 and Level-Edit receive a merged map. Arbitrary layer stacks and larger maps remain open.
 
-R013 can submit all 384 pier tiles in one WebGL 2 draw. The rest of the scene stays on Canvas. Physical GPU timings, display latency, native Safari, physical touch and deployed Pages checks remain open. The measured SwiftShader path was slower than Canvas with readback.
+R013 can submit all 384 pier tiles in one WebGL 2 draw. The rest of the scene stays on Canvas.
 
-R014 simulates a one-dimensional water surface. Weather and crate fragments land on a fixed plane. Volume flow, buoyancy, arbitrary fracture, physical touch, GPU timing, native Safari and deployed Pages verification remain open.
+R014 simulates a one-dimensional water surface. Weather and crate fragments land on a fixed plane. Volume flow, buoyancy and arbitrary fracture remain open.
 
-R015 adds scout-only cooperative previews and a synchronous behaviour tree. Live movement and opponent policies stay unchanged. Exhaustive fallback covers two agents on up to 64 cells. Larger formations can miss valid schedules. Dynamic traffic, full-turn search, physical touch, native Safari and deployed Pages checks remain open.
+R015 adds scout-only cooperative previews and a synchronous behaviour tree. Live movement and opponent policies stay unchanged. Exhaustive fallback covers two agents on up to 64 cells. Larger formations can miss valid schedules. Dynamic traffic and full-turn search remain open.
 
-R016 keeps live sound optional. Spatial effects use screen coordinates and a horizontal listener control. Export uses the 60 Hz event timeline. Device output timing, physical speaker and headphone checks, native Safari, physical touch and deployed Pages verification remain open. The current scope excludes room acoustics, occlusion and surround output.
+R016 keeps live sound optional. Spatial effects use screen coordinates and a horizontal listener control. Export uses the 60 Hz event timeline. The current scope excludes room acoustics, occlusion and surround output.
 
 R017 aligns up to four local projects without changing native simulation rates or project formats. Reports are read-only observations. Shared editing, automatic retiming and playback of combined projects remain outside scope. See R018 for browser coverage.
 
 ### 2DL-R018 · The Second Qualification
 
-The [qualification runner](tools/qualify.py) compares the extracted SDK with source, checks both layers of the offline ZIP and records the requested checks separately from the package. The [report](docs/r018/README.md) covers the first-import fix, six scenes, workshop handoffs, reproducibility and comparisons with R009. Deployed main passed smoke checks through R017. Repeat the Pages checks after this change deploys.
+The [qualification runner](tools/qualify.py) compares the extracted SDK with source, checks both layers of the offline ZIP and records the requested checks separately from the package. The [report](docs/r018/README.md) covers the first-import fix, six scenes, workshop handoffs, reproducibility and comparisons with R009.
 
-The rapid shared-tab Sprite Foundry exchange still timed out on download 21. Isolated and paced runs passed. Native Safari, physical multitouch and keyboard interruptions, GPU presentation, allocation profiling, speaker and headphone timing and a separate release decision remain open. No version change or publication is part of R018.
+The [R018 package](https://github.com/QSOLKCB/2DLab/actions/runs/52486446713) and the tagged build produced identical offline ZIPs. The four-project handoff passed in headless Chromium, Firefox and WebKit during R018. A separate check of the published ZIP matched the extracted CLI at pulse 6,200 on desktop and emulated touch in Chromium. The tagged CI job itself ran no browsers.
 
-## The refinement phase · After v1.0.0
+## The refinement phase · R001–R009
 
-The first upgrade should let a player answer **“Why did that jump miss?”** from a single paused frame. Start with Skyline Relay. Reuse the same way of inspecting a tick in Neon Dojo and the workshops. The items in this section are proposals for the existing [scenes and tools](README.md).
+**Why did that jump miss?** The first nine missions made a single tick easier to inspect. [Skyline Relay](https://qsolkcb.github.io/2DLab/#platformer) shows how one tick changes a jump. Neon Dojo applies the same question to a punch that crosses a defender between frames.
 
-### First · Trace a jump from input to landing
+### Trace a jump from input to landing
 
 - [x] Extend the [jump-window tests](tests/labs.test.mjs) into two short replayable runs. Press jump one tick before, on and after the last allowed late jump. Repeat around the earliest buffered press before landing. Include a zero-length window.
 - [x] Show the input edge, remaining grace and buffer ticks, feet position, vertical speed, contacted platform and reason the jump was accepted or discarded. Let the player step between the compared ticks.
 - [x] Use the same inputs with a short and a long animation hold. The landing tick and collision body should agree even when different cels are visible. Test brushing a roof corner and landing at high downward speed.
 - [x] Replay from the start, step manually and reload offline. Save the smallest failing input if the first contact or jump decision differs. Check keyboard release on blur and touch cancellation while paused.
 
-A useful first review shows the last successful jump and first failed jump side by side, with the deciding value highlighted. Keep any change to movement tuning in a separate comparison.
+Choose **Inspect jump** to compare the last successful press and the first failed press side by side.
 
 ### 2DL-R001 · Frame Perfect
 
 Implemented for Skyline Relay and Sprite Workshop. [Engineering evidence and captures](docs/r001/README.md) cover the original movement rules, short comparisons, recent input recording, manual and offline replay, contact diagnostics and animation timing. The four checks above describe the tested scope. The first Starveil baseline run exposed a same-tick repaint race in browser verification. The pixel assertion remains in place.
 
-Outstanding qualification includes physical keyboard and multitouch interruptions, Safari and Firefox, real GPU presentation times, heap allocation profiling and a deployed Pages smoke test. The browser checks use loopback under the Pages prefix and emulated devices. Only the latest two 120-tick blocks are kept. Exported reports are diagnostic JSON with no in-app importer. Live history uses current artwork and visual options. Sweeps do not change collision resolution. General-purpose replay remains open.
+Only the latest two 120-tick blocks are kept. Exported reports are diagnostic JSON with no in-app importer. Live history uses current artwork and visual options. Sweeps do not change collision resolution. General-purpose replay remains open.
 
 ### 2DL-R002 · The Animation Foundry
 
 [Sprite Workshop](docs/WORKSHOP.md#animation-foundry) now combines neighbouring poses, the loop foot line and per-cel hold times on one timeline. Edit alignment, inspect a hold's first and last 60 Hz ticks, configure atlas packing and try optional idle, rise and fall poses in Skyline. The [SDK](docs/SDK.md#animation-foundry--spritessequence) exposes the same spans and anchor. [Verification and captures](docs/r002/README.md) cover the held stride and airborne pose, first-loop tick boundaries, Sprite v1 interchange and offline playback.
 
-Pose choices are tab-local and follow slot numbers. Animated transition blending, persisted state graphs and manual pivot fields remain outside Sprite v1. Physical devices, other browser engines, deployed Pages and GPU timing still need qualification. The remaining proposals below are future work.
+Pose choices are tab-local and follow slot numbers. Animated transition blending, persisted state graphs and manual pivot fields remain outside Sprite v1.
 
 ### 2DL-R003 · The Collision Laboratory
 
 [Neon Dojo](docs/ACTIONS.md#inspect-collisions) now compares the existing end-box rule with experimental continuous detection over adjacent live frames. Scrub the path and inspect first differences, damage, cancel decisions, throws, grid candidates, layer filters and art coverage. The [portable SDK](docs/SDK.md#collision-laboratory--collision-and-actions) exposes moving rectangles, spatial partitioning, pair filtering and binary masks. [Measurements, captures and reproduction](docs/r003/README.md) include the independent merged-source replay comparison.
 
-The editor and games retain their original collision rules. Swept contact resolution at fractional times, rotated shapes and swept pixel masks remain outside this experiment. Physical devices, other browser engines, GPU presentation and deployed Pages still need qualification.
+The editor and games retain their original collision rules. Swept contact resolution at fractional times, rotated shapes and swept pixel masks remain outside this experiment.
 
 ### 2DL-R004 · The Particle Engine
 
 [Ember Harbour](docs/GRAPHICS.md#particles) now offers seeded spray, sparks, smoke, rain, dust, trails and explosions. Pin one view, edit the other, rewind, inspect pool occupancy and dropped requests, then measure both at one tick. The [SDK](docs/SDK.md#particle-engine--particles) provides bounded, seekable emitters. [Evidence and captures](docs/r004/README.md) include the disabled renderer comparison against the merged R003 source.
 
-R004 supported one effect per side. R014 adds a second emitter and separate weather. Its CPU measurements exclude presentation and continuous playback costs. Physical touch and GPU measurements, heap profiling, Firefox, Safari and the deployed Pages URL still need qualification. JSON exports record measurements only. Gameplay and project formats are unchanged.
+R004 supported one effect per side. R014 adds a second emitter and separate weather. Its CPU measurements exclude presentation and continuous playback costs. JSON exports record measurements only. Gameplay and project formats are unchanged.
 
 ### 2DL-R005 · The Terrain Architect
 
 [Terrain Workshop](docs/TERRAIN.md#terrain-architect) can hold a stroke for review, highlight lost and gained cells, identify the edit that first closed the current route and revisit history in either projection. Region fill and automatic beach and cliff transitions use the existing tile symbols. The [SDK](docs/SDK.md#terrain-architect) exposes edge masks, fill, move costs and reach comparisons. [Evidence and captures](docs/r005/README.md) cover Beacon Narrows, seeded edits and the Level-Edit CLI round trip.
 
-History is local to the editing session. Transition masks use four neighbours. Distance labels can overlap at small scales. Zoom in or inspect one tile. Physical devices, other browser engines, GPU presentation and deployed Pages remain unverified.
+History is local to the editing session. Transition masks use four neighbours. Distance labels can overlap at small scales. Zoom in or inspect one tile.
 
 ### 2DL-R006 · The Pixel Lighting Engine
 
 [Prism Hollow](docs/LIGHTING.md#pixel-lighting-engine) now offers a movable or sweeping lamp, coloured crystal light, normal-based gloss, sprite emission, glow propagation and silhouette shadows. Compare and time both views at a single tick. Inspect or export the field, blockers and glow distance. The [portable SDK](docs/SDK.md#pixel-lighting-engine) exposes the calculations. [R006 evidence](docs/r006/README.md) includes ray checks and disabled-frame comparisons with the merged source.
 
-The optional pass samples sprite coverage on a 128 × 72 grid. Fine details can fall between samples. The scenery does not block rays. Local glow approximates scattering and can cross the silhouette. Physical devices, other browser engines, GPU presentation, heap profiling and deployed Pages remain open.
+The optional pass samples sprite coverage on a 128 × 72 grid. Fine details can fall between samples. The scenery does not block rays. Local glow approximates scattering and can cross the silhouette.
 
 ### 2DL-R007 · The Intelligence Upgrade
 
 [Field Command](docs/FIELD.md#formation-orders) compares individual routing and flow fields with assigned lines and wedges. Jump to the first positional difference. [Base Command](docs/BASE.md#economy-forecast) forecasts both spending policies alongside manual orders. [Tactical Command](docs/TACTICAL.md#tactical-advice) ranks and explains previews. The [SDK](docs/SDK.md#intelligence) now assigns distinct goals on directed graphs.
 
-[R007 evidence](docs/r007/README.md) records two timeouts with individual routes. Assignment minimises static walking distance. Traffic, simultaneous arrival, global tactical search and adaptive replanning remain open. Shaped orders require a v2 reader. Physical touch, other engines, GPU presentation, heap profiling and deployed Pages remain unverified.
+[R007 evidence](docs/r007/README.md) records two timeouts with individual routes. Assignment minimises static walking distance. Traffic, simultaneous arrival, global tactical search and adaptive replanning remain open. Shaped orders require a v2 reader.
 
 ### 2DL-R008 · The SDK Refinery
 
 [SDK v1](docs/SDK.md#scene-replay) now records and validates inputs for all six scenes. Rewind a private simulation, branch at a sample and save the new inputs. [Scene replay](examples/sdk/) demonstrates the same public API in the checkout and extracted kit. The file reader and headless inspector also accept both [Field Command formats](docs/SDK.md#field-command-logs). [R008 evidence](docs/r008/README.md) covers seeded playback, merged-source equivalence, export compatibility and package cost.
 
-Replay v1 uses fixed settings for up to 2,400 samples. Mid-run setting changes, cross-revision migrations, physical touch, GPU and heap measurements, other browser engines and deployed Pages remain open. The current source retains the SDK v1 version constant. Use the matching build for playback.
+Replay v1 uses fixed settings for up to 2,400 samples. Mid-run setting changes and cross-revision migrations remain open. Use the matching build for playback.
 
 ### 2DL-R009 · The Final Qualification
 
 The [qualification report](docs/r009/README.md) records the automated checks for R001–R008, timing and heap observations, and an [offline candidate builder](tools/candidate.py). A control that loses pointer capture now discards its unsampled press. All six recordings matched through six simulated display rates. Chromium, Firefox and WebKit exercised the project path, the extracted candidate and SDK examples. The deployed Chromium run covered merged main before R009.
 
-These results update the browser gaps in the earlier mission notes only for the tested paths. Physical multitouch and keyboard interruption, Safari on Apple hardware, GPU presentation, allocation profiling, long-running memory behaviour and post-merge Pages verification remain open. The Sprite Foundry exchange passed in isolated sessions. A repeated download timeout in the shared-session test remains under investigation. Release approval, versioning and publication are separate decisions.
+The [second qualification](docs/r018/README.md) extended these checks to the new workshops and reproduced the shared-session download timeout. See [remaining work](#remaining-work-and-verification) for the current test gaps.
 
+### Workshop regression checks
 
-### Next · Improve the tools that feed the scenes
-
-| Where | Proposed edit | How to check it |
+| Where | Feature | How to check it |
 | --- | --- | --- |
 | R002 delivered · [Sprite Workshop](docs/WORKSHOP.md) and [SDK animation](examples/sdk/animation.mjs) | Overlay neighbouring poses, the shared foot line and the cel duration on the same timeline. | Edit a held stride and an airborne pose. Compare the first and last tick of each cel in the editor, Skyline and the extracted SDK. Keep Sprite v1's existing pivot convention and byte-preserving exchange. |
 | R003 delivered · [Neon Dojo](docs/ACTIONS.md) | Draw the swept path of a fast hitbox between two ticks as a diagnostic. | Compare edge contact, a one-pixel gap, a side switch and a throw. Pin the current rules before experimenting with swept hits. Explain any changed damage or cancel tick. |
