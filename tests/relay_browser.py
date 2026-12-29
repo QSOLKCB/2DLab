@@ -71,6 +71,19 @@ def inspect(browser, url, touch):
         button = page.locator("#touch button").last
         button.scroll_into_view_if_needed()
         rect = button.bounding_box()
+        # A surface can lose capture before pointerup without a pointercancel.
+        # Move outside before release so no normal tap can queue a jump.
+        button.evaluate("""el=>el.addEventListener('pointerdown',
+            e=>el.dataset.pointer=e.pointerId,{once:true})""")
+        x, y = rect["x"]+10, rect["y"]+10
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x+2, y)
+        button.evaluate("el=>el.releasePointerCapture(Number(el.dataset.pointer))")
+        page.mouse.move(1, 1)
+        page.mouse.up()
+        click("#step")
+        assert page.locator("#stats dd").nth(1).text_content() == "0 f"
         session = page.context.new_cdp_session(page)
         session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [
             {"x": rect["x"]+10, "y": rect["y"]+10}]})
