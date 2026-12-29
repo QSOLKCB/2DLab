@@ -144,6 +144,12 @@ console.log(patterns.compile(p).stats.first) // 285
 - The result contains fresh RGBA8 `pixels` at sprite size, plus opaque RGBA8 `field` at `width` 128 by `height` 72. Each field cell samples the centre of a 4 × 4 scene square. The row-major Uint8Arrays `mask` and `distance` hold binary coverage (alpha ≥128) and Manhattan distance in cells to the nearest active glow source (255 if none). Integer `emitters`, `rays` and `blocked` count glow source cells, direct lighting queries and rejected queries. Power zero skips the corresponding queries.
 - `visible(mask,x,y,u,v)` tests between two field cell centres. A nonzero cell blocks any positive-length crossing, including occupied endpoints. A corner touch alone passes. Use a Uint8Array of 9,216 entries and integer coordinates inside the field. Invalid dimensions or types raise TypeError and invalid coordinates raise RangeError.
 
+### Intelligence
+
+`intelligence.assignSlots(edges, starts, goals)` assigns one distinct destination per agent on a directed, unit-cost graph. Pass an array of 1–1536 adjacency arrays with at most eight outgoing indices each. Both other arrays contain 1–8 distinct cell indices each, with equal lengths. Cells are zero-based integers. The two lists may overlap. Invalid input throws `RangeError`.
+
+The result is `null` if a complete assignment is impossible. Otherwise `slots[i]` indexes the goal for agent i, `cost` counts total steps and ties favour the lexicographically first slot vector. For example, `assignSlots([[1],[]],[0,1],[1,0])` returns slots [1,0] at cost zero. Each `distances[j]` is a fresh Int16Array of steps to goal j from each cell (−1 unreachable). Follow a decreasing value along outgoing edges. `stats` counts reverse searches and total visited cells across them. Inputs stay unchanged. Occupancy, reservations and moving obstacles are the caller’s responsibility.
+
 ## Drive a simulation
 
 ```js

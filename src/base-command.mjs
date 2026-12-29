@@ -1,6 +1,6 @@
 import {FixedClock} from '../sdk/v1/index.mjs'
 import {icon} from './icons.mjs'
-import {create,step,buy,cancel,order} from './base-sim.mjs'
+import {create,step,buy,cancel,order,forecast} from './base-sim.mjs'
 import {hz,limit,buildings,catalog,type,cell,homes,at,army,friendly,isBuilding,reason} from './base-rules.mjs'
 import {battlefield} from './base-stage.mjs'
 import {point,pick} from './base-art.mjs'
@@ -48,6 +48,8 @@ export function baseCommand() {
     dirty=true
     selection()
     sidebar.update(s,ui.build)
+    $('Forecast').disabled=!!s.result
+    $('Projection').hidden=true
     $('Clock').textContent=timer(limit-s.tick)
     $('State').textContent=s.result||((clock.paused?'Paused':'Live')+' · '+s.tick)
     $('Play').disabled=$('Step').disabled=$('Auto').disabled=!!s.result
@@ -59,13 +61,14 @@ export function baseCommand() {
     }
   }
   function clear() {start=ui.build=ui.drag=null;ui.ids=[];dirty=true}
-  function auto(on) {
+  function auto(on,policy) {
+    s.ally=policy
     clear()
     s.auto=on
     $('Auto').textContent=on?'Take command':'Watch AI duel'
     icon($('Auto'),on?'flag':'play')
     play(on)
-    say(on?'Aurora is running '+(s.enemy==='Industry'?'Rush':'Industry')+'. Take command to pause and give orders.':
+    say(on?'Aurora is running '+(policy??(s.enemy==='Industry'?'Rush':'Industry'))+'. Take command to pause and give orders.':
       'You have command. Give orders and press play to resume.')
     refresh()
   }
@@ -147,6 +150,33 @@ export function baseCommand() {
   $('Home').onclick=()=>{$('Army').click();issue(cell(5,6))}
   $('Attack').onclick=()=>{$('Army').click();issue(homes[1])}
   $('Sell').onclick=()=>remove(ui.ids[0])
+  $('Forecast').onclick=()=>{
+    play(false)
+    refresh()
+    const plans=['Manual','Industry','Rush'].map(policy=>forecast(s,policy))
+    const rows=$('ForecastRows')
+    rows.replaceChildren()
+    const line=(label,get)=>{
+      const row=rows.insertRow(),head=document.createElement('th')
+      head.scope='row'
+      head.textContent=label
+      row.append(head)
+      for(const plan of plans) row.insertCell().textContent=get(plan)
+    }
+    line('Mined',p=>'+'+p.mined)
+    line('Spent',p=>p.spent)
+    line('Ore left',p=>p.ore)
+    line('First ore @ tick',p=>p.first?p.first.cost+' @ '+p.first.tick:'—')
+    line('Army',p=>p.army)
+    line('Power',p=>p.load+' / '+p.power)
+    line('Supply',p=>p.used+' / '+p.cap)
+    line('HQ · us / foe',p=>p.home+' / '+p.enemy)
+    line('Elapsed',p=>(p.tick-s.tick)/hz+' s')
+    if(plans.some(p=>p.result)) line('Outcome',p=>p.result||'Live')
+    $('ForecastNote').textContent='From tick '+s.tick+' · '+s.teams[0].ore+' ore · Manual keeps existing orders. Ember runs '+s.enemy+'.'
+    $('Projection').hidden=false
+  }
+  for(const policy of ['Industry','Rush']) $(policy).onclick=()=>auto(true,policy)
   $('Auto').onclick=()=>auto(!s.auto)
   $('Enemy').onchange=$('Again').onclick=$('New').onclick=reset
   $('Play').onclick=()=>{play(clock.paused);refresh()}

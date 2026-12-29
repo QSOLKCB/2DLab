@@ -37,6 +37,12 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R007 · The Intelligence Upgrade
+
+Try **Line** in [Field Command](docs/FIELD.md#formation-orders), run the example and jump to the first time the planners disagree. Compare [30 seconds of spending](docs/BASE.md#economy-forecast) before handing Aurora to a commander. In [Tactical Command](docs/TACTICAL.md#tactical-advice), preview a ranked order and inspect its score before spending AP.
+
+The [SDK assignment solver](docs/SDK.md#intelligence) and [R007 report](docs/r007/README.md) explain why fewer planned steps can still mean a slower convoy.
+
 ## 2DL-011 · Tactical Command
 
 [Play Tactical Command](https://qsolkcb.github.io/2DLab/#tactical) · [Orders, cover and overwatch](docs/TACTICAL.md)
@@ -201,6 +207,7 @@ CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python te
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/particle_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/architect_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/radiance_browser.py
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/intelligence_browser.py
 ```
 
 The Bun suite checks 1,000 seeded particle queues, the six winning routes, movement and combat rules, 1,000 sprite edits, 1,000 terrain edits, the graphics calculations, 1,000 action replays through JSON, 1,000 lighting combinations, 1,000 pattern replays, 1,000 directional bakes, 1,000 Field Command route comparisons and 1,000 Base Command construction and refund cycles. Tactical Command checks every open sight line against an independent intersection test. Run `bun tests/base_soak.mjs` or `bun tests/tactical_soak.mjs` separately for 1,000 seeded matches in each game. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. It compares 1,000 pairs of rendered harbour frames and both halves of the lighting export pixel by pixel. It also records keyboard and touch dodge routes and checks the reopened flight against the original frame. It unpacks Turntable exports and compares each atlas cell with its preview. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.

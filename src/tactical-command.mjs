@@ -2,7 +2,7 @@ import {FixedClock} from '../sdk/v1/index.mjs'
 import {icon} from './icons.mjs'
 import {create,copy,act,arenas,teams,rounds,goal,spec,at,canFire,paths,sight,watchers,living,
   reactions,col,row,cell,onZone,zone} from './tactical.mjs'
-import {decide} from './tactical-ai.mjs'
+import {decide,recommendations} from './tactical-ai.mjs'
 import {pick,point,offset} from './tactical-art.mjs'
 import {stage} from './tactical-stage.mjs'
 
@@ -119,6 +119,40 @@ export function tacticalCommand() {
     $('Watch').disabled=!available()||!canFire(u)
     painted=0
   }
+  function advice() {
+    const policy=$('Advisor').value
+    $('Suggestions').hidden=!policy||!available()
+    if($('Suggestions').hidden) return
+    const list=$('Choices')
+    list.replaceChildren()
+    const ranked=recommendations(s,policy)
+    $('Reasons').textContent=ranked.length?ranked.length+' positive scores · Higher is preferred.':'No positive score. Consider ending the turn.'
+    for(const [rank,{action,score,factors:f}] of ranked.slice(0,3).entries()) {
+      const {id,kind,to}=action
+      const btn=document.createElement('button')
+      const label=kind==='watch'?'Watch':(kind==='move'?'Move ':'Fire ')+coord(to)
+      btn.textContent=spec(s.units[id]).name+' · '+label+' · '+score.toFixed(2)
+      btn.setAttribute('aria-pressed','false')
+      btn.onclick=()=>{
+        if(!available()) return
+        ui.id=id
+        pin=to??-1
+        hover=-1
+        refresh()
+        const current=list.children[rank]
+        if(current) {
+          current.setAttribute('aria-pressed','true')
+          current.focus({preventScroll:true})
+        }
+        $('Reasons').textContent=kind==='move'?
+          'Position '+f.gainFromPosition.toFixed(2)+' · Shot bonus +'+f.bonus+' · Overwatch −'+f.penalty+' ('+f.risk+' HP) · Travel −'+(f.steps*.2).toFixed(1):
+          kind==='fire'?f.damage+' damage · '+f.hp+' target HP'+(f.damage>=f.hp?' · Knockout':'')+(f.control?' · On uplink':''):
+          f.guard?'Last AP near the uplink. Reserve a shot.':'Reserve a reaction shot with all remaining AP.'
+      }
+      list.append(btn)
+    }
+  }
+  $('Advisor').onchange=advice
   function refresh() {
     const pose=current(),u=pose.units[ui.id],d=spec(u)
     ui.paths=available()?paths(s,u):new Map()
@@ -157,6 +191,7 @@ export function tacticalCommand() {
       $('Feed').append(line)
     }
     describe()
+    advice()
   }
   function reset() {
     s=create(Number($('Board').value))
@@ -213,7 +248,7 @@ export function tacticalCommand() {
     if(pin>=0&&pin===i&&ui.preview?.action) return issue(ui.preview.action)
     pin=pin===i?-1:i
     hover=i
-    describe()
+    refresh()
   }
   function cursor(e) {
     const r=canvas.getBoundingClientRect()
@@ -231,7 +266,7 @@ export function tacticalCommand() {
     if(i!==hover) {hover=i;describe()}
   }
   canvas.onpointerleave=()=>{if(pin<0&&available()){hover=-1;describe()}}
-  canvas.oncontextmenu=e=>{e.preventDefault();pin=hover=-1;describe()}
+  canvas.oncontextmenu=e=>{e.preventDefault();pin=hover=-1;refresh()}
   $('Next').onclick=next
   $('Run').onclick=()=>issue(ui.preview?.action)
   $('Watch').onclick=()=>issue({kind:'watch',id:ui.id})
@@ -255,12 +290,12 @@ export function tacticalCommand() {
     if(e.repeat&&!dir) return
     if(cmd) $(cmd).click()
     else if(/^Digit[123]$/.test(e.code)) select(Number(e.code.at(-1))-1)
-    else if(e.code==='Escape') {pin=hover=-1;describe()}
+    else if(e.code==='Escape') {pin=hover=-1;refresh()}
     else if(dir) {
       canvas.focus({preventScroll:true})
       const i=pin>=0?pin:hover>=0?hover:s.units[ui.id].at
       const x=col(i)+dir[0],y=row(i)+dir[1]
-      if(x>=1&&x<=11&&y>=1&&y<=11) {pin=-1;hover=cell(x,y);describe()}
+      if(x>=1&&x<=11&&y>=1&&y<=11) {pin=-1;hover=cell(x,y);refresh()}
     } else if(e.code==='Enter'&&e.target===canvas) tap(pin>=0?pin:hover)
     else return
     e.preventDefault()

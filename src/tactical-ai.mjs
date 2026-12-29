@@ -17,12 +17,13 @@ function target(board,shooter,enemies) {
   return {value,to}
 }
 
-export function decide(s,doctrine='Vanguard') {
+function evaluate(s,doctrine,list) {
   if(s.result) return null
   const enemies=living(s,1-s.side),armed=watchers(s,s.side)
   const defend=doctrine==='Warden'
   let best=0,choice={kind:'end'}
-  function consider(score,kind,id,to) {
+  function consider(score,kind,id,to,factors) {
+    if(list&&score>0) list.push({score,action:{kind,id,to},factors})
     if(score>best) {best=score;choice={kind,id,to}}
   }
   for(const u of living(s,s.side)) {
@@ -31,8 +32,8 @@ export function decide(s,doctrine='Vanguard') {
     const current=target(s.board,u,enemies)
     if(shoot) {
       const guard=u.ap===1&&!current.value&&distance[s.board][u.at]<=2
-      consider(guard?(defend?40:15):defend?12:5,'watch',id)
-      if(current.value) consider(current.value,'fire',id,current.to)
+      consider(guard?(defend?40:15):defend?12:5,'watch',id,undefined,list&&{guard})
+      if(current.value) consider(current.value,'fire',id,current.to,list&&{damage:sight(s.board,u,current.to).damage,hp:enemies.find(e=>e.at===current.to).hp,control:zone.includes(current.to)})
     }
     function position(i) {
       let exposure=0
@@ -49,11 +50,24 @@ export function decide(s,doctrine='Vanguard') {
       if(risk>=u.hp) continue
       const fire=shoot&&u.ap>1?target(s.board,{...u,at:to},enemies).value:0
       const bonus=fire?fire-4:0
-      const gain=position(to)-here-risk*(defend?9:5)+bonus-route.length*.2
+      const gainFromPosition=position(to)-here,penalty=risk*(defend?9:5)
+      const gain=gainFromPosition-penalty+bonus-route.length*.2
       // Avoid spending both points running back and forth for the same shot.
       if(!shoot&&gain<2) continue
-      consider(gain,'move',id,to)
+      consider(gain,'move',id,to,list&&{gainFromPosition,risk,penalty,bonus,steps:route.length})
     }
   }
   return choice
+}
+
+export function decide(s,doctrine='Vanguard') {
+  return evaluate(s,doctrine)
+}
+
+// Stable sorting preserves the same first-wins tie break as the live policy.
+export function recommendations(s,doctrine='Vanguard') {
+  if(!doctrines.includes(doctrine)) throw new RangeError('Unknown doctrine.')
+  const list=[]
+  evaluate(s,doctrine,list)
+  return list.sort((a,b)=>b.score-a.score)
 }

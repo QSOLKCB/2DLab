@@ -1,6 +1,7 @@
-import {terrain} from '../sdk/v1/index.mjs'
+import {terrain,intelligence} from '../sdk/v1/index.mjs'
 import {graph,formation,route,field,downhill} from './field-paths.mjs'
 
+const {assignSlots}=intelligence
 export const width=23,height=15,hz=4,limit=90*hz,quota=10
 export const cell=(x,y)=>y*width+x
 export const col=i=>i%width,row=i=>Math.floor(i/width)
@@ -74,13 +75,48 @@ function assign(u,goal) {
   u.wait=0
 }
 
+// Keep the formation on connected ground. Prefer a free loading apron over
+// the perfect silhouette. Occupants remain dynamic reservations, never inputs
+// to slot selection (especially enemies outside sight).
+const ground=edges.flatMap((adj,i)=>adj.length?[i]:[])
+const bays=new Set([base,...ore].flatMap(neighbours))
+function deploy(s,scouts,to,shape) {
+  const group=scouts.slice().sort((a,b)=>a.id-b.id)
+  const facing=group.reduce((sum,u)=>sum+col(u.at),0)<=col(to)*group.length?1:-1
+  const slots=[]
+  for(let i=0;i<group.length;i++) {
+    const rank=Math.ceil(i/2)
+    const x=col(to)-(shape==='wedge'?rank*facing:0)
+    const y=row(to)+(i%2?-rank:rank)
+    let best=Infinity,slot
+    for(const p of ground) {
+      if(slots.includes(p)) continue
+      const score=(col(p)-x)**2+(row(p)-y)**2+(bays.has(p)?9:0)
+      if(score<best) {best=score;slot=p}
+    }
+    slots.push(slot)
+  }
+  const plan=assignSlots(edges,group.map(u=>u.at),slots)
+  s.stats.searches+=plan.stats.searches
+  s.stats.visited+=plan.stats.visited
+  const targets=plan.slots.map(j=>slots[j])
+  s.group={goal:target(to,new Set(slots)),ids:group.map(u=>u.id),start:s.tick,arrival:null,
+    shape,targets,cost:plan.cost}
+  group.forEach((u,i)=>{
+    const g=target(to,new Set([targets[i]]))
+    if(s.mode==='flow') g.dist=plan.distances[plan.slots[i]]
+    assign(u,g)
+  })
+}
+
 // The log contains intent, never derived paths or hidden enemy positions.
 // Clicking a mine sends workers there and escorts to its approaches.
-function order(s,{ids,to}) {
+function order(s,{ids,to,shape}) {
   const group=ids.map(i=>s.units[i]).filter(u=>u.hp)
   const scouts=group.filter(u=>u.role==='scout')
   const anchors=edges[to].length?[to]:neighbours(to)
-  if(scouts.length) {
+  if(shape&&scouts.length>1) deploy(s,scouts,to,shape)
+  else if(scouts.length) {
     const goal=target(to,formation(edges,anchors[0],scouts.length))
     if(!edges[to].length) for(const i of anchors) goal.goals.add(i)
     s.group={goal,ids:scouts.map(u=>u.id),start:s.tick,arrival:null}
@@ -231,7 +267,8 @@ export function step(s,orders=[]) {
   move(s)
   visibility(s)
   const g=s.group
-  if(g&&g.arrival===null&&g.ids.every(id=>s.units[id].hp&&g.goal.goals.has(s.units[id].at)))
+  if(g&&g.arrival===null&&g.ids.every((id,i)=>s.units[id].hp&&
+    (g.targets?s.units[id].at===g.targets[i]:g.goal.goals.has(s.units[id].at))))
     g.arrival=s.tick-g.start+1
   if(s.stock>=quota) s.result='Convoy secured'
   else if(!s.units.some(u=>u.hp&&u.role==='hauler')) s.result='Convoy lost'
@@ -239,15 +276,23 @@ export function step(s,orders=[]) {
 }
 
 export const format='qsol.2dlab.field.v1'
+export const formationFormat='qsol.2dlab.field.v2'
+export function logFor(raids,orders) {
+  return {format:orders.some(o=>o.shape)?formationFormat:format,raids,orders}
+}
 export function parse(raw) {
   if(typeof raw!=='string'||new TextEncoder().encode(raw).length>65536) throw Error('Use an order log up to 64 KiB.')
   const log=JSON.parse(raw)
-  if(log?.format!==format||Object.keys(log).length!==3||typeof log.raids!=='boolean'||!Array.isArray(log.orders)||log.orders.length>512)
-    throw Error('Expected a Field Command v1 order log.')
+  const extended=log?.format===formationFormat
+  if((!extended&&log?.format!==format)||Object.keys(log).length!==3||typeof log.raids!=='boolean'||!Array.isArray(log.orders)||log.orders.length>512)
+    throw Error('Expected a Field Command v1 or v2 order log.')
   let last=0
   for(const c of log.orders) {
-    if(!Number.isInteger(c?.tick)||Object.keys(c).length!==3||c.tick<1||c.tick>limit||c.tick<last||
+    const shaped=extended&&c!=null&&Object.hasOwn(c,'shape')
+    if(!Number.isInteger(c?.tick)||Object.keys(c).length!==(shaped?4:3)||
+      (shaped&&!['line','wedge'].includes(c.shape))||c.tick<1||c.tick>limit||c.tick<last||
       !Array.isArray(c.ids)||!c.ids.length||c.ids.some(id=>!Number.isInteger(id)||id<0||id>6)||
+      (shaped&&c.ids.filter(id=>id<5).length<2)||
       new Set(c.ids).size!==c.ids.length||!Number.isInteger(c.to)||
       !(edges[c.to]?.length||[base,camp,...ore].includes(c.to)))
       throw Error('Invalid unit, tick or destination.')

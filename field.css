@@ -112,3 +112,24 @@
   #command table {font-size:12px}
   #command table button {font-size:11px}
 }
+
+/* Shared command panels sit outside the three playfields. */
+.intel {margin-top:12px;padding:12px 15px;color:#c9cada;font-size:13px;line-height:1.5}
+.intel-head,.intel-actions,.fc-shape {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.intel p {margin-top:6px}
+.intel-head h2 {font-size:15px}
+.intel button,.intel select,.fc-shape select {min-height:34px;padding:4px 10px;background:#292a3b;color:#e4e2fa;border:1px solid #444457;border-radius:6px}
+.intel-actions {margin-top:9px}
+.intel-actions button {flex:1;min-width:110px;white-space:normal}
+.intel-actions button[aria-pressed=true] {color:var(--lime);border-color:#91af67}
+.fc-shape {font-size:13px;margin:10px 15px 0}
+#fcFreight,#tcReasons {color:#abe5eb}
+#bcProjection table {font-variant-numeric:tabular-nums;font-size:13px;border-collapse:collapse;width:100%;margin-top:6px;text-align:right}
+#bcProjection th:first-child {text-align:left}
+#bcProjection th,#bcProjection td {padding:4px;border-bottom:1px solid #383747}
+#bcProjection thead {color:#a2ebff}
+@media(max-width:520px) {
+  .intel {padding:10px}
+  #bcProjection table {font-size:12px}
+  .intel-actions button {min-width:98px;padding:5px}
+}

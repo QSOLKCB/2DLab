@@ -1,4 +1,4 @@
-import {terrain} from '../sdk/v1/index.mjs'
+import * as terrain from '../sdk/v1/terrain.mjs'
 
 // Every edge is one step. Use the same bridge, wall and elevation rules as
 // the Terrain Workshop, then remove the footprints of buildings and mines.
