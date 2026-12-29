@@ -112,6 +112,8 @@ Drag the lamp around Lumen 06. Watch the highlights cross the helmet, then paint
 
 Choose **Pin A**, switch **Ramps** to **Glacier** and set **Ramp mix** to 100%. Slide between the two views or **Save pair** to export both at the same frame. **Use workshop sprite** brings your current animation into the scene. Select any of the three map previews to save the original colours, normal map or lit sprite as a transparent PNG.
 
+For [The Pixel Lighting Engine](docs/LIGHTING.md#pixel-lighting-engine), rewind, pin A and enable **Radiance**. Set **Lamp travel** to 120 px and step through the coloured shadows. Inspect the blocker mask and glow, export the light field and measure both views. See the [R006 captures and verification](docs/r006/README.md).
+
 ## 2DL-005 · The Action Editor
 
 [Open Action Editor](https://qsolkcb.github.io/2DLab/#actions) · [Neon Dojo controls and combat rules](docs/ACTIONS.md)
@@ -198,6 +200,7 @@ uv run --no-project python tools/standalone.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/particle_browser.py
 CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/architect_browser.py
+CHROME=/usr/bin/chromium uv run --no-project --with playwright==1.62.0 python tests/radiance_browser.py
 ```
 
 The Bun suite checks 1,000 seeded particle queues, the six winning routes, movement and combat rules, 1,000 sprite edits, 1,000 terrain edits, the graphics calculations, 1,000 action replays through JSON, 1,000 lighting combinations, 1,000 pattern replays, 1,000 directional bakes, 1,000 Field Command route comparisons and 1,000 Base Command construction and refund cycles. Tactical Command checks every open sight line against an independent intersection test. Run `bun tests/base_soak.mjs` or `bun tests/tactical_soak.mjs` separately for 1,000 seeded matches in each game. The browser pass serves the project under `/2DLab/`, checks desktop and touch layouts, verifies downloads and opens the portable build offline. It compares 1,000 pairs of rendered harbour frames and both halves of the lighting export pixel by pixel. It also records keyboard and touch dodge routes and checks the reopened flight against the original frame. It unpacks Turntable exports and compares each atlas cell with its preview. Both [Sprite Foundry](docs/WORKSHOP.md#check-the-exchange) and [Level-Edit](docs/TERRAIN.md#check-the-exchange) have optional checks against local copies of the original tools.
