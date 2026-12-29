@@ -10,7 +10,7 @@ Open [Ember Harbour](https://qsolkcb.github.io/2DLab/#graphics) in the lab or ch
 4. Play, step or reverse the sequence. Both sides advance together. **Compare** hides or restores the split. **Pin A** replaces the reference with the current controls.
 5. **Save PNG** exports the visible 512 × 288 pixels. The divider and A/B labels stay out of the file.
 
-The eight experiment tabs apply to one scene. Switching tabs keeps all edits. **Reset** restores the active tab’s controls. The player starts at half speed, or paused if the browser requests reduced motion. Playback pauses when you leave the workshop or switch away from the window.
+The nine experiment tabs apply to one scene. Switching tabs keeps all edits. **Reset** restores the active tab’s controls. The player starts at half speed, or paused if the browser requests reduced motion. Playback pauses when you leave the workshop or switch away from the window.
 
 | Control | Action |
 | --- | --- |
@@ -22,7 +22,7 @@ The eight experiment tabs apply to one scene. Switching tabs keeps all edits. **
 
 The clock uses 60 simulation ticks per second at 1×. The camera advances one world pixel per tick. The timeline repeats from the beginning after frame 4,095. Imported animation periods can differ from the timeline length.
 
-## Eight experiments
+## Nine experiments
 
 ### Parallax
 
@@ -59,6 +59,16 @@ Pause at frame 124 and select **Particles**. Leave **Effect** off, press **Pin A
 - **Save JSON** exports both settings, source names, counts, environment and raw samples. Save before changing frames, settings or sources. The export is a measurement record and contains no sprite or terrain project data. **Save PNG** still captures the visible wipe.
 
 See the [R004 report](r004/README.md) for captures, measurements and verification commands.
+
+### Effects
+
+1. **Pin A** with the harbour clear. Select **Storm** to layer spray, delayed sparks, driving rain and a breaking crate on B. The playhead pauses at 124. Drag the divider to compare.
+2. Select **Break tick**, then step back once. The crate is intact at 111. Step forward for the initial impulse at 112. Follow the wood fragments until they hit the water. The graph shows displacement around the resting line, clipped at ±4 px. The peak readout uses the full range.
+3. Pin the storm and change **Weather** to **Snow**. Snow takes 80 ticks to land and rain takes 28. Weather drives ripples independently of the two emitters. The older Rain emitter remains a purely visual layer.
+4. Open **Particles** to adjust the shared seed, wind, rate and limit per emitter. Its scope follows the first emitter. The budget measures the whole scene and exports combined emitter totals with separate weather and fragment counts. Setting the emitter limit to zero leaves weather and the crate running.
+5. **Save mix** records B’s effects and playhead in `Harbour.effects.json`. **Open mix** restores those fields only. Keep sprite, terrain and other graphics settings the same to reproduce the pixels. **Reset** on Effects clears the entire mix including shared controls. On Particles it resets the first emitter and shared controls only.
+
+See the [R014 report](r014/README.md) for the surface model, screenshots and verification.
 
 ### Physics
 
