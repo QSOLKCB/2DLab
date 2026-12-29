@@ -4,3 +4,4 @@ export {starter,parse,phase,boxes,overlap,canCancel,firstDifference} from '../..
 export function replay(project) {
   return simulate(validate(project))
 }
+export {compareCollisions} from '../../src/action-collisions.mjs'

@@ -46,3 +46,23 @@ Select **P1** or **P2** in Inputs. Use a move button or its key, in slot order *
 The local `qsol.2dlab.actions.v1` format holds 1–8 moves, 1–60 frames per move, up to 12 cancel windows per move and one input per fighter per tick over 180 ticks. Move IDs and fighter indices start at zero. Inputs are sorted by tick, then fighter. The editor checks UTF-8, the 128 KiB file limit, rectangle bounds, field types and references before replacing a project. History, playback position and the comparison pin stay out of the file.
 
 [Combat and file validation](../src/actions.mjs) · [Stage and picking](../src/action-stage.mjs) · [Editor](../src/action-editor.mjs) · [Replay tests](../tests/actions.test.mjs) · [Browser tests](../tests/action_browser.py)
+
+## Inspect collisions
+
+Open **Inspect collisions** beneath the ring. The editor pauses. In Move editor the inspector starts with one command for the selected move at tick 1. Unlike the pose range preview, this replay spends a contact once. In Combo test it starts with the current command log. **Pinned rules** uses your existing pin with the current inputs. Each comparison holds those same rules and commands fixed on both sides.
+
+- **Reference** checks overlap at the end of a tick. **Experiment** also accepts any positive overlap during the transition from the previous active frame. This can change subsequent commands. Both keep P1 priority and resolve at the arriving tick. Overall damage is listed as P1 / P2. The two cards show damage so far.
+- Use **−1**, **+1**, **Play ¼×**, the tick slider or an event button. Amber borders mark changed events. **First change** jumps to the earliest differing combat state. Use arrow keys on a focused slider. Escape closes the inspector. The edited project, playhead, pin and undo history are unchanged.
+- Drag **Between ticks** to interpolate the rectangles. Dashed outlines mark prior positions. Gold follows the attack and cyan follows the target. A first active box has no prior path. Inactive gaps, new moves, throw locks and side switches cannot bridge a sweep. The percentage interval shows boundary times rounded to two decimal places. A touch without positive area misses. The slider samples whole percentages, so a very short overlap can fall between stops.
+- **Grid** shows world-space cells. Change **Cell** to compare candidate counts. All pairs counts combinations of the eligible attack and target boxes. The grid keeps pairs sharing a cell. The mask keeps only the correct opposing roles. The narrow phase checks exact geometry before combat priority. The diagnostic counts use continuous geometry in both panes, even when the reference ignores a crossing.
+- **Art mask** shows target artwork inside the overlapping end boxes in white. This is a separate native-pixel measurement clipped to the hurtbox. The two fighters can overlap on screen without a hit. Clothing and effects do not change combat.
+- **Save report** downloads JSON with the chosen project, view settings, selected tick and both combat traces. Use its project field with the SDK to repeat the comparison. Keep using **Save actions** for a re-openable editor file. The standalone examples never replace your work.
+
+| Example | Inspect |
+| --- | --- |
+| Fast jab | At tick 6 the attack passes through P2 but ends 2 px clear. The experimental hit unlocks the tick 8 cancel. |
+| Exact edge / One-pixel gap | Both miss. Inspect the horizontal separation at tick 6. |
+| Simultaneous jabs | Two pairs qualify on tick 5. Only P1 scores. Compare grid sizes and toggle Art mask. |
+| Throw & side switch | Grab on 13, locked command on 18, slam and facing reversal on 27, then a left-facing jab hits on 46. |
+
+[Engineering notes and captures](r003/README.md)

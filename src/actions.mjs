@@ -179,6 +179,11 @@ function face(pair) {
 // Inputs arrive before collision on their tick. A hit-confirm cancel can
 // therefore start on the tick after contact. Each move spends one contact.
 export function replay(p) {
+  return simulate(p)
+}
+
+// The optional probe observes both poses before priority, pushback or interruption.
+export function simulate(p,probe) {
   const pair=fighters(p),log=[]
   let carry=null,cursor=0
   for(let tick=1;tick<=limit;tick++) {
@@ -237,11 +242,12 @@ export function replay(p) {
         a.guard=i===1&&p.guard&&a.id<0&&!stunned[i]
         if(!stunned[1-i]) a.combo=0
       }
+      const extra=probe?.(tick,pair)
       for(const [i,a] of pair.entries()) {
         if(a.id<0||a.result) continue
         const b=pair[1-i],m=p.moves[a.id],attack=boxes(p,a).hit
         if(!attack) continue
-        if(!overlap(attack,boxes(p,b).hurt)) {
+        if(!overlap(attack,boxes(p,b).hurt)&&!extra?.[i]) {
           if(a.frame===lastActive(m)) {a.result='miss';emit(i,'Miss',a.id)}
           continue
         }

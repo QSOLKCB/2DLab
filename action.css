@@ -154,3 +154,29 @@
   .frame-key span:before {width:6px;height:6px;margin-right:3px}
   #actions .diff button {padding:0 3px}
 }
+
+/* Optional contact comparison. Keep transport and results outside the ring. */
+#inspectContacts {background:var(--panel);color:var(--lime);border:1px solid var(--line)}
+#contactLab {background:#15151e;color:inherit;width:min(1080px,98%);border:1px solid #49495b;border-radius:15px;padding:clamp(10px,2vw,20px)}
+#contactLab::backdrop {background:#070712df}
+.sweepRow,#contactEvents {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#contactLab button {background:#303041;padding:0 10px}
+#contactClose,#contactSave,#contactTick {margin-left:auto}
+#contactPair {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#contactPair article {background:#22222f;border-radius:9px;overflow:hidden;min-width:0}
+#contactPair canvas {width:100%;display:block;image-rendering:pixelated}
+#contactPair strong {padding:9px 12px;display:block;color:#79e3ff}
+#contactPair article+article strong {color:#ffd16e}
+#contactPair pre {min-height:7.75em;white-space:pre-wrap;font:13px/1.55 var(--mono);margin:10px 12px}
+#contactSummary {font-size:14px;color:var(--lime)}
+#contactLab p {font-size:13px;color:var(--soft);margin:6px 0}
+#contactTime {margin:0}
+#contactPart {flex:1;min-width:65px;margin:0}
+#contactPercent {width:45px}
+#contactEvents {max-height:82px;overflow:auto;margin-top:10px;gap:5px}
+#contactEvents button.changed {box-shadow:inset 0 0 0 1px #e7a351}
+@media(max-width:740px) {
+  #contactPair {grid-template-columns:minmax(0,1fr)}
+  #contactPair pre {font-size:12px}
+  #contactLab .sweepRow {gap:5px}
+}

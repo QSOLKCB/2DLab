@@ -34,6 +34,16 @@ with ZipFile(ROOT / f"build/2DLab-SDK-{version}.zip") as kit, TemporaryDirectory
     """)
     assert info == [version, 1]
     assert run("-e", """
+      import {actions,collision,sprites} from './sdk/v1/index.mjs'
+      const p=actions.starter(),f=p.moves[0].frames
+      f[4].hit=[5,-33,6,12]
+      f[5].hit=f[6].hit=[53,-33,6,12]
+      const {first,swept}=actions.compareCollisions(p)
+      const frame=sprites.atlas(sprites.sample('courier')).metadata.frames[0]
+      console.log(JSON.stringify([first,swept.log.at(-1).pair[0].damage,
+        collision.maskContact(frame,0,0,frame,0,0).count>0]))
+    """) == [6, 32, True]
+    assert run("-e", """
       import {sprites,animationFrame} from './sdk/v1/index.mjs'
       const sprite=sprites.setDuration(sprites.setDuration(sprites.sample('courier'),0,217),3,41)
       const seq=sprites.sequence(sprite)

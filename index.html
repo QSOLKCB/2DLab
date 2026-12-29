@@ -519,6 +519,43 @@
   <p>Use workshop edits takes the current animation and a coastal profile from the southern edge of the terrain. Visit either source below the player to edit it. Return and press the button again to update both sides.</p>
 </dialog>
 <main class="wrap" id="actions" hidden>
+<dialog id="contactLab" aria-labelledby="contactTitle">
+  <div class="sweepRow">
+    <h2 id="contactTitle">Neon Dojo · Collision Laboratory</h2>
+    <button id="contactClose">Back to editor</button>
+  </div>
+  <div class="sweepRow">
+    <select id="contactCase" aria-label="Collision sequence">
+      <option value="combo">Current combo</option>
+      <option value="move">Selected move</option>
+      <option value="pin">Pinned rules</option>
+      <option value="fast">Fast jab</option>
+      <option value="edge">Exact edge</option>
+      <option value="gap">One-pixel gap</option>
+      <option value="priority">Simultaneous jabs</option>
+      <option value="throw">Throw &amp; side switch</option>
+    </select>
+    <label>Cell <select id="contactSize"><option>8</option><option selected>16</option><option>32</option><option>64</option></select> px</label>
+    <label><input type="checkbox" id="contactGrid"> Grid</label>
+    <label><input type="checkbox" id="contactPath" checked> Paths</label>
+    <label><input type="checkbox" id="contactMask"> Art mask</label>
+    <button id="contactSave">Save report</button>
+  </div>
+  <div id="contactSummary"></div>
+  <div id="contactPair"></div>
+  <div class="sweepRow">
+    <button id="contactPrev" aria-label="Previous collision tick">−1</button>
+    <button id="contactNext" aria-label="Next collision tick">+1</button>
+    <button id="contactPlay">Play ¼×</button>
+    <button id="contactFirst">First change</button>
+    <output id="contactTick" for="contactTime"></output>
+  </div>
+  <input type="range" min="1" max="180" id="contactTime" aria-label="Collision tick">
+  <label id="contactFraction">Between ticks <input type="range" min="0" max="100" value="50" id="contactPart" aria-label="Percent through interval"><output id="contactPercent" for="contactPart"></output></label>
+  <div id="contactEvents" role="group" aria-label="Combat and input events"></div>
+  <p>Dashed boxes mark the previous sample. Gold follows the attack, cyan the target. Only the boxes interpolate. White pixels show artwork inside both end boxes when Art mask is on.</p>
+  <p>Both runs start from the same rules and inputs. Swept hits apply on the arrival tick in the right pane only. Examples and reports leave the editor untouched.</p>
+</dialog>
   <div class="work-title">
     <span class="mission">2DL-005</span><h1>Action Editor</h1>
     <span id="actionDirty" title="Unsaved changes" hidden>●</span>
@@ -560,6 +597,7 @@
           </select>
         </div>
       </section>
+      <button id="inspectContacts">Inspect collisions · Collision Laboratory</button>
       <section class="panel" id="poseTimeline">
         <div class="bar">
           <h2 data-icon="frames">Move frames</h2><div class="spacer"></div>
@@ -679,6 +717,7 @@
   <p>Hitboxes and hurtboxes belong to individual move frames. Target sets the shared idle hurtbox. The glove follows the active box. The dotted outline is inactive. Switch frames with comma and period. P plays or pauses.</p>
   <p>Move sets damage, stun and timing. Cancels allow a new move to interrupt one already in progress. Hit, block and contact require a result from an earlier tick. Always also works on a miss.</p>
   <p>Combo test plays the input list. Choose P1 or P2. Press a move button or its letter to record it. Play the starter chain, then try replacing K at tick 8 with I for a throw. Throws bypass guard, lock both fighters and swap sides on landing.</p>
+  <p>Inspect collisions compares frame overlap and experimental swept contacts. Choose Fast jab and step from tick 5 to 6. The normal combo, scores and project always use the original rules.</p>
   <p>Pin baseline, edit a move and jump to the first changed combat tick. Both versions use the current inputs. Ctrl or Cmd + Z undoes edits. Add Shift to redo. Save actions before closing.</p>
 </dialog>
 <main class="wrap" id="lighting" hidden>
