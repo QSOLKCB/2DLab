@@ -55,6 +55,7 @@ Selectors return existing frame records. Treat metadata as read-only after valid
 | `qsol.vanillajs.sprite.v1` | sprite | Indexed sprite project with RGBA palette and timed cels |
 | `qsol.vanillajs.sprite-atlas.v1` | sprite-atlas | Grid, source rectangles, durations, masks and checked opaque bounds |
 | `qsol.2dlab.terrain.v1` | terrain | Terrain rows and markers, up to 100,000 bytes |
+| `qsol.2dlab.effects.v1` | effects | Ember Harbour mix and playhead |
 | `qsol.2dlab.world.v1` | world | Layered Terrain v1 with optional generator recipe |
 | `le/1`, `plan/1` | terrain | Level-Edit level or plan compiled to native terrain, up to 100,000 bytes |
 | `qsol.2dlab.replay.v1` | replay | Scene ID, complete settings and 0–2,400 sampled inputs |
@@ -326,6 +327,27 @@ Import `collision` and `actions` from the SDK entry. These calculations need no 
 - `collision.maskContact(a,x,y,b,u,v)` compares two binary masks at integer top-left world positions. Pass Sprite v1 atlas frames or records with width and height 1–128 and a row-major array or Uint8Array of exactly width × height values (0 or 1). Returns `{count,first}` with intersecting pixel count and the first world [x,y] in row order or null. The test is discrete and unscaled. Apply flips to your mask first. Invalid dimensions, positions or mask data throw RangeError.
 - `actions.compareCollisions(project,cellSize=16)` validates an actions.v1 project and returns `{reference,swept,first}`. Use 8, 16, 32 or 64 px cells. Errors propagate on invalid settings or project. First is the one-based first changed combat tick or 0. Each branch has a normal 180-entry `log` and aligned `samples`. A null sample means no eligible attack. Otherwise `attacks` records both eligible sides before priority. Each has side, move id, frame, dir, attack rectangles from → hit, defender rectangles target → hurt, linked flag, signed axis gaps (positive means separated), endpoint boolean and span or null. A span is a scan hit. An unlinked new box contributes a static pair to the counters but has no swept span. The sample's `grid` and `all` are scan results for alternating attack and target bodies in attacks order. The two hit lists must match. A disagreement throws.
 - Only consecutive live frames of an unspent attack in the same direction can add an experimental contact. The original P1 priority still resolves simultaneous eligibility. Resolution is at the arriving tick. No change to `actions.replay`, saved projects or normal combat. A comparison computes both entire fights. Cache until a project or grid setting changes.
+
+### Effects Foundry · effects
+
+```js
+import {effects} from './sdk/v1/index.mjs'
+const mix = effects.create({effect:'spray', second:'sparks', delay:24,
+  weather:'rain', ripples:true, smash:true})
+const shot = structuredClone(mix.sample(124))
+const project = effects.validate({format:effects.format, settings:mix.settings, frame:shot.frame})
+console.log(project.frame, shot.fragments.length, shot.height.length)
+```
+
+`effects.create(options = {})` accepts a subset of the frozen `effects.defaults`. It returns frozen settings and a sampler. All numbers supplied are integers. Use 60 ticks/s, 512 × 288 pixels, positive Y down.
+
+- The primary uses particle defaults below. Choose `effect` and `second` from `particles.effects` (both off). Share seed 0–9999, wind −8…8 in quarter pixels/tick, rate 0–16 and limit 0–512 per emitter. The second uses seed XOR 0x68bc21eb and starts at local zero on `delay` (default 0).
+- `weather` is clear (default), rain or snow. `density` is 0–8 drops/tick (4). Boolean `ripples` and `smash` default to false. The crate breaks at `breakAt` (112) at `breakX` (16–496 px, default 238).
+- `sample(frame)` accepts any tick from 0 through 4095 inclusive, as do delay and breakAt. Treat results as borrowed read-only views. Clone before resampling because emitter and weather records are reused.
+- Results include frame, primary, secondary (null before delay), and summed live, spawned, dropped and droppedTotal for those emitters alone. Separate arrays hold drops (x, y, age in ticks and index within birth tick), flying fragments (id, x, y and absolute land tick) and hits (x and upward impulse strength in px/tick). Crate states are off, intact, breaking and sunk.
+- `height` is null without ripples, otherwise a fresh Float64Array of 128 upward pixel displacements, one per four horizontal pixels. Contacts always use `effects.waterY` (188 px). Horizontal coordinates wrap. Weather and fragments drive waves in one direction only.
+
+`validate({format,frame,settings})` requires `effects.format` and all settings, and returns a fresh checked record. Unknown enumerable string keys, invalid record shapes and wrong formats throw TypeError. Invalid ticks or setting values throw RangeError. Use `readProject` for encoded JSON. The workshop limits files to 16 KiB.
 
 ### Particle Engine · particles
 

@@ -1,3 +1,4 @@
+import * as effects from './effects.mjs'
 import * as world from './world.mjs'
 import * as director from './director.mjs'
 import * as convoy from '../../src/field.mjs'
@@ -28,6 +29,7 @@ export function readProject(input) {
   const raw=decode(input),value=JSON.parse(raw)
   const format=value?.format
   switch(format) {
+    case effects.format:return {kind:'effects',format,data:effects.validate(value)}
     case world.format:return {kind:'world',format,data:world.validate(value)}
     case director.format:
       director.compile(value)
