@@ -122,3 +122,20 @@
   #terrain .bar h2 {font-size:14px}
   #terrain .chart-tools button {min-width:30px}
 }
+
+.architect {margin:0 16px;padding:10px 0 12px;border-top:1px solid var(--line);font-size:12px}
+.trace-tools {display:flex;gap:8px}
+.trace-tools > * {flex:1;min-width:0}
+.brush-options {margin:2px 16px 10px}
+.brush-options button {background:#272739;border:1px solid #424256}
+#landDelta {display:block;margin:9px 0 4px;color:#fff1c6;line-height:1.5}
+#landLegend {color:#c7c3da;line-height:1.4}
+#landPending:not([hidden]) {display:flex;align-items:center;gap:6px;position:absolute;right:8px;top:8px;background:#101527ee;padding:5px;border-radius:8px;color:#fff1c6;font:12px var(--mono)}
+#pendingCount {padding-left:6px}
+@media(max-width:535px) {
+  .architect {margin:0 9px}
+  #terrain .trace-tools select {font-size:12px}
+  #terrain .brush-options button {font-size:12px}
+}
+#terrain #landPending button {padding:0 10px;font:600 13px system-ui,sans-serif}
+#terrain #discardLand {background:#30313c}

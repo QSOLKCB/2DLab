@@ -1,3 +1,4 @@
+import {edges} from './terrain-navigation.mjs'
 import {box,random,oval,glow} from './pixels.mjs'
 import {at,ramps,bridges,solid} from './terrain.mjs'
 import {projection} from './terrain-grid.mjs'
@@ -115,9 +116,17 @@ function tile(g,map,c,iso,grid,roll) {
       const [a,b]=point(roll(.84)-.42,roll(.84)-.42)
       box(g,a,b,1+roll(3),1+Math.floor(roll(1.4)),magma?'#ffb344':i%2?'#15464135':'#fff7ac68')
     }
-    adjacent.forEach((near,i)=>{
-      const a=top[i],b=top[(i+1)%4]
-      if(near==='#'&&!magma) {
+    const mask=edges(map,x,y)
+    top.forEach((a,i)=>{
+      const b=top[(i+1)%4]
+      if(mask.sand&(1<<i)) {
+        // A scalloped beach follows the shared edge on the grass side.
+        for(let k=0;k<6;k++) {
+          const l=mix(a,b,k/6),r=mix(a,b,(k+1)/6),depth=k%2 ? .14 : .24
+          shape(g,[l,r,mix(r,point(),depth),mix(l,point(),depth)],k%2?'#dbca70':'#efc76c')
+        }
+      }
+      if(mask.shore&(1<<i)) {
         const drop=iso && (i===1||i===2)?faces[i-1].slice(2).reverse():[a,b]
         const [l,r]=drop
         path(g,drop,'#baffed',2.2)
@@ -127,7 +136,7 @@ function tile(g,map,c,iso,grid,roll) {
           box(g,u+roll(6)-3,v+roll(6)-3,1+roll(4),1,'#dcfffaca')
         }
       }
-      if((high && near!=='H'&&!ramps.includes(near)) || magma) {
+      if((high && !(mask.links&(1<<i))) || magma) {
         path(g,[a,b],magma?'#ff994e':'#7c4b3c',iso?1.2:3.2)
         if(high) path(g,[mix(a,point(),.09),mix(b,point(),.09)],'#ffe489',1.4)
       }
@@ -172,10 +181,44 @@ function flag(g,x,y,t) {
   box(g,x-2,y-26,4,4,'#ffffcd')
 }
 
-export function overlay(g,map,view,analysis,step,route,hover) {
+function diagnostics(g,view,note,mode) {
+  const {field,change,edited,cut}=note
+  const cell=p=>view.cell(p%field.w,Math.floor(p/field.w))
+  if(mode==='changes') {
+    for(const p of change?.lost??[]) shape(g,cell(p).top,'#f636607d','#ff758c',.9)
+    for(const p of change?.gained??[]) shape(g,cell(p).top,'#00ffb876','#89ffdf',.9)
+  } else {
+    for(const c of view.order) {
+      if(solid(c.t)) continue
+      const p=c.y*field.w+c.x,d=field.distance[p]
+      if(mode==='reach') {
+        shape(g,c.top,d<0?'#932049a8':'#063a60a8')
+        const [x,y]=c.point()
+        g.fillStyle=d<0?'#ffc8ce':'#c1fff3'
+        g.font='bold 10px monospace'
+        g.fillText(d<0?'×':String(d),x-3*String(d<0?'×':d).length,y+3)
+      } else {
+        for(let i=0;i<4;i++) {
+          const a=c.top[i],b=c.top[(i+1)%4],open=field.links&(1<<i)
+          const mid=mix(a,b,.5)
+          if(open) path(g,[c.point(),mid],'#95fff2',2.4)
+          else path(g,[mix(a,b,.22),mix(a,b,.78)],'#ff655c',2.4)
+        }
+      }
+    }
+  }
+  for(const p of edited??[]) outline(g,cell(p).top,'#ffef94',2)
+  for(const p of cut?.edited??[]) {
+    outline(g,cell(p).top,ink,4)
+    outline(g,cell(p).top,'#ff9867',2.4)
+  }
+}
+
+export function overlay(g,map,view,analysis,step,route,hover,note,mode='off') {
   const {path:walk}=analysis
   const points=walk.map(([x,y])=>view.cell(x,y).point())
   g.lineJoin=g.lineCap='round'
+  if(note&&mode!=='off') diagnostics(g,view,note,mode)
   if(route && points.length) {
     path(g,points,'#142d40c9',5)
     g.setLineDash([4,5])
