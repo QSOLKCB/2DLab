@@ -1,11 +1,19 @@
 // Bun supplies local file I/O. Every format decision is made by the SDK.
 import {
-  VERSION, readProject, readTurntableZip, MAX_JSON_BYTES, MAX_ZIP_BYTES,
-  sprites, terrain, actions, patterns
+  VERSION, readProject, replayField, readTurntableZip, MAX_JSON_BYTES, MAX_ZIP_BYTES,
+  sprites, terrain, actions, patterns, replay
 } from '../sdk/v1/index.mjs'
 
 function inspect({kind,format,data}) {
   const info={sdk:VERSION,kind,format}
+  if(kind==='field') {
+    const log=JSON.stringify(data)
+    return {...info,orders:data.orders.length,flow:replayField(log),individual:replayField(log,'individual')}
+  }
+  if(kind==='replay') {
+    const run=replay.player(data),{state,stats}=run.seek(run.length)
+    return {...info,scene:data.scene,samples:run.length,ticks:state.tick,result:state.result,stats}
+  }
   if(kind==='sprite') {
     const clip=sprites.compile(data)
     return {...info,name:data.name,size:clip.size,frames:clip.frames.length,durationMs:clip.durationMs}

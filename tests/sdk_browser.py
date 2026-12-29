@@ -95,7 +95,49 @@ def check(page, files, mobile=False):
     page.wait_for_function("Number(document.querySelector('#time').value)>0")
     page.click("#play")
     assert page.get_attribute("#play", "aria-label") == "Play"
-    return initial, first, flight
+    click = page.tap if mobile else page.click
+    click("[data-demo=trace]")
+    assert stats()[:3] == ["platformer", "14 / 447", "14"]
+    bounds = page.locator("#screen").bounding_box()
+    scrub = page.touchscreen.tap if mobile else page.mouse.click
+    scrub(bounds["x"]+bounds["width"]*282/512, bounds["y"]+bounds["height"]*214/288)
+    assert abs(int(page.input_value("#time"))-224) <= 2
+    page.locator("#time").evaluate("el=>{el.value=14;el.dispatchEvent(new Event('input'))}")
+    original = download_bytes(page, "#save")
+    click("#mute")
+    edited = download_bytes(page, "#save")
+    assert edited != original and page.text_content("#command") == "{}"
+    page.press("#time", "End")
+    changed = canvas()
+    assert stats()[3] != "Relay reached"
+    if os.getenv("CAPTURE") and not mobile and page.url.startswith("http"):
+        page.screenshot(path=ROOT / "docs/r008/branch.png")
+    click("#mute")
+    assert canvas() != changed and stats()[3] == "Relay reached"
+    assert original == download_bytes(page, "#save")
+    if os.getenv("CAPTURE") and not mobile and page.url.startswith("http"):
+        page.screenshot(path=ROOT / "docs/r008/original.png")
+    for i, scene in enumerate(["platformer", "rts", "tactics", "brawler", "fighter", "shooter"]):
+        page.select_option("#preset", index=i)
+        assert stats()[0] == scene
+        page.press("#time", "End")
+        end = canvas()
+        page.press("#screen", "ArrowLeft")
+        page.press("#screen", "ArrowRight")
+        assert end == canvas()
+    page.reload()
+    click("[data-demo=trace]")
+    load("edited.json", edited)
+    assert download_bytes(page, "#save") == edited
+    load("corrupt.json", edited[:-1], False)
+    assert download_bytes(page, "#save") == edited
+    page.press("#time", "End")
+    assert stats()[3] != "Relay reached"
+    page.press("#time", "Home")
+    assert page.is_disabled("#mute")
+    click("[data-demo=sprite]")
+    assert page.is_hidden("#branch")
+    return initial, first, flight, changed
 
 
 if __name__ == "__main__":

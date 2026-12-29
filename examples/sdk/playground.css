@@ -90,3 +90,8 @@ details pre {white-space:pre-wrap}
   #fileName {font-size:11px}
 }
 #spanInfo {grid-column:1/-1;font:13px var(--mono);color:var(--lime);margin:0 0 12px}
+#branch {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#command {grid-column:1/-1;font:13px var(--mono);color:#abe5eb;margin:0;overflow-wrap:anywhere}
+#branch button {background:#30303e;border-color:#515162;padding:4px}
+#branch button:disabled {opacity:.55;cursor:default}
+@media(max-width:680px) {nav {display:grid;grid-template-columns:1fr 1fr}}

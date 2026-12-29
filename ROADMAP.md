@@ -55,11 +55,16 @@ The optional pass samples sprite coverage on a 128 × 72 grid. Fine details can 
 
 [R007 evidence](docs/r007/README.md) records two timeouts with individual routes. Assignment minimises static walking distance. Traffic, simultaneous arrival, global tactical search and adaptive replanning remain open. Shaped orders require a v2 reader. Physical touch, other engines, GPU presentation, heap profiling and deployed Pages remain unverified.
 
-### Proposed sequence after The Intelligence Upgrade
+### 2DL-R008 · The SDK Refinery
+
+[SDK v1](docs/SDK.md#scene-replay) now records and validates inputs for all six scenes. Rewind a private simulation, branch at a sample and save the new inputs. [Scene replay](examples/sdk/) demonstrates the same public API in the checkout and extracted kit. The file reader and headless inspector also accept both [Field Command formats](docs/SDK.md#field-command-logs). [R008 evidence](docs/r008/README.md) covers seeded playback, merged-source equivalence, export compatibility and package cost.
+
+Replay v1 uses fixed settings for up to 2,400 samples. Mid-run setting changes, cross-revision migrations, physical touch, GPU and heap measurements, other browser engines and deployed Pages remain open. The current source retains the SDK v1 version constant. Use the matching build for playback.
+
+### Proposed sequence after The SDK Refinery
 
 | Mission | Proposed scope |
 | --- | --- |
-| 2DL-R008 — The SDK Refinery | Reusable APIs, simulation separation, deterministic replay, portable project validation, documentation, examples and compatibility testing. |
 | 2DL-R009 — The Final Qualification | Complete correctness audit, adversarial testing, performance benchmarks, offline and cross-browser verification and release preparation. |
 
 ### Next · Improve the tools that feed the scenes
@@ -122,7 +127,7 @@ The Chromium test compares 1,000 frames from the indexed sprite and tilemap agai
 
 ## 2DL-SDK-001 · The 2D Lab SDK and public API
 
-[SDK v1](docs/SDK.md) exposes the six simulations and reusable workshop modules through one JavaScript import. The [examples](examples/sdk/) draw a Turntable atlas at its pivot, animate variable-duration cels and replay a recorded dodge route. The command-line inspector reads local workshop files. The kit test extracts a standalone module and runs two consumers outside the checkout. Browser checks compare all three examples on the Pages path and offline.
+[SDK v1](docs/SDK.md) exposes the six simulations and reusable workshop modules through one JavaScript import. The [examples](examples/sdk/) draw a Turntable atlas at its pivot, animate variable-duration cels and replay a recorded dodge route. The command-line inspector reads local workshop files. The kit test extracts a standalone module and runs two consumers outside the checkout. Browser checks compare the original three examples and the R008 scene recording on the Pages path and offline.
 
 ## 2DL-009 · Field Command
 

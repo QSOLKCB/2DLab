@@ -1,7 +1,7 @@
-import {terrain,intelligence} from '../sdk/v1/index.mjs'
+import * as terrain from '../sdk/v1/terrain.mjs'
+import {assignSlots} from './intelligence.mjs'
 import {graph,formation,route,field,downhill} from './field-paths.mjs'
 
-const {assignSlots}=intelligence
 export const width=23,height=15,hz=4,limit=90*hz,quota=10
 export const cell=(x,y)=>y*width+x
 export const col=i=>i%width,row=i=>Math.floor(i/width)
