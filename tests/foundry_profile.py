@@ -23,5 +23,18 @@ with sync_playwright() as pw:
           samples.sort((a,b)=>a-b)
           return [samples[149],samples[284],samples[299]]
         }"""))
+        if page.locator("#openDirector").count():
+            page.click("#openDirector")
+            print("Director seek", page.evaluate("""()=>{
+              const input=document.querySelector('#dirTime'), samples=[]
+              for(let i=0;i<360;i++){
+                const t=performance.now()
+                input.value=i*443%4096
+                input.dispatchEvent(new Event('input'))
+                if(i>=60) samples.push(performance.now()-t)
+              }
+              samples.sort((a,b)=>a-b)
+              return [samples[149],samples[284],samples[299]]
+            }"""))
         page.close()
     browser.close()

@@ -250,7 +250,7 @@
           <div class="spacer"></div>
           <button id="trySprite" data-icon="game">Play in Skyline</button>
         </div>
-        <div id="celTime"></div><label id="footLabel">Foot line & body <input type="checkbox" id="footGuide"></label>
+        <div id="celTime"></div><div class="dirRow"><label id="footLabel">Foot line & body <input type="checkbox" id="footGuide"></label><button id="openDirector">Director</button></div>
       </section>
       <section class="panel palette-panel">
         <div class="bar">
@@ -296,6 +296,48 @@
     <span id="workStatus" role="status">Save project keeps your edits in a local JSON file.</span>
   </div>
 </main>
+<dialog id="director" aria-labelledby="dirTitle">
+  <div class="bar">
+    <h2 id="dirTitle">Animation Director</h2><div class="spacer"></div>
+    <button id="dirClose" data-icon="close" aria-label="Close director"></button>
+  </div>
+  <div class="dirGrid">
+    <section>
+      <canvas id="dirScene" width="480" height="270" aria-label="Two-link rig carrying your sprite. Drag to place the selected target or use X and Y."></canvas>
+      <div class="dirRow">
+        <button id="dirHome" aria-label="Restart from selected pose">↺</button>
+        <button id="dirPrev" aria-label="Previous tick">−1</button>
+        <button id="dirPlay" class="primary">Play</button>
+        <button id="dirNext" aria-label="Next tick">+1</button>
+        <select id="dirSpeed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+        <span id="dirTick"></span>
+      </div>
+      <input type="range" id="dirTime" aria-label="Director tick" min="0" max="4095" value="0">
+      <div id="dirRead"></div>
+    </section>
+    <section>
+      <div id="dirNodes" aria-label="Select a starting pose"></div>
+      <p id="dirRoute"></p>
+      <div class="dirFields">
+        <label>Target X · px<input id="dirX" type="number" min="-240" max="239"></label>
+        <label>Target Y · px<input id="dirY" type="number" min="-147" max="122"></label>
+        <label>Hold · ticks<input id="dirHold" type="number" min="1" max="600"></label>
+        <label>Blend · ticks<input id="dirBlend" type="number" min="0" max="600"></label>
+        <label>Next pose<select id="dirTo"></select></label>
+        <label>Transition<select id="dirEase"><option value="smooth">Smooth</option><option value="linear">Linear</option></select></label>
+      </div>
+      <div class="dirRow"><button id="dirBend">Flip elbow</button><label>Guides <input type="checkbox" id="dirGuide" checked></label></div>
+      <p>Pick a start pose, then drag its target. The arm reaches 14–110 px from the root. Graph files keep motion only.</p>
+    </section>
+  </div>
+  <div class="dirRow">
+    <button id="dirUndo">Undo</button><button id="dirRedo">Redo</button><button id="dirReset">Reset</button>
+    <div class="spacer"></div>
+    <button id="dirOpen">Open graph</button><input id="dirFile" type="file" accept=".json" hidden>
+    <button id="dirSave" class="primary">Save graph</button>
+  </div>
+  <div id="dirStatus" role="status"></div>
+</dialog>
 <dialog id="newSprite">
   <form id="creation">
     <div class="bar"><h2 data-icon="plus">New sprite</h2><div class="spacer"></div>

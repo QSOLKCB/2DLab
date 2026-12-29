@@ -225,3 +225,37 @@ dialog .bar {padding:0;border-bottom:1px solid var(--line);margin-bottom:15px}
   .exposure {padding:0 9px 10px}
   #sampleTime {flex-basis:100%}
 }
+
+/* Animation Director */
+#director {width:min(96%,1000px);max-height:94dvh;background:var(--panel);color:inherit;border:1px solid #48475b;border-radius:16px;padding:12px 18px}
+#director::backdrop {background:#080811d9}
+.dirGrid {display:grid;grid-template-columns:minmax(0,1fr) 284px;gap:20px}
+.dirGrid section {min-width:0}
+#dirScene {width:100%;display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair;border-radius:8px}
+.dirRow {display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.dirRow label {gap:7px}
+#director :is(button,select,input[type=number]),#openDirector {
+  background:#303041;border:1px solid #44445a;border-radius:7px;color:inherit;
+  font-size:13px;min-height:36px;padding:4px 10px;min-width:0
+}
+#director :is(.primary,button[aria-pressed=true]) {background:var(--lime);color:#16200c}
+#director :is(button,select):hover,#openDirector:hover {border-color:var(--lime)}
+#openDirector {margin-left:auto;margin-right:12px}
+#dirNodes {display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#dirNodes button.active {box-shadow:0 3px #68efff}
+.dirFields {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dirFields label {display:grid;gap:4px;min-width:0;font-size:13px}
+.dirFields :is(input,select) {width:100%}
+#dirRead,#dirTick,#dirRoute {font:13px/1.65 var(--mono);white-space:pre-line;color:#99edff}
+#dirTick {margin-left:auto}
+#dirRead {min-height:3.3em}
+#dirStatus {min-height:1.5em}
+#director p,#dirStatus {font-size:13px;color:#ccccdf}
+#director #dirRoute {color:var(--lime)}
+@media(max-width:760px) {
+  .dirGrid {grid-template-columns:1fr;gap:10px}
+  #director {padding:8px 12px}
+  #dirRead {min-height:6.6em}
+  #dirStatus {min-height:3em}
+  #director button {padding-inline:7px}
+}
