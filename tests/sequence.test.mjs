@@ -30,7 +30,7 @@ test('1,000 seeded clips match an integer oracle across loop seams and every exp
       expect(oracle(last+1)).not.toBe(index)
     }
   }
-})
+},30000)
 test('idle, ascent, descent and landing override art only and resume on the global clock',()=>{
   const p=sprites.sample('courier'),poses={idle:2,rise:4,fall:7}
   const seq=sprites.sequence(p,poses)

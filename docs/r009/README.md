@@ -10,6 +10,7 @@
 2. **Firefox encoded identical pixels differently.** Opening the SDK examples in separate contexts produced unequal PNG strings for all four captures. Independent decoded pixel comparisons reported zero changed pixels. The Firefox and WebKit checks now compare every RGBA byte directly. Chromium retains the original PNG equality assertion.
 3. **WebKit offline mode blocked the local document itself.** Playwright’s Linux WebKit returned an internal navigation error on file URLs. Its local-file tests now abort HTTP and HTTPS through context routing and reject attempted web requests. Chromium and Firefox use the browser offline switch.
 4. **Sprite Foundry timed out twice in a shared session.** The seventh fixture reached its atlas download, the 21st Foundry download in the tab, without a download event within 30 seconds. All seven fixtures and the Turntable transfer passed using fresh editor pairs. The cause remains unconfirmed. Use `tests/exchange.py PATH --continuous` to reproduce the original sequence. The comparison still checks exact project bytes and atlas JSON.
+5. **The animation stress test exceeded Bun’s default timeout.** The first GitHub run took 5.58 seconds for the 1,000 seeded clips. The test now has the same 30-second allowance as the seeded replay test. All cases, loop seam checks and integer comparisons remain intact.
 
 ## Coverage
 
