@@ -37,6 +37,12 @@ uv run --offline --no-project python tools/standalone.py
 
 With Python 3 installed, you can also run `python3 tools/standalone.py`. Open **`build/2DLab.html`** directly in your browser. The file embeds the code, styles, artwork, licence and notices.
 
+## 2DL-R018 · The Second Qualification
+
+Run `uv run --offline --no-project python tools/qualify.py` with Bun in a Git checkout to test, build twice and check the offline package. The **2DLab-offline** Actions artifact includes the candidate, checksum and `qualification.json`. The report distinguishes requested checks from browser runs you skipped.
+
+Extract a trusted candidate and open **START-HERE.html**. Save a storm in Graphics Workshop and inspect it in the bundled SDK at pulse 6200. The [qualification report](docs/r018/README.md) shows the four-project comparison, browser commands, benchmarks and remaining release checks.
+
 ## 2DL-R017 · The SDK Evolution
 
 Open **Project inspector** in the [SDK examples](examples/sdk/). At pulse 700, compare Skyline Relay’s jump with the courier’s third cel. Select up to four local projects, move through their timelines together and save a JSON observation. A freshly extracted SDK kit includes the same inspector in its offline index.html.
