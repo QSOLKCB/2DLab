@@ -116,6 +116,8 @@ Choose **Pin A**, switch **Ramps** to **Glacier** and set **Ramp mix** to 100%. 
 
 [Open Action Editor](https://qsolkcb.github.io/2DLab/#actions) · [Neon Dojo controls and combat rules](docs/ACTIONS.md)
 
+**[The Collision Laboratory](docs/ACTIONS.md#inspect-collisions)** compares the same fight under two contact rules. Choose **Inspect collisions → Fast jab** and scrub between ticks 5 and 6. The jab ends two pixels clear, yet crosses the target during the tick. Compare the tick 8 cancel and the final damage. Only the inspector runs the experiment.
+
 Drag a hitbox or hurtbox, change active frames and try the result against a second fighter. Choose **Pin baseline** and turn off **Active here** on the opening jab’s fifth frame. Jump to **Tick 5** to see why the hit moved one tick later.
 
 Choose **Starter**, then **Combo test**. The jab, cross and uppercut deal 32 damage across three hits. Select **08 · P1 K** and press **I** to branch into a throw. Both fighters lock until the landing, so the uppercut is rejected. **Save actions** keeps your moves, cancel windows, training settings and both input tracks in one editable file.
